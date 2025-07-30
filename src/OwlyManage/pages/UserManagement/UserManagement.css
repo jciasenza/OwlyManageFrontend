@@ -1,0 +1,422 @@
+.user-mgmt-root {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem;
+  background: #f9fafb;
+  min-height: 100vh;
+}
+
+.user-mgmt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.user-mgmt-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+.user-mgmt-subtitle {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.user-mgmt-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.user-mgmt-searchbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-mgmt-searchbar-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.user-mgmt-searchbar-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a1a1aa;
+}
+
+.user-mgmt-searchbar-input {
+  padding-left: 2rem;
+  padding-right: 1rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  font-size: 1rem;
+  background: #fff;
+}
+
+.user-mgmt-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 0rem 3rem 0rem;
+}
+
+.user-mgmt-table-section {
+  background: #fff;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+
+.user-mgmt-filter-select {
+  width: 15rem;
+  min-width: 7rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 1rem;
+  padding: 0.5rem;
+  transition: border-color 0.15s;
+  outline: none;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.87rem;
+  background: #fff;
+}
+
+.user-mgmt-table-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 1rem;
+}
+
+.user-mgmt-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.user-mgmt-table th,
+.user-mgmt-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.user-mgmt-table th {
+  background: #f3f4f6;
+  color: #374151;
+  font-weight: 600;
+}
+
+.user-mgmt-table tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+.user-mgmt-table tr:hover {
+  background: #eef2ff;
+}
+
+.user-mgmt-table-user {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.user-mgmt-table-email {
+  color: #6366f1;
+  font-size: 0.97rem;
+}
+
+.user-mgmt-table-role {
+  color: #6366f1;
+  font-size: 0.97rem;
+  text-transform: capitalize;
+}
+
+.user-mgmt-table-status {
+  font-size: 0.97rem;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  font-weight: 600;
+}
+.user-mgmt-table-status.active {
+  background: #ecfdf5;
+  color: #059669;
+}
+.user-mgmt-table-status.inactive {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.user-mgmt-table-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.user-mgmt-action-btn {
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: #e0e7ff;
+  color: #6366f1;
+  font-weight: 600;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.user-mgmt-action-btn:hover {
+  background: #6366f1;
+  color: #fff;
+}
+.user-mgmt-action-btn-primary {
+  background: #6366f1;
+  color: #fff;
+}
+
+.user-mgmt-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.user-mgmt-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  padding: 1, 5rem;
+}
+
+.user-mgmt-cards-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.user-mgmt-stat-card {
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 250px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Número (centrado, color dinámico por rol) */
+.user-mgmt-stat-card .count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+/* Título */
+.user-mgmt-stat-card .label {
+  font-size: 0.95rem;
+  color: #374151; /* text-gray-700 */
+}
+
+/* Colores por tipo de usuario */
+.user-mgmt-stat-card.admins .count {
+  color: #3b82f6; /* blue-500 */
+}
+
+.user-mgmt-stat-card.course-creators .count {
+  color: #a855f7; /* purple-500 */
+}
+
+.user-mgmt-stat-card.teachers .count {
+  color: #10b981; /* green-500 */
+}
+
+.user-mgmt-stat-card.assistants .count {
+  color: #f59e0b; /* yellow-500 */
+}
+
+.user-mgmt-stat-card.students .count {
+  color: #111827; /* gray-900 */
+}
+
+.owly-user-management-name {
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0px 0 0px 8px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.owly-user-management-email {
+  font-size: 0.8rem;
+  color: var(--muted-foreground, #888);
+  margin: 0px 0 0px 8px;
+}
+
+/* Estilo para la columna de banderas */
+.th-waffle-flags {
+  height: 3rem;
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  font-size: smaller;
+}
+
+/* Si contiene un elemento con role="checkbox", quitar el padding-right */
+.th-waffle-flags:has([role="checkbox"]) {
+  padding-right: 0;
+}
+
+/* Botón Suspender */
+.btn-suspender {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+  border: 1px solid var(--input);
+  background-color: var(--background);
+  color: inherit;
+  height: 2.25rem;
+  border-radius: 0.375rem;
+  padding: 0 0.75rem;
+  pointer-events: auto;
+}
+
+.btn-suspender:hover {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.btn-suspender:focus-visible {
+  outline: none;
+  ring: 2px solid var(--ring);
+  ring-offset: 2px;
+}
+
+.btn-suspender:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* SVG styles if there are SVGs inside */
+.btn-suspender svg {
+  pointer-events: none;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+/* Botón Editar */
+.btn-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: 1px solid var(--input);
+  background-color: var(--background);
+  color: inherit;
+  height: 2.25rem;
+  border-radius: 0.375rem;
+  padding: 0 0.75rem;
+  transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+  ring-offset-color: var(--background);
+}
+
+.btn-edit:hover {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.btn-edit:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+  outline-offset: 2px;
+}
+
+.btn-edit:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.btn-edit svg {
+  pointer-events: none;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+/* Status */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.8rem;
+  margin: 0 !important;
+  font-weight: 600;
+  color: var(--primary-foreground);
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+
+.button-group-edit {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+.owlywaffle-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.user-table,
+.user-table th,
+.user-table td,
+.user-table tr,
+.user-table thead,
+.user-table tbody {
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin: 0;
+  padding: 1rem 0;
+}
+
+.table-horizontal-lines {
+  border-collapse: collapse;
+  border-spacing: 0 !important;
+  width: 100%;
+}
+
+.table-horizontal-lines th,
+.table-horizontal-lines td {
+  border-bottom: 1px solid var(--border, #e5e7eb) !important;
+}

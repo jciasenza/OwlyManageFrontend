@@ -1,0 +1,118 @@
+.brand-customization-root {
+  padding: 2rem;
+}
+
+.brand-customization-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.brand-customization-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.brand-customization-subtitle {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.brand-customization-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.brand-customization-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border, #e5e7eb);
+  background: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.brand-customization-btn:hover {
+  background: #f3f4f6;
+}
+
+.brand-customization-btn-primary {
+  background: var(--primary, #8b5cf6);
+  color: #fff;
+  border: none;
+}
+.brand-customization-btn-primary:hover {
+  background: #7c3aed;
+}
+
+.brand-customization-card {
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.brand-customization-card-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-customization-color-preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.375rem;
+  margin-bottom: 0.5rem;
+  background: #fafbfc;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.brand-customization-color-preset:hover {
+  background: #f3f4f6;
+}
+
+.brand-customization-color-swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 1px solid #d1d5db;
+  margin-left: 0.5rem;
+}
+
+.brand-customization-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.375rem;
+  font-size: 1rem;
+}
+
+.brand-customization-color-input {
+  width: 3rem;
+  height: 2.25rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border, #e5e7eb);
+  margin-right: 0.5rem;
+}
+
+.brand-customization-preview {
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.5rem;
+  background: #f3f4f6;
+  padding: 1.5rem;
+  margin-top: 2rem;
+}

@@ -1,0 +1,95 @@
+.owly-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--card);
+}
+
+.owly-header-left {
+  display: flex;
+  align-items: center;
+}
+
+.owly-header-menu-btn {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .owly-header-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-right: 8px;
+    transition: background 0.2s;
+  }
+  .owly-header-menu-btn:hover {
+    background-color: #f3f3f6;
+  }
+}
+
+.owly-header-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.owly-header-desc {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-very-light, #f3f0fa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--primary, #3c2d92);
+  font-size: 1.15rem;
+}
+
+.bell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-right: 8px;
+  transition: background 0.2s;
+  border-radius: 6px;
+}
+.bell:hover {
+  background-color: #f3f3f6;
+}
+
+.settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-right: 8px;
+  transition: background 0.2s;
+  border-radius: 6px;
+}
+.settings:hover {
+  background-color: #f3f3f6;
+}

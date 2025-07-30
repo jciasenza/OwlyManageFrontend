@@ -1,0 +1,17 @@
+/* Estilos base y layout para OwlyManage */
+
+.owly-manage-root {
+  min-height: 100vh;
+  background: var(--background);
+  width: 100%;
+  height: 100vh;
+}
+
+.owly-manage-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+

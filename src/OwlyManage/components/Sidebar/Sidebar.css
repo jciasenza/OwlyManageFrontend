@@ -1,0 +1,185 @@
+.owly-sidebar {
+  width: 260px;
+  background: var(--sidebar-bg, #fff);
+  border-right: 1px solid var(--border, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.22s cubic-bezier(.4,0,.2,1);
+}
+
+.owly-sidebar.translate-x-0 {
+  transform: translateX(0);
+}
+
+@media (min-width: 1024px) {
+  .owly-sidebar {
+    position: static;
+    transform: none;
+    z-index: 50;
+    height: 100vh;
+  }
+}
+
+.owly-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.47);
+  z-index: 90;
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .owly-sidebar-backdrop {
+    display: none;
+  }
+}
+
+.owly-sidebar-header {
+  display: flex;
+  align-items: center;
+  padding: 1.6rem 1.25rem 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  justify-content: center;
+}
+
+.owly-sidebar-logo {
+  width: 33px;
+  height: 54px;
+}
+
+.owly-sidebar-logo-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.no-margin {
+  margin: 0;
+}
+
+.owly-sidebar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--card-foreground);
+  padding: 0;
+  margin: 0;
+}
+
+.owly-sidebar-nav {
+  flex: 1;
+  padding: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.owly-sidebar-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  color: var(--sidebar-link, #2d2d2d);
+  text-decoration: none;
+  border-radius: 0.5rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.owly-sidebar-nav-link.active,
+.owly-sidebar-nav-link:hover {
+  background: var(--primary-very-light, #f3f0fa);
+  color: var(--primary, #3c2d92);
+}
+
+.owly-sidebar-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border, #e5e7eb);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.owly-sidebar-avatar {
+  background: var(--primary-very-light, #e7dcff);
+  font-weight: 700;
+  color: var(--primary, #3c2d92);
+  font-size: 1.15rem;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  aspect-ratio: 1/1 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.owly-sidebar-user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.owly-sidebar-user-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--card-foreground);
+  margin: 0;
+} 
+
+.owly-sidebar-user-email {
+  font-size: 0.8rem;
+  color: var(--muted-foreground, #888);
+  margin: 0;
+}
+
+.owly-sidebar-nav-link-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 0.375rem;
+  outline: none;
+  height: 1rem;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s, background-color 0.2s;
+  color: var(--card-foreground);
+}
+
+.owly-sidebar-nav-link-text:hover {
+  background-color: var(--primary-very-light, #f3f0fa);
+  color: var(--primary, #3c2d92);
+}
+
+.owly-sidebar-nav-link-text.active {
+  background-color: var(--primary-very-light, #f3f0fa);
+  color: var(--primary, #3c2d92);
+} 
+
+.button-close-sidebar {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .button-close-sidebar {
+        display: inline-flex;
+        right: 0.5rem;
+        position: absolute;
+        top: 2.2rem;
+    }
+    .owly-sidebar-header {
+        justify-content: flex-start;
+    }
+}
