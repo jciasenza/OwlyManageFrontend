@@ -169,6 +169,8 @@
   font-size: 0.98rem;
   cursor: pointer;
   transition: background 0.2s;
+  display: flex;
+  align-items: center;
 }
 .user-mgmt-action-btn:hover {
   background: #6366f1;
@@ -308,8 +310,8 @@
 
 .btn-suspender:focus-visible {
   outline: none;
-  ring: 2px solid var(--ring);
-  ring-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ring);
+  outline-offset: 2px;
 }
 
 .btn-suspender:disabled {
@@ -341,7 +343,6 @@
   border-radius: 0.375rem;
   padding: 0 0.75rem;
   transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
-  ring-offset-color: var(--background);
 }
 
 .btn-edit:hover {

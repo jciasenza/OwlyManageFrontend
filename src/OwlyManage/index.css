@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
   /* Violet color palette */
@@ -28,7 +28,7 @@
   --owly-orange: hsl(25, 100%, 65%);
   --owly-yellow: hsl(43, 100%, 65%);
   --owly-navy: hsl(210, 100%, 15%);
- 
+
   /* Chart colors */
   --chart-1: hsl(262, 83%, 58%);
   --chart-2: hsl(268, 100%, 85%);
@@ -43,8 +43,8 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+    "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -327,7 +327,7 @@ body {
   .md\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  
+
   .md\:grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -337,7 +337,7 @@ body {
   .lg\:grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  
+
   .lg\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -345,7 +345,8 @@ body {
 
 /* Animation */
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -359,7 +360,12 @@ body {
 
 /* Loading skeleton */
 .skeleton {
-  background: linear-gradient(90deg, var(--muted) 25%, transparent 37%, var(--muted) 63%);
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    transparent 37%,
+    var(--muted) 63%
+  );
   background-size: 400% 100%;
   animation: skeleton-loading 1.4s ease infinite;
 }

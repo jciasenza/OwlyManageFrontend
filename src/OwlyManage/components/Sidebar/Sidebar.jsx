@@ -7,7 +7,7 @@ import {
   Palette,
   Plug,
   MessageSquare,
-  X
+  X,
 } from "lucide-react";
 import owlyLogo from "../../assets/owly-logo.png";
 import owlyLogoSvg from "../../assets/logo.svg";
@@ -24,21 +24,17 @@ const navigation = [
 ];
 
 export default function Sidebar({ isOpen, onClose, user }) {
-
   return (
     <>
       {/* Mobile backdrop */}
       {isOpen && (
-        <div
-          className="owly-sidebar-backdrop lg:hidden"
-          onClick={onClose}
-        />
+        <div className="owly-sidebar-backdrop lg:hidden" onClick={onClose} />
       )}
 
       {/* Sidebar (drawer en mobile, fijo en desktop) */}
       <div
         className={`owly-sidebar fixed z-50 top-0 left-0 h-full bg-white transition-transform duration-200 ease-in-out
-          ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
           lg:static lg:translate-x-0 lg:block`}
         style={{ width: 260, maxWidth: 260 }}
       >
@@ -47,7 +43,13 @@ export default function Sidebar({ isOpen, onClose, user }) {
           className="button-close-sidebar"
           onClick={onClose}
           aria-label="Cerrar sidebar"
-          style={{ background: 'none', border: 'none', fontSize: 28, color: '#888', zIndex: 200 }}
+          style={{
+            background: "none",
+            border: "none",
+            fontSize: 28,
+            color: "#888",
+            zIndex: 200,
+          }}
         >
           <X size={28} />
         </button>
@@ -71,14 +73,6 @@ export default function Sidebar({ isOpen, onClose, user }) {
               className={({ isActive }) =>
                 "owly-sidebar-nav-link" + (isActive ? " active" : "")
               }
-              isActive={(_, location) => {
-                if (item.name === "Chat with Owly") return false;
-                if (item.name === "Dashboard") {
-                  return location.pathname === "/config" || location.pathname === "/config/dashboard";
-                }
-                if (location.pathname === "/") return false;
-                return location.pathname === `/config/${item.href}`;
-              }}
               onClick={() => {
                 if (window.innerWidth < 1024) {
                   onClose();
@@ -101,10 +95,16 @@ export default function Sidebar({ isOpen, onClose, user }) {
 
         {/* Footer */}
         <div className="owly-sidebar-footer">
-          <div className="owly-sidebar-avatar">{user.username.charAt(0)}</div>
+          <div className="owly-sidebar-avatar">
+            {user && user.username ? user.username.charAt(0) : "?"}
+          </div>
           <div className="owly-sidebar-user-info">
-            <p className="owly-sidebar-user-name">{user.username}</p>
-            <p className="owly-sidebar-user-email">{user.email}</p>
+            <p className="owly-sidebar-user-name">
+              {user && user.username ? user.username : "Invitado"}
+            </p>
+            <p className="owly-sidebar-user-email">
+              {user && user.email ? user.email : "Sin email"}
+            </p>
           </div>
         </div>
       </div>

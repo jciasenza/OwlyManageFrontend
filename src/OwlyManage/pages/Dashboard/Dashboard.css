@@ -172,9 +172,9 @@
 }
 
 .icon-circle-check {
-  width: 1.5rem;         /* h-6 */
-  height: 1.5rem;        /* w-6 */
-  color: #374151;        /* text-gray-700 */
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #374151;
 }
 
 .icon-wrapper {
@@ -190,5 +190,7 @@
 .dashboard-stat-icon {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  align-content: center;
+  gap: 1rem;
 }

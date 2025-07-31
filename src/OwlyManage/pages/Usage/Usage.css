@@ -34,7 +34,7 @@
 .usage-stat-card {
   background: #fff;
   border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(16,24,40,0.06);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   padding: 1.5rem 2rem;
   flex: 1;
   display: flex;
@@ -70,7 +70,7 @@
 .usage-chart-card {
   background: #fff;
   border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(16,24,40,0.06);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -87,7 +87,7 @@
 .usage-table-section {
   background: #fff;
   border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(16,24,40,0.06);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   padding: 1.5rem;
   margin-bottom: 2rem;
 }

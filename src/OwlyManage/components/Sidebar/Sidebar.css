@@ -10,7 +10,7 @@
   left: 0;
   z-index: 100;
   transform: translateX(-100%);
-  transition: transform 0.22s cubic-bezier(.4,0,.2,1);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .owly-sidebar.translate-x-0 {
@@ -29,7 +29,7 @@
 .owly-sidebar-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.47);
+  background: rgba(0, 0, 0, 0.47);
   z-index: 90;
   display: block;
 }
@@ -133,7 +133,7 @@
   font-weight: 700;
   color: var(--card-foreground);
   margin: 0;
-} 
+}
 
 .owly-sidebar-user-email {
   font-size: 0.8rem;
@@ -166,20 +166,20 @@
 .owly-sidebar-nav-link-text.active {
   background-color: var(--primary-very-light, #f3f0fa);
   color: var(--primary, #3c2d92);
-} 
+}
 
 .button-close-sidebar {
-    display: none;
+  display: none;
 }
 
 @media (max-width: 1024px) {
-    .button-close-sidebar {
-        display: inline-flex;
-        right: 0.5rem;
-        position: absolute;
-        top: 2.2rem;
-    }
-    .owly-sidebar-header {
-        justify-content: flex-start;
-    }
+  .button-close-sidebar {
+    display: inline-flex;
+    right: 0.5rem;
+    position: absolute;
+    top: 2.2rem;
+  }
+  .owly-sidebar-header {
+    justify-content: flex-start;
+  }
 }

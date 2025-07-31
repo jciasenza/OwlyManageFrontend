@@ -1,8 +1,35 @@
 import React, { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import "./Combobox.css";
+import PropTypes from "prop-types";
 
-export default function Combobox({ value, options, onChange, className = "", label = "", style = {}, buttonClass = "" }) {
+// Definición de PropTypes para evitar warning
+Combobox.propTypes = {
+  id: PropTypes.string,
+  value: PropTypes.any.isRequired,
+  options: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.any.isRequired,
+      label: PropTypes.string.isRequired,
+    })
+  ).isRequired,
+  onChange: PropTypes.func.isRequired,
+  label: PropTypes.string,
+  className: PropTypes.string,
+  style: PropTypes.object,
+  buttonClass: PropTypes.string,
+};
+
+export default function Combobox({
+  id,
+  value,
+  options,
+  onChange,
+  label = "",
+  className = "",
+  style = {},
+  buttonClass = "",
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef();
 
@@ -17,6 +44,9 @@ export default function Combobox({ value, options, onChange, className = "", lab
 
   const selected = options.find((opt) => opt.value === value);
 
+  // ID para la lista desplegable
+  const listId = id ? `${id}-listbox` : "combobox-listbox";
+
   return (
     <div className={"combobox-root " + className} style={style} ref={ref}>
       <button
@@ -25,10 +55,13 @@ export default function Combobox({ value, options, onChange, className = "", lab
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={label}
+        aria-controls={listId}
         className={"combobox-btn " + buttonClass}
         onClick={() => setOpen((v) => !v)}
       >
-        <span style={{ pointerEvents: "none" }}>{selected ? selected.label : label}</span>
+        <span style={{ pointerEvents: "none" }}>
+          {selected ? selected.label : label}
+        </span>
         <ChevronDown className="combobox-chevron" size={18} />
       </button>
       {open && (
@@ -39,7 +72,8 @@ export default function Combobox({ value, options, onChange, className = "", lab
               role="option"
               aria-selected={opt.value === value}
               className={
-                "combobox-option" + (opt.value === value ? " combobox-option-active" : "")
+                "combobox-option" +
+                (opt.value === value ? " combobox-option-active" : "")
               }
               tabIndex={0}
               onClick={() => {

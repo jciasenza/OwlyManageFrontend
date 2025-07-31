@@ -279,7 +279,7 @@ export default function UserManagement() {
         <div className="card">
           <div className="card-content p-0">
             <div className="overflow-x-auto">
-            <table className="user-table">
+              <table className="user-table">
                 <thead className="table-horizontal-lines">
                   <tr>
                     <th className="th-waffle-flags">User</th>

@@ -1,11 +1,6 @@
 import React, { useState } from "react";
 import "./Integrations.css";
-import {
-  Search,
-  Database,
-  GraduationCap,
-  MessageSquare,
-} from "lucide-react";
+import { Search, Database, GraduationCap, MessageSquare } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 
 // Mock integrations data

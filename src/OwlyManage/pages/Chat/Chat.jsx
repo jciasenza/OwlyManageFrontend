@@ -1,12 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./Chat.css";
-import {
-  Send,
-  Trash2,
-  Download,
-  User,
-  Bot,
-} from "lucide-react";
+import { Send, Trash2, Download, User, Bot } from "lucide-react";
 
 // Mock conversations data
 const mockConversations = [
@@ -173,8 +167,8 @@ export default function Chat({ user }) {
         <div className="chat-toolbar">
           <div>
             <h3 className="chat-conversation-title">{selectedConv?.title}</h3>
-              <p className="chat-conversation-meta">Conversación con Owly</p>
-            </div>
+            <p className="chat-conversation-meta">Conversación con Owly</p>
+          </div>
           <div className="chat-toolbar-btns">
             <button className="chat-toolbar-btn">
               <Download size={16} />

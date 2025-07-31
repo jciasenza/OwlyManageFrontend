@@ -129,9 +129,9 @@ export default function Dashboard() {
         {/* Azul: Usuarios */}
         <div className="dashboard-stat-card dashboard-stat-card--users relative">
           {/* SVG arriba a la derecha */}
-          <div className="dashboard-stat-icon"> 
+          <div className="dashboard-stat-icon">
             {/* Título y valores */}
-  
+
             <div className="dashboard-stat-content">
               <div className="dashboard-stat-title">Total Users</div>
               <div className="dashboard-stat-value">{stats.totalUsers}</div>
@@ -153,7 +153,6 @@ export default function Dashboard() {
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
             </div>
-
           </div>
           {/* Tendencia */}
           <div className="dashboard-stat-trend">
