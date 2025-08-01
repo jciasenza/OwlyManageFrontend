@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, User, Shield, GraduationCap, BookOpen, Users } from "lucide-react";
+import { X, User, Shield, GraduationCap, BookOpen, Users, Eye, EyeOff } from "lucide-react";
 import "./UserModal.css";
 import Combobox from "../Combobox/Combobox";
 
@@ -11,14 +11,6 @@ const roleOptions = [
   { value: "student", label: "Student", icon: User },
 ];
 
-const departmentOptions = [
-  { value: "Engineering", label: "Engineering" },
-  { value: "Mathematics", label: "Mathematics" },
-  { value: "Social Sciences", label: "Social Sciences" },
-  { value: "Law", label: "Law" },
-  { value: "Medicine", label: "Medicine" },
-];
-
 const waffleFlagOptions = [
   "Standard",
   "Advanced",
@@ -28,12 +20,31 @@ const waffleFlagOptions = [
   "Pro Features",
 ];
 
-export default function UserModal({ isOpen, onClose, user, onSave }) {
+const levelOptions = [
+  { value: "level_1", label: "Level 1" },
+  { value: "level_2", label: "Level 2" },
+  { value: "level_3", label: "Level 3" },
+];
+
+export default function UserModal({
+  isOpen,
+  onClose,
+  user,
+  onSave,
+  onDelete,
+  users,
+}) {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    username: "",
+    password: "",
+    level: "level_1",
+    is_active: true,
+    date_joined: "",
     role: "student",
-    department: "",
     tokenLimit: 1000,
     status: "active",
     waffleFlags: ["Standard"],
@@ -41,14 +52,19 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
 
   const [selectedWaffleFlags, setSelectedWaffleFlags] = useState(["Standard"]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (user) {
       setFormData({
         name: user.name || "",
         email: user.email || "",
+        username: user.username || "",
+        level: user.level || "level_1",
+        is_active: user.is_active !== undefined ? user.is_active : true,
+        date_joined: user.date_joined || "",
         role: user.role || "student",
-        department: user.department || "",
         tokenLimit: user.tokenLimit || 1000,
         status: user.status || "active",
         waffleFlags: user.waffleFlags || ["Standard"],
@@ -58,8 +74,11 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
       setFormData({
         name: "",
         email: "",
+        username: "",
+        level: "level_1",
+        is_active: true,
+        date_joined: "",
         role: "student",
-        department: "",
         tokenLimit: 1000,
         status: "active",
         waffleFlags: ["Standard"],
@@ -88,19 +107,53 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
     setIsSubmitting(true);
+
+    // Validación de email único solo al crear
+    if (!user && users) {
+      const emailLower = formData.email.trim().toLowerCase();
+      const exists = users.some(
+        (u) => u.email && u.email.trim().toLowerCase() === emailLower
+      );
+      if (exists) {
+        setError("Ya existe un usuario registrado con ese email.");
+        setIsSubmitting(false);
+        return;
+      }
+    }
 
     try {
       const dataToSave = {
         ...formData,
         waffleFlags: selectedWaffleFlags,
       };
-      await onSave(dataToSave);
+      await onSave(dataToSave, user ? "PATCH" : "POST");
       onClose();
     } catch (error) {
+      setError("Error al guardar el usuario.");
       console.error("Error saving user:", error);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleDelete = () => {
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!user) return;
+    setIsDeleting(true);
+    try {
+      await onDelete(user.id);
+      onClose();
+    } catch (error) {
+      setError("Error al eliminar usuario.");
+      console.error("Error deleting user:", error);
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteModal(false);
     }
   };
 
@@ -113,6 +166,69 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
   return (
     <div className="user-mgmt-modal-overlay">
       <div className="user-mgmt-modal">
+        {error && (
+          <div
+            style={{
+              color: "red",
+              marginBottom: 10,
+              textAlign: "center",
+              fontWeight: 500,
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {/* Modal de advertencia para eliminar usuario */}
+        {showDeleteModal && (
+          <div className="user-mgmt-modal-overlay" style={{ zIndex: 1001 }}>
+            <div className="user-mgmt-modal" style={{ maxWidth: 380, textAlign: 'center', padding: 32, position: 'relative' }}>
+              {/* Botón X para cerrar */}
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  right: 14,
+                  background: 'none',
+                  border: 'none',
+                  fontSize: 20,
+                  color: '#888',
+                  cursor: 'pointer',
+                  zIndex: 2,
+                }}
+                aria-label="Cerrar advertencia"
+              >
+                <X size={22} />
+              </button>
+              <div style={{ fontWeight: 600, fontSize: 18, marginBottom: 12 }}>
+                Delete user <b>{formData.name || user?.name || user?.username}</b>?
+              </div>
+              <div style={{ color: '#b91c1c', marginBottom: 24 }}>
+                This action <b>cannot be undone</b>.<br />Are you sure you want to delete this user?
+              </div>
+              <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
+                <button
+                  className="button-save"
+                  style={{ background: '#f3f4f6', color: '#222', border: '1px solid #ccc' }}
+                  onClick={() => setShowDeleteModal(false)}
+                  disabled={isDeleting}
+                  aria-label="Cancel"
+                >
+                  Cancel
+                </button>
+                <button
+                  className="button-delete"
+                  onClick={handleConfirmDelete}
+                  disabled={isDeleting}
+                  aria-label="Delete user"
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {/* Modal Header */}
         <div className="flex justify-between items-center mb-6 user-mgmt-modal-header">
           {user && (
@@ -155,7 +271,7 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
               color: "#888",
               zIndex: 200,
             }}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isDeleting}
           >
             <X size={24} />
           </button>
@@ -174,21 +290,97 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
                 className="user-mgmt-filter-select"
                 placeholder="e.g. John Smith"
                 required
-                disabled={isSubmitting}
+                disabled={isSubmitting || isDeleting}
               />
             </div>
 
-            {/* Email Field */}
+            {/* Username y Email solo en creación */}
+            {!user && (
+              <>
+                <div className="item-custom">
+                  <label className="label-custom">Username</label>
+                  <input
+                    type="text"
+                    value={formData.username}
+                    onChange={(e) =>
+                      handleFormChange("username", e.target.value)
+                    }
+                    className="user-mgmt-filter-select"
+                    placeholder="e.g. jsmith"
+                    required
+                    disabled={isSubmitting || isDeleting}
+                  />
+                </div>
+                <div className="item-custom">
+                  <label className="label-custom">Email</label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleFormChange("email", e.target.value)}
+                    className="user-mgmt-filter-select"
+                    placeholder="user@university.edu"
+                    required
+                    disabled={isSubmitting || isDeleting}
+                  />
+                </div>
+                <div className="item-custom">
+                  <label className="label-custom">Password</label>
+                  <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      value={formData.password}
+                      onChange={(e) => handleFormChange("password", e.target.value)}
+                      className="user-mgmt-filter-select"
+                      placeholder="Password"
+                      required
+                      disabled={isSubmitting || isDeleting}
+                      style={{ paddingRight: 36 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      tabIndex={-1}
+                      style={{
+                        position: "absolute",
+                        right: 8,
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
+                        padding: 0,
+                        display: "flex",
+                        alignItems: "center"
+                      }}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Fecha de alta (solo edición) */}
+            {user && (
+              <div className="item-custom">
+                <label className="label-custom">Fecha de alta</label>
+                <div
+                  className="user-mgmt-filter-select"
+                  style={{ padding: "0.5rem 1rem", border: "none" }}
+                >
+                  {formData.date_joined
+                    ? new Date(formData.date_joined).toLocaleString()
+                    : ""}
+                </div>
+              </div>
+            )}
+
+            {/* Level Field */}
             <div className="item-custom">
-              <label className="label-custom">Email Address</label>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={(e) => handleFormChange("email", e.target.value)}
-                className="user-mgmt-filter-select"
-                placeholder="user@university.edu"
-                required
-                disabled={isSubmitting}
+              <label className="label-custom">Level</label>
+              <Combobox
+                value={formData.level}
+                options={levelOptions}
+                onChange={(val) => handleFormChange("level", val)}
+                label="Nivel"
               />
             </div>
 
@@ -207,17 +399,6 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
               <span>Rol seleccionado: {selectedRole.label}</span>
             </div>
 
-            {/* Department Field */}
-            <div className="item-custom">
-              <label className="label-custom">Department</label>
-              <Combobox
-                value={formData.department}
-                options={departmentOptions}
-                onChange={(val) => handleFormChange("department", val)}
-                label="Departamento"
-              />
-            </div>
-
             {/* Token Limit Field */}
             <div className="item-custom">
               <label className="label-custom">Token Limit (per month)</label>
@@ -231,7 +412,7 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
                 min="0"
                 step="100"
                 placeholder="e.g. 1000"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isDeleting}
               />
             </div>
 
@@ -246,7 +427,7 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
                       checked={selectedWaffleFlags.includes(flag)}
                       onChange={() => handleWaffleFlagToggle(flag)}
                       className="rounded"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || isDeleting}
                     />
                     <span
                       className={`badge ${
@@ -301,14 +482,27 @@ export default function UserModal({ isOpen, onClose, user, onSave }) {
               type="button"
               onClick={onClose}
               className="button-cancel"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isDeleting}
             >
               Cancel
             </button>
+            {user && (
+              <button
+                type="button"
+                className="button-delete"
+                onClick={handleDelete}
+                disabled={isSubmitting || isDeleting}
+                style={{ marginRight: 8 }}
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </button>
+            )}
             <button
               type="submit"
               className="button-save"
-              disabled={isSubmitting || !formData.name || !formData.email}
+              disabled={
+                isSubmitting || isDeleting || !formData.name || !formData.email
+              }
             >
               <span>
                 {isSubmitting

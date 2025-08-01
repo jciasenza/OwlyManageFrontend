@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import UserModal from "../../components/userModal/UserModal";
 import "./UserManagement.css";
@@ -11,70 +11,8 @@ import {
   User,
 } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
-
-// Mock data - using useState to make it editable
-const initialUsers = [
-  {
-    id: "1",
-    name: "Maria Garcia",
-    email: "maria.garcia@university.edu",
-    role: "student",
-    department: "Engineering",
-    tokenLimit: 1000,
-    tokensUsed: 750,
-    lastActive: "2024-07-25",
-    status: "active",
-    waffleFlags: ["Standard", "Beta"],
-  },
-  {
-    id: "2",
-    name: "Dr. Carlos Lopez",
-    email: "carlos.lopez@university.edu",
-    role: "teacher",
-    department: "Mathematics",
-    tokenLimit: 5000,
-    tokensUsed: 2300,
-    lastActive: "2024-07-25",
-    status: "active",
-    waffleFlags: ["Standard", "Advanced"],
-  },
-  {
-    id: "3",
-    name: "Ana Rodriguez",
-    email: "ana.rodriguez@university.edu",
-    role: "teacher_assistant",
-    department: "Social Sciences",
-    tokenLimit: 2000,
-    tokensUsed: 1200,
-    lastActive: "2024-07-24",
-    status: "inactive",
-    waffleFlags: ["Standard"],
-  },
-  {
-    id: "4",
-    name: "Prof. Isabel Martin",
-    email: "isabel.martin@university.edu",
-    role: "course_creator",
-    department: "Chemistry",
-    tokenLimit: 10000,
-    tokensUsed: 4500,
-    lastActive: "2024-07-25",
-    status: "active",
-    waffleFlags: ["Standard", "Premium", "Advanced"],
-  },
-  {
-    id: "5",
-    name: "Juan Perez",
-    email: "juan.perez@university.edu",
-    role: "student",
-    department: "History",
-    tokenLimit: 1000,
-    tokensUsed: 200,
-    lastActive: "2024-07-23",
-    status: "inactive",
-    waffleFlags: ["Standard"],
-  },
-];
+import UserStatCard from "../../components/UserStatCard/UserStatCard";
+import "../../components/UserStatCard/UserStatCard.css";
 
 const roleConfig = {
   admin: { label: "Administrator", color: "hsl(0, 62%, 50%)", icon: Shield },
@@ -96,24 +34,68 @@ const roleConfig = {
   student: { label: "Student", color: "hsl(48, 96%, 53%)", icon: User },
 };
 
-export default function UserManagement() {
-  const [users, setUsers] = useState(initialUsers);
+export default function UserManagement({ user }) {
+  const [users, setUsers] = useState([]);
+console.log(users);
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await fetch(`${process.env.REACT_APP_BASE_URL_PROD}/api/users/`, {
+          headers: {
+            Authorization: `Bearer ${user.access}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        if (!response.ok) throw new Error('Error fetching users');
+        const data = await response.json();
+        setUsers(data);
+      } catch (error) {
+        console.error('Failed to fetch users:', error);
+      }
+    };
+    if (user && user.access) fetchUsers();
+  }, [user]);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
+  // Cambia el estado activo/inactivo de un usuario
+  const handleToggleActive = async (userId, currentActive) => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BASE_URL_PROD}/api/users/`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${user.access}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ is_active: !currentActive }),
+      });
+      if (!response.ok) throw new Error('Error actualizando usuario');
+      // Actualiza el usuario en el estado local
+      setUsers(prevUsers =>
+        prevUsers.map(u =>
+          u.id === userId ? { ...u, is_active: !currentActive } : u
+        )
+      );
+    } catch (error) {
+      console.error('Error al actualizar usuario:', error);
+    }
+  };
+
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
       !searchTerm ||
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.department.toLowerCase().includes(searchTerm.toLowerCase());
+      (user.name && user.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (user.email && user.email.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const matchesRole = roleFilter === "all" || user.role === roleFilter;
     const matchesStatus =
-      statusFilter === "all" || user.status === statusFilter;
+      statusFilter === "all" ||
+      (statusFilter === "active" && user.is_active) ||
+      (statusFilter === "inactive" && !user.is_active);
 
     return matchesSearch && matchesRole && matchesStatus;
   });
@@ -130,43 +112,71 @@ export default function UserManagement() {
   //   setIsUserModalOpen(true);
   // };
 
+  // PATCH: Editar usuario existente
   const handleSaveUser = async (userData) => {
     if (selectedUser) {
-      // Update existing user
-      setUsers((prev) =>
-        prev.map((user) =>
-          user.id === selectedUser.id ? { ...user, ...userData } : user
-        )
-      );
+      // PATCH (editar)
+      try {
+        const response = await fetch(
+          `${process.env.REACT_APP_BASE_URL_PROD}/api/users/${selectedUser.id}/`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${user.access}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(userData),
+          }
+        );
+        if (!response.ok) throw new Error("Error actualizando usuario");
+        const updatedUser = await response.json();
+        setUsers((prev) =>
+          prev.map((u) => (u.id === selectedUser.id ? updatedUser : u))
+        );
+      } catch (error) {
+        console.error("Error guardando usuario:", error);
+      }
     } else {
-      // Create new user
-      const newUser = {
-        id: Date.now().toString(),
-        ...userData,
-        tokensUsed: 0,
-        lastActive: new Date().toISOString().split("T")[0],
-      };
-      setUsers((prev) => [...prev, newUser]);
+      // POST (crear)
+      try {
+        const response = await fetch(
+          `${process.env.REACT_APP_BASE_URL_PROD}/api/users/`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${user.access}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ ...userData, password: userData.password }),
+          }
+        );
+        if (!response.ok) throw new Error("Error creando usuario");
+        const newUser = await response.json();
+        setUsers((prev) => [...prev, newUser]);
+      } catch (error) {
+        console.error("Error creando usuario:", error);
+      }
     }
   };
 
-  // const handleDeleteUser = (userId) => {
-  //   if (window.confirm("Are you sure you want to delete this user?")) {
-  //     setUsers((prev) => prev.filter((user) => user.id !== userId));
-  //   }
-  // };
-
-  const handleToggleStatus = (userId) => {
-    setUsers((prev) =>
-      prev.map((user) =>
-        user.id === userId
-          ? {
-              ...user,
-              status: user.status === "active" ? "inactive" : "active",
-            }
-          : user
-      )
-    );
+  // DELETE: Eliminar usuario
+  const handleDeleteUser = async (userId) => {
+    try {
+      const response = await fetch(
+        `${process.env.REACT_APP_BASE_URL_PROD}/api/users/${userId}/`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${user.access}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) throw new Error("Error eliminando usuario");
+      setUsers((prev) => prev.filter((u) => u.id !== userId));
+    } catch (error) {
+      console.error("Error eliminando usuario:", error);
+    }
   };
 
   return (
@@ -179,54 +189,50 @@ export default function UserManagement() {
             Manage users, roles, and token limits
           </p>
         </div>
-        <button className="user-mgmt-action-btn user-mgmt-action-btn-primary">
+        <button
+          className="user-mgmt-action-btn user-mgmt-action-btn-primary"
+          onClick={() => {
+            setSelectedUser(null);
+            setIsUserModalOpen(true);
+          }}
+        >
           <Plus size={16} />
           <span>New User</span>
         </button>
       </div>
 
       {/* Stats Cards */}
-      <div className="user-mgmt-stats grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="user-mgmt-stat-card">
-          <div className="user-mgmt-stat-value text-2xl font-bold">
-            {users.length}
-          </div>
-          <div className="user-mgmt-stat-label">Total Users</div>
-          <Users style={{ color: "var(--primary)" }} size={24} />
-        </div>
-        <div className="user-mgmt-stat-card">
-          <div className="user-mgmt-stat-label">Active Users</div>
-          <div className="user-mgmt-stat-value">
-            {users.filter((u) => u.status === "active").length}
-          </div>
-          <div
-            style={{
-              width: "0.75rem",
-              height: "0.75rem",
-              background: "#059669",
-              borderRadius: "50%",
-            }}
-          ></div>
-        </div>
-        <div className="user-mgmt-stat-card">
-          <div className="user-mgmt-stat-label">Teachers</div>
-          <div className="user-mgmt-stat-value">
-            {
-              users.filter(
-                (u) => u.role === "teacher" || u.role === "course_creator"
-              ).length
-            }
-          </div>
-          <GraduationCap style={{ color: "var(--primary)" }} size={24} />
-        </div>
-
-        <div className="user-mgmt-stat-card">
-          <div className="user-mgmt-stat-label">Students</div>
-          <div className="user-mgmt-stat-value">
-            {users.filter((u) => u.role === "student").length}
-          </div>
-          <User style={{ color: "var(--primary)" }} size={24} />
-        </div>
+      <div className="user-mgmt-stats grid grid-cols-1 md:grid-cols-4 gap-4">
+      <UserStatCard
+          label="Total Users"
+          value={users.length}
+          Icon={Users}
+          iconColor="#039bff"
+        />
+        <UserStatCard
+          label="Active Users"
+          value={users.filter((u) => u.is_active).length}
+          Icon={Users}
+          iconColor="#15803d"
+        />
+        <UserStatCard
+          label="Inactive Users"
+          value={users.filter((u) => !u.is_active).length}
+          Icon={Users}
+          iconColor="#b91c1c"
+        />
+        <UserStatCard
+          label="Admins"
+          value={users.filter((u) => u.role === "admin").length}
+          Icon={Shield}
+          iconColor="#6366f1"
+        />
+        <UserStatCard
+          label="Students"
+          value={users.filter((u) => u.role === "student").length}
+          Icon={User}
+          iconColor="#f59e42"
+        />
       </div>
 
       {/* Filtros y buscador */}
@@ -294,9 +300,6 @@ export default function UserManagement() {
                   {filteredUsers.map((user, index) => {
                     const roleInfo = getRoleInfo(user.role);
                     const Icon = roleInfo.icon;
-                    // const tokenPercentage =
-                    //   (user.tokensUsed / user.tokenLimit) * 100;
-
                     return (
                       <tr
                         key={user.id}
@@ -388,43 +391,43 @@ export default function UserManagement() {
                         <td>
                           <span
                             className={`badge ${
-                              user.status === "active"
+                              user.is_active
                                 ? "badge-active"
                                 : "badge-inactive"
                             }`}
                             style={{
                               backgroundColor:
-                                user.status === "active"
+                                user.is_active
                                   ? "hsl(142, 76%, 90%)"
                                   : "hsl(0, 90%, 95%)",
                               color:
-                                user.status === "active"
+                                user.is_active
                                   ? "#15803d"
                                   : "#b91c1c",
                               border: "none",
                               fontWeight: 600,
                             }}
                           >
-                            {user.status === "active" ? "Active" : "Inactive"}
+                            {user.is_active ? "Active" : "Inactive"}
                           </span>
                         </td>
 
                         <td>
                           <div className="button-group-edit">
                             <button
-                              onClick={() => handleToggleStatus(user.id)}
+                              onClick={() => handleToggleActive(user.id, user.is_active)}
                               className={`btn-suspender ${
-                                user.status === "active"
+                                user.is_active
                                   ? "btn-secondary"
                                   : "btn-success"
                               }`}
                               title={
-                                user.status === "active"
+                                user.is_active
                                   ? "Suspend"
                                   : "Activate"
                               }
                             >
-                              {user.status === "active"
+                              {user.is_active
                                 ? "Suspend"
                                 : "Activate"}
                             </button>
@@ -476,12 +479,14 @@ export default function UserManagement() {
       {/* User Modal */}
       <UserModal
         isOpen={isUserModalOpen}
+        onDelete={handleDeleteUser}
         onClose={() => {
           setIsUserModalOpen(false);
           setSelectedUser(null);
         }}
         user={selectedUser}
         onSave={handleSaveUser}
+        users={users}
       />
     </div>
   );

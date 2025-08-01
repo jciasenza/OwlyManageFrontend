@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   Users,
   BarChart3,
-  Palette,
   Plug,
   MessageSquare,
   X,
@@ -17,10 +16,8 @@ const navigation = [
   { name: "Dashboard", href: "/config/dashboard", icon: LayoutDashboard },
   { name: "User Management", href: "/config/users", icon: Users },
   { name: "Usage", href: "/config/usage", icon: BarChart3 },
-  { name: "Brand Customization", href: "/config/brand", icon: Palette },
   { name: "Integrations", href: "/config/integrations", icon: Plug },
-  { name: "Chat", href: "/config/chat", icon: MessageSquare },
-  { name: "Chat with Owly", href: "/" },
+  { name: "Chat with Owly", href: "/config/chat", icon: MessageSquare },
 ];
 
 export default function Sidebar({ isOpen, onClose, user }) {

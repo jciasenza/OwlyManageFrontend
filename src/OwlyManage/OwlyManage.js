@@ -4,7 +4,6 @@ import { UserContext } from "../UserContext";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import UserManagement from "./pages/UserManagement/UserManagement";
 import Usage from "./pages/Usage/Usage";
-import BrandCustomization from "./pages/BrandCustomization/BrandCustomization";
 import Integrations from "./pages/Integrations/Integrations";
 import Chat from "./pages/Chat/Chat";
 import Sidebar from "./components/Sidebar/Sidebar";
@@ -13,7 +12,6 @@ import {
   LayoutDashboard,
   Users,
   BarChart3,
-  Palette,
   Plug,
   MessageSquare,
 } from "lucide-react";
@@ -24,10 +22,8 @@ const navigation = [
   { name: "Dashboard", href: "/config/dashboard", icon: LayoutDashboard },
   { name: "User Management", href: "/config/users", icon: Users },
   { name: "Usage", href: "/config/usage", icon: BarChart3 },
-  { name: "Brand Customization", href: "/config/brand", icon: Palette },
   { name: "Integrations", href: "/config/integrations", icon: Plug },
-  { name: "Chat", href: "/config/chat", icon: MessageSquare },
-  { name: "Chat with Owly", href: "/" },
+  { name: "Chat with Owly", href: "/config/chat", icon: MessageSquare },
 ];
 
 function OwlyManage() {
@@ -64,10 +60,6 @@ function OwlyManage() {
               <Route path="dashboard" element={<Dashboard user={user} />} />
               <Route path="users" element={<UserManagement user={user} />} />
               <Route path="usage" element={<Usage user={user} />} />
-              <Route
-                path="brand"
-                element={<BrandCustomization user={user} />}
-              />
               <Route
                 path="integrations"
                 element={<Integrations user={user} />}
