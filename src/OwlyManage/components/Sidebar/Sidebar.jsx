@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useContext } from "react";
+import { UserContext } from "../../../UserContext";
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -13,14 +14,16 @@ import owlyLogoSvg from "../../assets/logo.svg";
 import "./Sidebar.css";
 
 const navigation = [
-  { name: "Dashboard", href: "/config/dashboard", icon: LayoutDashboard },
-  { name: "User Management", href: "/config/users", icon: Users },
-  { name: "Usage", href: "/config/usage", icon: BarChart3 },
-  { name: "Integrations", href: "/config/integrations", icon: Plug },
-  { name: "Chat with Owly", href: "/config/chat", icon: MessageSquare },
+  { name: "Dashboard", href: "/", icon: LayoutDashboard },
+  { name: "User Management", href: "/users", icon: Users },
+  { name: "Usage", href: "/usage", icon: BarChart3 },
+  { name: "Integrations", href: "/integrations", icon: Plug },
+  { name: "Chat with Owly", href: "/chat", icon: MessageSquare },
 ];
 
-export default function Sidebar({ isOpen, onClose, user }) {
+export default function Sidebar({ isOpen, onClose }) {
+  const user = useContext(UserContext);
+  
   return (
     <>
       {/* Mobile backdrop */}

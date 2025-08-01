@@ -1,14 +1,36 @@
 import React, { useEffect, useState } from "react";
 import { UserContext } from "./UserContext";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import OwlyManage from "./OwlyManage/OwlyManage";
+
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(";").shift();
+  return null;
+}
 
 export default function App() {
   const [userAutenticate, setUserAutenticate] = useState(() => {
-    // Al iniciar, intenta leer el usuario de localStorage
-    const userFromStorage = localStorage.getItem("user");
-    return userFromStorage ? JSON.parse(userFromStorage) : null;
+    // Al iniciar, intenta leer el usuario de la cookie
+    const cookie = getCookie("autenticator_user");
+    return cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
   });
+
+  // Sincroniza el contexto con la cookie cada 2 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const cookie = getCookie("autenticator_user");
+      const parsed = cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
+      setUserAutenticate(prev => {
+        if (JSON.stringify(prev) !== JSON.stringify(parsed)) {
+          return parsed;
+        }
+        return prev;
+      });
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     function handleMessage(event) {
@@ -17,7 +39,9 @@ export default function App() {
 
       if (event.data && event.data.user) {
         setUserAutenticate(event.data.user);
-        localStorage.setItem("user", JSON.stringify(event.data.user));
+        document.cookie = `autenticator_user=${encodeURIComponent(
+          JSON.stringify(event.data.user)
+        )};domain=.aulasneo.com;path=/;secure;SameSite=None`;
       }
     }
 
@@ -32,15 +56,7 @@ export default function App() {
   return (
     <UserContext.Provider value={userAutenticate}>
       <Routes>
-        Redirección automática de /config a /config/dashboard
-        <Route
-          path="/config"
-          element={<Navigate to="/config/dashboard" replace />}
-        />
-        <Route
-          path="/config/*"
-          element={<OwlyManage userAutenticate={userAutenticate} />}
-        />
+        <Route path="/*" element={<OwlyManage />} />
       </Routes>
     </UserContext.Provider>
   );

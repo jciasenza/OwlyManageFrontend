@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Plus } from "lucide-react";
 import UserModal from "../../components/userModal/UserModal";
+import customFetch from "../../../helpers/axios";
 import "./UserManagement.css";
 import {
   Search,
@@ -13,6 +14,7 @@ import {
 import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import "../../components/UserStatCard/UserStatCard.css";
+import { UserContext } from "../../../UserContext";
 
 const roleConfig = {
   admin: { label: "Administrator", color: "hsl(0, 62%, 50%)", icon: Shield },
@@ -34,25 +36,20 @@ const roleConfig = {
   student: { label: "Student", color: "hsl(48, 96%, 53%)", icon: User },
 };
 
-export default function UserManagement({ user }) {
+export default function UserManagement() {
   const [users, setUsers] = useState([]);
-console.log(users);
+  const user = useContext(UserContext);
+  
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_BASE_URL_PROD}/api/users/`, {
-          headers: {
-            Authorization: `Bearer ${user.access}`,
-            'Content-Type': 'application/json',
-          },
-        });
-        if (!response.ok) throw new Error('Error fetching users');
-        const data = await response.json();
-        setUsers(data);
+        const response = await customFetch.get("/api/users/");
+        setUsers(response.data);
       } catch (error) {
         console.error('Failed to fetch users:', error);
       }
     };
+
     if (user && user.access) fetchUsers();
   }, [user]);
 
@@ -65,19 +62,11 @@ console.log(users);
   // Cambia el estado activo/inactivo de un usuario
   const handleToggleActive = async (userId, currentActive) => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_BASE_URL_PROD}/api/users/`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${user.access}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ is_active: !currentActive }),
-      });
-      if (!response.ok) throw new Error('Error actualizando usuario');
-      // Actualiza el usuario en el estado local
+      const url = `/api/users/${userId}/`;
+      const response = await customFetch.patch(url, { is_active: !currentActive });
       setUsers(prevUsers =>
         prevUsers.map(u =>
-          u.id === userId ? { ...u, is_active: !currentActive } : u
+          u.id === userId ? response.data : u
         )
       );
     } catch (error) {
@@ -107,52 +96,25 @@ console.log(users);
     setIsUserModalOpen(true);
   };
 
-  // const handleCreateUser = () => {
-  //   setSelectedUser(null);
-  //   setIsUserModalOpen(true);
-  // };
-
   // PATCH: Editar usuario existente
   const handleSaveUser = async (userData) => {
     if (selectedUser) {
-      // PATCH (editar)
       try {
-        const response = await fetch(
-          `${process.env.REACT_APP_BASE_URL_PROD}/api/users/${selectedUser.id}/`,
-          {
-            method: "PATCH",
-            headers: {
-              Authorization: `Bearer ${user.access}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(userData),
-          }
-        );
-        if (!response.ok) throw new Error("Error actualizando usuario");
-        const updatedUser = await response.json();
+        const url = `/api/users/${selectedUser.id}/`;
+        const response = await customFetch.patch(url, userData);
         setUsers((prev) =>
-          prev.map((u) => (u.id === selectedUser.id ? updatedUser : u))
+          prev.map((u) => (u.id === selectedUser.id ? response.data : u))
         );
       } catch (error) {
-        console.error("Error guardando usuario:", error);
+        console.error("Error actualizando usuario:", error);
       }
     } else {
-      // POST (crear)
       try {
-        const response = await fetch(
-          `${process.env.REACT_APP_BASE_URL_PROD}/api/users/`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${user.access}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ ...userData, password: userData.password }),
-          }
+        const response = await customFetch.post(
+          "/api/users/",
+          { ...userData, password: userData.password }
         );
-        if (!response.ok) throw new Error("Error creando usuario");
-        const newUser = await response.json();
-        setUsers((prev) => [...prev, newUser]);
+        setUsers((prev) => [...prev, response.data]);
       } catch (error) {
         console.error("Error creando usuario:", error);
       }
@@ -162,17 +124,8 @@ console.log(users);
   // DELETE: Eliminar usuario
   const handleDeleteUser = async (userId) => {
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BASE_URL_PROD}/api/users/${userId}/`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${user.access}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      if (!response.ok) throw new Error("Error eliminando usuario");
+      const url = `/api/users/${userId}/`;
+      await customFetch.delete(url);
       setUsers((prev) => prev.filter((u) => u.id !== userId));
     } catch (error) {
       console.error("Error eliminando usuario:", error);

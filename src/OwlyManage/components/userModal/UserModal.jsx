@@ -461,19 +461,21 @@ export default function UserModal({
               </div>
             </div>
 
-            {/* Status Field */}
+            {/* Activo Field (Combobox) */}
             <div className="item-custom">
-              <label className="label-custom">Status</label>
+              <label className="label-custom">Estado</label>
               <Combobox
-                value={formData.status}
+                value={formData.is_active ? "active" : "inactive"}
                 options={[
-                  { value: "active", label: "Active" },
-                  { value: "inactive", label: "Inactive" },
+                  { value: "active", label: "Activo" },
+                  { value: "inactive", label: "Inactivo" },
                 ]}
-                onChange={(val) => handleFormChange("status", val)}
+                onChange={val => handleFormChange("is_active", val === "active")}
                 label="Estado"
+                disabled={isSubmitting || isDeleting}
               />
             </div>
+
           </div>
 
           {/* Modal Footer */}

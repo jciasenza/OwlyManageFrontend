@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Menu, Bell, Settings } from "lucide-react";
 import "./Header.css";
+import { UserContext } from "../../../UserContext";
 
-export default function Header({ onMenuClick, user, navigation, sidebarOpen }) {
+export default function Header({ onMenuClick, sidebarOpen }) {
+  const user = useContext(UserContext);
   return (
     <header className="owly-header">
       {/* Left side */}

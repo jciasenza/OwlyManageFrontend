@@ -1,6 +1,6 @@
-import React, { useContext, useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import React, { useState, useContext } from "react";
 import { UserContext } from "../UserContext";
+import { Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import UserManagement from "./pages/UserManagement/UserManagement";
 import Usage from "./pages/Usage/Usage";
@@ -19,17 +19,17 @@ import "./index.css";
 import "./OwlyManage.css";
 
 const navigation = [
-  { name: "Dashboard", href: "/config/dashboard", icon: LayoutDashboard },
-  { name: "User Management", href: "/config/users", icon: Users },
-  { name: "Usage", href: "/config/usage", icon: BarChart3 },
-  { name: "Integrations", href: "/config/integrations", icon: Plug },
-  { name: "Chat with Owly", href: "/config/chat", icon: MessageSquare },
+  { name: "Dashboard", href: "/", icon: LayoutDashboard },
+  { name: "User Management", href: "/users", icon: Users },
+  { name: "Usage", href: "/usage", icon: BarChart3 },
+  { name: "Integrations", href: "/integrations", icon: Plug },
+  { name: "Chat with Owly", href: "/chat", icon: MessageSquare },
 ];
 
 function OwlyManage() {
+  const user = useContext(UserContext);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const user = useContext(UserContext);
   return (
     <div className="owly-manage-root">
       <div className="flex h-screen">
@@ -50,21 +50,17 @@ function OwlyManage() {
         <div className="owly-manage-main">
           <Header
             onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-            user={user}
             navigation={navigation}
             sidebarOpen={sidebarOpen}
           />
 
           <main className="flex-1 overflow-auto">
             <Routes>
-              <Route path="dashboard" element={<Dashboard user={user} />} />
-              <Route path="users" element={<UserManagement user={user} />} />
-              <Route path="usage" element={<Usage user={user} />} />
-              <Route
-                path="integrations"
-                element={<Integrations user={user} />}
-              />
-              <Route path="chat" element={<Chat user={user} />} />
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/users" element={<UserManagement />} />
+              <Route path="/usage" element={<Usage />} />
+              <Route path="/integrations" element={<Integrations />} />
+              <Route path="/chat" element={<Chat />} />
               <Route
                 path="*"
                 element={
