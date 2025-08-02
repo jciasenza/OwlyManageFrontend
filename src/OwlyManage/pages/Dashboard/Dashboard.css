@@ -38,11 +38,19 @@
   border: 1px solid #e5e7eb;
 }
 
+.dashboard-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+}
+
 .dashboard-stat-card--users {
   /* Azul pastel */
   background: hsl(210deg 87.24% 47.02% / 12%);
   border: 1px solid hsl(210deg 100% 56.26% / 28%);
 }
+
 .dashboard-stat-card--active {
   /* Amarillo pastel */
   background: hsl(43deg 100% 65% / 18%); /* --owly-yellow pastel */

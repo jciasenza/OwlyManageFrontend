@@ -87,7 +87,7 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="owly-space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="dashboard-stats-grid">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="owly-card">
               <div className="owly-card-content">
@@ -125,7 +125,7 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="dashboard-stats-grid">
         {/* Azul: Usuarios */}
         <div className="dashboard-stat-card dashboard-stat-card--users relative">
           {/* SVG arriba a la derecha */}

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./Usage.css";
-import { Download, TrendingUp, TrendingDown } from "lucide-react";
+import Combobox from "../../components/Combobox/Combobox";  
+import { TrendingUp, TrendingDown } from "lucide-react";
 import {
   XAxis,
   YAxis,
@@ -92,22 +93,17 @@ export default function Usage() {
           </p>
         </div>
         <div>
-          <select
+          <Combobox
+            id="usage-date-range"
             value={dateRange}
-            onChange={(e) => setDateRange(e.target.value)}
+            options={[
+              { value: "7d", label: "Last 7 days" },
+              { value: "30d", label: "Last 30 days" },
+              { value: "90d", label: "Last 90 days" }
+            ]}
+            onChange={setDateRange}
             className="usage-date-range"
-          >
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-          </select>
-          <button
-            className="usage-view-toggle-btn"
-            style={{ marginLeft: "1rem" }}
-          >
-            <Download size={16} />
-            <span>Export</span>
-          </button>
+          />
         </div>
       </div>
 
@@ -117,7 +113,7 @@ export default function Usage() {
           <div className="usage-stat-label">Total Tokens</div>
           <div className="usage-stat-value">{totalTokens.toLocaleString()}</div>
           <div className="usage-stat-trend usage-stat-trend-up">
-            <TrendingUp size={12} className="usage-stat-icon" />
+            <TrendingUp size={12} color="green" className="usage-stat-icon" />
             +12% vs previous period
           </div>
         </div>
@@ -125,7 +121,7 @@ export default function Usage() {
           <div className="usage-stat-label">Active Users</div>
           <div className="usage-stat-value">{totalUsers}</div>
           <div className="usage-stat-trend usage-stat-trend-up">
-            <TrendingUp size={12} className="usage-stat-icon" />
+            <TrendingUp size={12} color="green" className="usage-stat-icon" />
             +8% vs previous period
           </div>
         </div>
@@ -133,7 +129,7 @@ export default function Usage() {
           <div className="usage-stat-label">Average per User</div>
           <div className="usage-stat-value">{avgTokensPerUser}</div>
           <div className="usage-stat-trend usage-stat-trend-down">
-            <TrendingDown size={12} className="usage-stat-icon" />
+            <TrendingDown size={12} color="red" className="usage-stat-icon" />
             -3% vs previous period
           </div>
         </div>
@@ -143,7 +139,7 @@ export default function Usage() {
             {totalMessages.toLocaleString()}
           </div>
           <div className="usage-stat-trend usage-stat-trend-up">
-            <TrendingUp size={12} className="usage-stat-icon" />
+            <TrendingUp size={12} color="green" className="usage-stat-icon" />
             +15% vs previous period
           </div>
         </div>

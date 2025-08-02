@@ -26,22 +26,34 @@
 }
 
 .usage-stats {
-  display: flex;
-  gap: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
   margin-bottom: 2.5rem;
+  width: 100%;
 }
+
 
 .usage-stat-card {
   background: #fff;
   border-radius: 0.75rem;
   box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   padding: 1.5rem 2rem;
-  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
 }
+
+@media (max-width: 600px) {
+  .usage-stat-card {
+    padding: 1rem;
+  }
+}
+
 
 .usage-stat-label {
   color: #6b7280;
@@ -56,8 +68,9 @@
 }
 
 .usage-stat-icon {
-  color: #6366f1;
   margin-right: 0.5rem;
+  width: 1.5rem;
+  height: 1.2rem;
 }
 
 .usage-charts {
@@ -65,7 +78,26 @@
   grid-template-columns: 2fr 1fr;
   gap: 2rem;
   margin-bottom: 2.5rem;
+  width: 100%;
 }
+
+@media (max-width: 900px) {
+  .usage-charts {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .usage-chart-card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .usage-charts {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
 
 .usage-chart-card {
   background: #fff;
@@ -157,9 +189,7 @@
 }
 
 .usage-date-range {
-  background: #eef2ff;
   border-radius: 0.5rem;
-  padding: 0.5rem 1.2rem;
   font-size: 1rem;
   color: #6366f1;
   border: none;

@@ -1,7 +1,8 @@
 import React, { useContext } from "react";
-import { Menu, Bell, Settings } from "lucide-react";
+import { Menu } from "lucide-react";
 import "./Header.css";
 import { UserContext } from "../../../UserContext";
+import { NavLink } from "react-router-dom";
 
 export default function Header({ onMenuClick, sidebarOpen }) {
   const user = useContext(UserContext);
@@ -41,23 +42,11 @@ export default function Header({ onMenuClick, sidebarOpen }) {
 
       {/* Right side */}
       <div className="flex items-center space-x-4">
-        <button className="bell">
-          <Bell size={20} style={{ color: "var(--muted-foreground)" }} />
-          <span
-            className="absolute top-1 right-1 w-2 h-2 rounded-full"
-            style={{ backgroundColor: "var(--destructive)" }}
-          ></span>
-        </button>
-
-        <button className="settings">
-          <Settings size={20} style={{ color: "var(--muted-foreground)" }} />
-        </button>
-
-        <div className="w-8 h-8 rounded-full flex items-center justify-center">
+        <NavLink to="/profile" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ textDecoration: 'none' }}>
           <span className="user-avatar">
             {user && user.username ? user.username.charAt(0) : "?"}
           </span>
-        </div>
+        </NavLink>
       </div>
     </header>
   );

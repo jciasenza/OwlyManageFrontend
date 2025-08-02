@@ -17,6 +17,16 @@ export default function App() {
     return cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
   });
 
+  useEffect(() => {
+    // Si no hay usuario tras 500ms, pide el usuario a la app principal
+    setTimeout(() => {
+      const cookie = getCookie("autenticator_user");
+      if (!cookie && window.parent !== window) {
+        window.parent.postMessage({ type: "REQUEST_USER" }, "*");
+      }
+    }, 500);
+  }, []);
+
   // Sincroniza el contexto con la cookie cada 2 segundos
   useEffect(() => {
     const interval = setInterval(() => {

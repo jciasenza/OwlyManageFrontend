@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./Integrations.css";
-import { Search, Database, GraduationCap, MessageSquare } from "lucide-react";
+import { Search, Database, GraduationCap, MessageSquare, Cloud } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 
 // Mock integrations data
@@ -97,6 +97,13 @@ const integrationCategories = [
     icon: MessageSquare,
     color: "text-purple-600",
   },
+  {
+    type: "crm",
+    name: "CRM Platforms",
+    description: "Customer Relationship Management",
+    icon: Cloud,
+    color: "text-yellow-600"
+  }
 ];
 
 export default function Integrations() {
@@ -147,10 +154,12 @@ export default function Integrations() {
     const active = existingIntegrations.filter(
       (int) => int.type === category.type && int.isActive
     ).length;
-    const total = existingIntegrations.filter(
-      (int) => int.type === category.type
-    ).length;
-    return { ...category, active, total: Math.max(total, active) };
+    // Total debe contar tanto las existentes como las disponibles únicas de esa categoría
+    const total = [
+      ...existingIntegrations.filter((int) => int.type === category.type).map(int => int.name),
+      ...availableIntegrations.filter((int) => int.type === category.type).map(int => int.name)
+    ].filter((v, i, arr) => arr.indexOf(v) === i).length;
+    return { ...category, active, total };
   });
 
   return (
@@ -167,34 +176,31 @@ export default function Integrations() {
 
       {/* Integration Categories */}
       <div className="integrations-categories">
-        {categoryStats.map((category) => {
-          const Icon = category.icon;
-          return (
-            <div key={category.type} className="integrations-category-card">
-              <div className="flex items-center justify-between mb-4">
-                <span className="integrations-category-title">
-                  {category.name}
-                </span>
-                <Icon className={`h-8 w-8 ${category.color}`} />
-              </div>
-              <p className="integrations-category-description">
-                {category.description}
-              </p>
-              <div className="integrations-category-stats">
-                <div className="flex justify-between">
-                  <span>Active:</span>
-                  <span className="integrations-category-active">
-                    {category.active}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Total:</span>
-                  <span>{category.total}</span>
-                </div>
-              </div>
+        {categoryStats.map((cat) => (
+          <div
+            key={cat.type}
+            className={`integrations-category-card${
+              categoryFilter === cat.type ? " integrations-category-active" : ""
+            }`}
+            onClick={() => setCategoryFilter(cat.type)}
+            style={{ cursor: "pointer" }}
+          >
+            {cat.type === "lms" ? (
+              <cat.icon className="svg-blue" size={52} />
+            ) : cat.type === "sis" ? (
+              <cat.icon className="svg-green" size={40} />
+            ) : cat.type === "crm" ? (
+              <cat.icon className="svg-yellow" size={40} />
+            ) : (
+              <cat.icon className="svg-violet" size={40} />
+            )}
+            <div className="integrations-category-title">{cat.name}</div>
+            <div className="integrations-category-description">{cat.description}</div>
+            <div className="integrations-category-stats" style={{marginTop: '0.25rem', fontSize: '0.98em', color: '#64748b'}}>
+              Active: <b>{cat.active}</b> / Total: <b>{cat.total}</b>
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
 
       {/* All Integrations in One Frame */}

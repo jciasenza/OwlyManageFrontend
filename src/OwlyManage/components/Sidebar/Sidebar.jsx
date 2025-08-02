@@ -1,28 +1,32 @@
 import React, { useContext } from "react";
 import { UserContext } from "../../../UserContext";
-import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Users,
-  BarChart3,
-  Plug,
-  MessageSquare,
-  X,
-} from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
 import owlyLogo from "../../assets/owly-logo.png";
 import owlyLogoSvg from "../../assets/logo.svg";
 import "./Sidebar.css";
-
-const navigation = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard },
-  { name: "User Management", href: "/users", icon: Users },
-  { name: "Usage", href: "/usage", icon: BarChart3 },
-  { name: "Integrations", href: "/integrations", icon: Plug },
-  { name: "Chat with Owly", href: "/chat", icon: MessageSquare },
-];
+import navigation from "../../navigation";
+import { X } from "lucide-react";
 
 export default function Sidebar({ isOpen, onClose }) {
   const user = useContext(UserContext);
+  const navigate = useNavigate();
+
+  // Puedes ajustar esto según tu implementación real de UserContext
+  function handleLogout() {
+    if (window.localStorage) {
+      localStorage.removeItem("token");
+    }
+    if (window.sessionStorage) {
+      sessionStorage.removeItem("token");
+    }
+    // Si usas cookies para el token:
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    // Si tienes método en el UserContext para limpiar usuario, llamalo aquí
+    if (user && user.setUser) {
+      user.setUser(null);
+    }
+    navigate("/login");
+  }
   
   return (
     <>
@@ -66,31 +70,46 @@ export default function Sidebar({ isOpen, onClose }) {
 
         {/* Navigation */}
         <nav className="owly-sidebar-nav">
-          {navigation.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.href}
-              className={({ isActive }) =>
-                "owly-sidebar-nav-link" + (isActive ? " active" : "")
-              }
-              onClick={() => {
-                if (window.innerWidth < 1024) {
-                  onClose();
+          {navigation.map((item) => {
+            if (item.type === "logout") {
+              return (
+                <button
+                  key={item.name}
+                  className="owly-sidebar-nav-link owly-sidebar-logout-btn"
+                  style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer" }}
+                  onClick={handleLogout}
+                >
+                  <item.icon size={20} />
+                  <span className="owly-sidebar-nav-link-text">{item.name}</span>
+                </button>
+              );
+            }
+            return (
+              <NavLink
+                key={item.name}
+                to={item.href}
+                className={({ isActive }) =>
+                  "owly-sidebar-nav-link" + (isActive ? " active" : "")
                 }
-              }}
-            >
-              {item.name === "Chat with Owly" ? (
-                <img
-                  src={owlyLogoSvg}
-                  alt="Owly Logo"
-                  style={{ width: 20, height: 20 }}
-                />
-              ) : item.icon ? (
-                <item.icon size={20} />
-              ) : null}
-              <span className="owly-sidebar-nav-link-text">{item.name}</span>
-            </NavLink>
-          ))}
+                onClick={() => {
+                  if (window.innerWidth < 1024) {
+                    onClose();
+                  }
+                }}
+              >
+                {item.name === "Chat with Owly" ? (
+                  <img
+                    src={owlyLogoSvg}
+                    alt="Owly Logo"
+                    style={{ width: 20, height: 20 }}
+                  />
+                ) : item.icon ? (
+                  <item.icon size={20} />
+                ) : null}
+                <span className="owly-sidebar-nav-link-text">{item.name}</span>
+              </NavLink>
+            );
+          })}
         </nav>
 
         {/* Footer */}
@@ -106,6 +125,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {user && user.email ? user.email : "Sin email"}
             </p>
           </div>
+
         </div>
       </div>
     </>

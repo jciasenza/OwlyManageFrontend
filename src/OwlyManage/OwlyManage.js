@@ -8,23 +8,9 @@ import Integrations from "./pages/Integrations/Integrations";
 import Chat from "./pages/Chat/Chat";
 import Sidebar from "./components/Sidebar/Sidebar";
 import Header from "./components/Header/Header";
-import {
-  LayoutDashboard,
-  Users,
-  BarChart3,
-  Plug,
-  MessageSquare,
-} from "lucide-react";
+import navigation from "./navigation";
 import "./index.css";
 import "./OwlyManage.css";
-
-const navigation = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard },
-  { name: "User Management", href: "/users", icon: Users },
-  { name: "Usage", href: "/usage", icon: BarChart3 },
-  { name: "Integrations", href: "/integrations", icon: Plug },
-  { name: "Chat with Owly", href: "/chat", icon: MessageSquare },
-];
 
 function OwlyManage() {
   const user = useContext(UserContext);
