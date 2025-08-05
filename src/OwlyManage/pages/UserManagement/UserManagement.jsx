@@ -3,50 +3,28 @@ import { Plus } from "lucide-react";
 import UserModal from "../../components/userModal/UserModal";
 import customFetch from "../../../helpers/axios";
 import "./UserManagement.css";
-import {
-  Search,
-  Users,
-  Shield,
-  GraduationCap,
-  BookOpen,
-  User,
-} from "lucide-react";
+import { Search, Users, Shield, User } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import "../../components/UserStatCard/UserStatCard.css";
 import { UserContext } from "../../../UserContext";
 
 const roleConfig = {
-  admin: { label: "Administrator", color: "hsl(0, 62%, 50%)", icon: Shield },
-  course_creator: {
-    label: "Course Creator",
-    color: "hsl(262, 83%, 58%)",
-    icon: BookOpen,
-  },
-  teacher: {
-    label: "Teacher",
-    color: "hsl(221, 83%, 53%)",
-    icon: GraduationCap,
-  },
-  teacher_assistant: {
-    label: "Teaching Assistant",
-    color: "hsl(142, 76%, 36%)",
-    icon: Users,
-  },
+  admin: { label: "Administrator", color: "hsl(262, 83%, 58%)", icon: Shield },
   student: { label: "Student", color: "hsl(48, 96%, 53%)", icon: User },
 };
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const user = useContext(UserContext);
-  
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
         const response = await customFetch.get("/api/users/");
         setUsers(response.data);
       } catch (error) {
-        console.error('Failed to fetch users:', error);
+        console.error("Failed to fetch users:", error);
       }
     };
 
@@ -54,7 +32,7 @@ export default function UserManagement() {
   }, [user]);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [roleFilter, setRoleFilter] = useState("all");
+  const [staffFilter, setStaffFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -63,30 +41,35 @@ export default function UserManagement() {
   const handleToggleActive = async (userId, currentActive) => {
     try {
       const url = `/api/users/${userId}/`;
-      const response = await customFetch.patch(url, { is_active: !currentActive });
-      setUsers(prevUsers =>
-        prevUsers.map(u =>
-          u.id === userId ? response.data : u
-        )
+      const response = await customFetch.patch(url, {
+        is_active: !currentActive,
+      });
+      setUsers((prevUsers) =>
+        prevUsers.map((u) => (u.id === userId ? response.data : u))
       );
     } catch (error) {
-      console.error('Error al actualizar usuario:', error);
+      console.error("Error al actualizar usuario:", error);
     }
   };
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
       !searchTerm ||
-      (user.name && user.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (user.email && user.email.toLowerCase().includes(searchTerm.toLowerCase()));
+      (user.name &&
+        user.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (user.email &&
+        user.email.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesRole = roleFilter === "all" || user.role === roleFilter;
+    const matchesStaff =
+      staffFilter === "all" ||
+      (staffFilter === "admin" && user.is_staff) ||
+      (staffFilter === "student" && !user.is_staff);
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "active" && user.is_active) ||
       (statusFilter === "inactive" && !user.is_active);
 
-    return matchesSearch && matchesRole && matchesStatus;
+    return matchesSearch && matchesStaff && matchesStatus;
   });
 
   const getRoleInfo = (role) => roleConfig[role] || roleConfig.student;
@@ -110,10 +93,10 @@ export default function UserManagement() {
       }
     } else {
       try {
-        const response = await customFetch.post(
-          "/api/users/",
-          { ...userData, password: userData.password }
-        );
+        const response = await customFetch.post("/api/users/", {
+          ...userData,
+          password: userData.password,
+        });
         setUsers((prev) => [...prev, response.data]);
       } catch (error) {
         console.error("Error creando usuario:", error);
@@ -156,7 +139,7 @@ export default function UserManagement() {
 
       {/* Stats Cards */}
       <div className="user-mgmt-stats grid grid-cols-1 md:grid-cols-4 gap-4">
-      <UserStatCard
+        <UserStatCard
           label="Total Users"
           value={users.length}
           Icon={Users}
@@ -175,14 +158,14 @@ export default function UserManagement() {
           iconColor="#b91c1c"
         />
         <UserStatCard
-          label="Admins"
-          value={users.filter((u) => u.role === "admin").length}
+          label="Administrators"
+          value={users.filter((u) => u.is_staff).length}
           Icon={Shield}
           iconColor="#6366f1"
         />
         <UserStatCard
           label="Students"
-          value={users.filter((u) => u.role === "student").length}
+          value={users.filter((u) => !u.is_staff).length}
           Icon={User}
           iconColor="#f59e42"
         />
@@ -208,14 +191,11 @@ export default function UserManagement() {
             </div>
 
             <Combobox
-              value={roleFilter}
-              onChange={setRoleFilter}
+              value={staffFilter}
+              onChange={setStaffFilter}
               options={[
                 { value: "all", label: "All Roles" },
                 { value: "admin", label: "Administrators" },
-                { value: "course_creator", label: "Course Creators" },
-                { value: "teacher", label: "Teachers" },
-                { value: "teacher_assistant", label: "Assistants" },
                 { value: "student", label: "Students" },
               ]}
               buttonClass="user-mgmt-filter-select"
@@ -241,17 +221,17 @@ export default function UserManagement() {
               <table className="user-table">
                 <thead className="table-horizontal-lines">
                   <tr>
-                    <th className="th-waffle-flags">User</th>
-                    <th className="th-waffle-flags">Role</th>
-                    <th className="th-waffle-flags">Token Limit</th>
-                    <th className="th-waffle-flags">Flags</th>
-                    <th className="th-waffle-flags">Status</th>
-                    <th className="th-waffle-flags">Actions</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Token Limit</th>
+                    <th>State</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredUsers.map((user, index) => {
-                    const roleInfo = getRoleInfo(user.role);
+                    const roleKey = user.is_staff ? "admin" : "student";
+                    const roleInfo = getRoleInfo(roleKey);
                     const Icon = roleInfo.icon;
                     return (
                       <tr
@@ -300,63 +280,18 @@ export default function UserManagement() {
                           </span>
                         </td>
 
-                        <td>
-                          <div className="owlywaffle-flags">
-                            {user.waffleFlags && user.waffleFlags.length > 0 ? (
-                              user.waffleFlags.map((flag) => (
-                                <span
-                                  key={flag}
-                                  className="badge text-xs"
-                                  style={{
-                                    backgroundColor:
-                                      flag === "Advanced"
-                                        ? "hsl(142, 76%, 90%)"
-                                        : flag === "Beta"
-                                        ? "hsl(262, 83%, 95%)"
-                                        : flag === "Premium"
-                                        ? "hsl(221, 83%, 95%)"
-                                        : flag === "Standard"
-                                        ? "var(--secondary)"
-                                        : "hsl(0, 0%, 95%)",
-                                    color:
-                                      flag === "Advanced"
-                                        ? "hsl(142, 76%, 36%)"
-                                        : flag === "Beta"
-                                        ? "hsl(262, 83%, 58%)"
-                                        : flag === "Premium"
-                                        ? "hsl(221, 83%, 53%)"
-                                        : flag === "Standard"
-                                        ? "var(--secondary-foreground)"
-                                        : "hsl(0, 0%, 40%)",
-                                  }}
-                                >
-                                  {flag}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="badge badge-secondary text-xs">
-                                Standard
-                              </span>
-                            )}
-                          </div>
-                        </td>
+                        
 
                         <td>
                           <span
                             className={`badge ${
-                              user.is_active
-                                ? "badge-active"
-                                : "badge-inactive"
+                              user.is_active ? "badge-active" : "badge-inactive"
                             }`}
                             style={{
-                              backgroundColor:
-                                user.is_active
-                                  ? "hsl(142, 76%, 90%)"
-                                  : "hsl(0, 90%, 95%)",
-                              color:
-                                user.is_active
-                                  ? "#15803d"
-                                  : "#b91c1c",
+                              backgroundColor: user.is_active
+                                ? "hsl(142, 76%, 90%)"
+                                : "hsl(0, 90%, 95%)",
+                              color: user.is_active ? "#15803d" : "#b91c1c",
                               border: "none",
                               fontWeight: 600,
                             }}
@@ -368,21 +303,15 @@ export default function UserManagement() {
                         <td>
                           <div className="button-group-edit">
                             <button
-                              onClick={() => handleToggleActive(user.id, user.is_active)}
-                              className={`btn-suspender ${
-                                user.is_active
-                                  ? "btn-secondary"
-                                  : "btn-success"
-                              }`}
-                              title={
-                                user.is_active
-                                  ? "Suspend"
-                                  : "Activate"
+                              onClick={() =>
+                                handleToggleActive(user.id, user.is_active)
                               }
+                              className={`btn-suspender ${
+                                user.is_active ? "btn-secondary" : "btn-success"
+                              }`}
+                              title={user.is_active ? "Suspend" : "Activate"}
                             >
-                              {user.is_active
-                                ? "Suspend"
-                                : "Activate"}
+                              {user.is_active ? "Suspend" : "Activate"}
                             </button>
                             <button
                               onClick={() => handleEditUser(user)}

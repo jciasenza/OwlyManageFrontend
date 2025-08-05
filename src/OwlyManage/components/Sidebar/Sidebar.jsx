@@ -6,28 +6,24 @@ import owlyLogoSvg from "../../assets/logo.svg";
 import "./Sidebar.css";
 import navigation from "../../navigation";
 import { X } from "lucide-react";
+import { logoutUser } from '../../../Authn/Authenticator';
 
 export default function Sidebar({ isOpen, onClose }) {
   const user = useContext(UserContext);
   const navigate = useNavigate();
 
   // Puedes ajustar esto según tu implementación real de UserContext
-  function handleLogout() {
+  async function handleLogout() {
     if (window.localStorage) {
       localStorage.removeItem("token");
     }
     if (window.sessionStorage) {
       sessionStorage.removeItem("token");
     }
-    // Si usas cookies para el token:
-    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    // Si tienes método en el UserContext para limpiar usuario, llamalo aquí
-    if (user && user.setUser) {
-      user.setUser(null);
-    }
-    navigate("/login");
+    await logoutUser(user && user.setUser ? user.setUser : null);
+    navigate("/");
   }
-  
+
   return (
     <>
       {/* Mobile backdrop */}
@@ -87,7 +83,8 @@ export default function Sidebar({ isOpen, onClose }) {
             return (
               <NavLink
                 key={item.name}
-                to={item.href}
+                to={`/app/${item.href.replace(/^\/+/, "")}`}
+                end={item.href === "/"}
                 className={({ isActive }) =>
                   "owly-sidebar-nav-link" + (isActive ? " active" : "")
                 }

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { UserContext } from "./UserContext";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import OwlyManage from "./OwlyManage/OwlyManage";
+import Authenticator from "./Authn/Authenticator";
+import PrivateRoute from "./PrivateRoute";
 
 function getCookie(name) {
   const value = `; ${document.cookie}`;
@@ -66,8 +68,28 @@ export default function App() {
   return (
     <UserContext.Provider value={userAutenticate}>
       <Routes>
-        <Route path="/*" element={<OwlyManage />} />
+        {/* Ruta pública: login (también en /login) */}
+        <Route path="/" element={
+          !userAutenticate || userAutenticate.is_staff !== true
+            ? <Authenticator setUser={setUserAutenticate} />
+            : <Navigate to="/app" replace />
+        } />
+        <Route path="/login" element={<Authenticator setUser={setUserAutenticate} />} />
+        <Route path="/register" element={<Authenticator setUser={setUserAutenticate} />} />
+        <Route path="/reset_password" element={<Authenticator setUser={setUserAutenticate} />} />
+        <Route path="/forgot_password" element={<Authenticator setUser={setUserAutenticate} />} />
+
+        {/* Rutas privadas: todo OwlyManage y subrutas */}
+        <Route path="/app/*" element={
+          <PrivateRoute user={userAutenticate}>
+            <OwlyManage />
+          </PrivateRoute>
+        } />
+
+        {/* Cualquier otra ruta redirige a / */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </UserContext.Provider>
   );
 }
+

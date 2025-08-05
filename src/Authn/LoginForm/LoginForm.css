@@ -1,0 +1,12 @@
+.as-link {
+  color: #007bff !important;
+  text-decoration: none !important;
+  background: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.as-link:hover {
+  text-decoration: underline !important;
+  background: none !important;
+}

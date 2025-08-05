@@ -1,0 +1,118 @@
+.register-container {
+  max-width: 400px;
+  margin: 0px auto;
+  padding: 18px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.register-title {
+  margin: 0;
+  text-align: center;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.register-form label {
+  margin-bottom: 3px;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  margin-left: 6px;
+  text-align: justify;
+}
+
+.password-input-wrapper-register {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.register-input {
+  width: auto;
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.register-input-password {
+  width: 100%;
+  padding: 10px 40px 10px 10px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.register-button {
+  padding: 12px;
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.register-button:hover {
+  background: #0056b3;
+}
+
+.register-error {
+  color: #d32f2f;
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  border-radius: 5px;
+  padding: 0.7em 1em;
+  margin: 1em 0 0.5em 0;
+  font-size: 1em;
+  text-align: center;
+}
+
+.register-success {
+  color: #388e3c;
+  background: #e8f5e9;
+  border: 1px solid #b7ebc9;
+  border-radius: 5px;
+  padding: 0.7em 1em;
+  margin: 1em 0 0.5em 0;
+  font-size: 1em;
+  text-align: center;
+}
+
+.register-buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  margin-top: 1rem;
+}
+
+.register-error-list {
+  list-style-type: none;
+  padding: 0;
+}
+
+.register-error-list li {
+  margin-bottom: 0.5rem;
+}
+
+.register-text {
+  margin-top: 1rem;
+  text-align: center;
+  font-weight: 500;
+}
+
+.as-link {
+  color: #007bff !important;
+  text-decoration: none !important;
+  background: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.as-link:hover {
+  text-decoration: underline !important;
+  background: none !important;
+}

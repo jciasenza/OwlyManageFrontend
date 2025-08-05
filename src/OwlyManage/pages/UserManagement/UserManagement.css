@@ -431,9 +431,9 @@
 
 .button-group-edit {
   display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
+  justify-content: space-around;
 }
+
 .owlywaffle-flags {
   display: flex;
   flex-wrap: wrap;
@@ -462,6 +462,7 @@
   border-collapse: collapse;
   border-spacing: 0 !important;
   width: 100%;
+  text-align: justify;
 }
 
 .table-horizontal-lines th,

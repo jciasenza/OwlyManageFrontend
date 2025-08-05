@@ -3,6 +3,7 @@ import { UserContext } from "../UserContext";
 import { Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import UserManagement from "./pages/UserManagement/UserManagement";
+import Profile from "./pages/Profile/Profile";
 import Usage from "./pages/Usage/Usage";
 import Integrations from "./pages/Integrations/Integrations";
 import Chat from "./pages/Chat/Chat";
@@ -43,10 +44,11 @@ function OwlyManage() {
           <main className="flex-1 overflow-auto">
             <Routes>
               <Route path="/" element={<Dashboard />} />
-              <Route path="/users" element={<UserManagement />} />
-              <Route path="/usage" element={<Usage />} />
-              <Route path="/integrations" element={<Integrations />} />
-              <Route path="/chat" element={<Chat />} />
+              <Route path="users" element={<UserManagement />} />
+        <Route path="profile" element={<Profile />} />
+              <Route path="usage" element={<Usage />} />
+              <Route path="integrations" element={<Integrations />} />
+              <Route path="chat" element={<Chat />} />
               <Route
                 path="*"
                 element={

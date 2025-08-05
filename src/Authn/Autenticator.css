@@ -1,0 +1,104 @@
+.chatbot-auth-bg {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f3f0fa 0%, #f9fafb 100%);
+  padding: 0 1rem 0 1rem;
+}
+
+.chatbot-auth-box {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.chatbot-auth-box img {
+  width: 64px;
+  height: 100px;
+  margin: 0 auto;
+  display: block;
+}
+
+.chatbot-auth-box button {
+  margin: 0.5rem;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 6px;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  transition: background-color 0.3s ease;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.login-input {
+  width: auto;
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  margin-bottom: 1rem !important;
+  box-sizing: border-box;
+}
+
+.login-input-password {
+  width: 100%;
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+.password-toggle-btn-auth {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 2rem;
+  width: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.password-toggle-btn-auth svg {
+  pointer-events: none;
+}
+
+.chatbot-auth-box button:hover {
+  background-color: #0056b3;
+}
+
+.login-error {
+  color: #d32f2f;
+  padding: 0.7em 1em;
+  margin: 1em 0 0.5em 0;
+  font-size: 1em;
+  text-align: center;
+}
+
+.login-success {
+  color: #388e3c;
+  padding: 0.7em 1em;
+  margin: 1em 0 0.5em 0;
+  font-size: 1em;
+  text-align: center;
+}

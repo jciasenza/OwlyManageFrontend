@@ -15,5 +15,13 @@ export function getUserCookie() {
 }
 
 export function setUserCookie(user) {
-  document.cookie = `autenticator_user=${encodeURIComponent(JSON.stringify(user))};domain=.aulasneo.com;path=/;secure;SameSite=None`;
+  const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+  document.cookie = `autenticator_user=${encodeURIComponent(JSON.stringify(user))};${domain}path=/;secure;SameSite=None`;
+}
+
+export function removeUserCookie() {
+  const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+  document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
 }

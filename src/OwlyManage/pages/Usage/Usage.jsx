@@ -151,16 +151,17 @@ export default function Usage() {
         <div className="usage-chart-card">
           <div className="usage-chart-title">Daily Usage Trend</div>
           <div>
-            <select
-              value={viewType}
-              onChange={(e) => setViewType(e.target.value)}
+            <Combobox
               className="usage-date-range"
+              value={viewType}
+              onChange={setViewType}
+              options={[
+                { value: "tokens", label: "Tokens" },
+                { value: "users", label: "Users" },
+                { value: "messages", label: "Messages" },
+              ]}
               style={{ width: "120px", marginBottom: "1rem" }}
-            >
-              <option value="tokens">Tokens</option>
-              <option value="users">Users</option>
-              <option value="messages">Messages</option>
-            </select>
+            />
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={dailyUsageData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />

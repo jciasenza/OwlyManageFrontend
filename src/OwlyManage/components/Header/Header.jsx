@@ -42,7 +42,7 @@ export default function Header({ onMenuClick, sidebarOpen }) {
 
       {/* Right side */}
       <div className="flex items-center space-x-4">
-        <NavLink to="/profile" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ textDecoration: 'none' }}>
+        <NavLink to="/app/profile" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ textDecoration: 'none' }}>
           <span className="user-avatar">
             {user && user.username ? user.username.charAt(0) : "?"}
           </span>
