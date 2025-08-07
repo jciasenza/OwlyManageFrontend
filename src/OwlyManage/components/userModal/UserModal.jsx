@@ -16,6 +16,7 @@ export default function UserModal({
   tokenLimits = {},
 }) {
   const [levelOptions, setLevelOptions] = useState([]);
+  const [organizationOptions, setOrganizationOptions] = useState([]);
   const { token } = React.useContext(UserContext);
 
   useEffect(() => {
@@ -31,7 +32,20 @@ export default function UserModal({
         setLevelOptions([]);
       }
     }
+    async function fetchOrganizations() {
+      try {
+        const response = await customFetch.get("/api/organizations/organization/dropdown/", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setOrganizationOptions(
+          response.data.map((org) => ({ value: org.id, label: org.name || `Org #${org.id}` }))
+        );
+      } catch (error) {
+        setOrganizationOptions([]);
+      }
+    }
     fetchLevels();
+    fetchOrganizations();
   }, [token]);
 
   const [showPassword, setShowPassword] = useState(false);
@@ -42,6 +56,7 @@ export default function UserModal({
     username: "",
     password: "",
     level: user?.level ?? "",
+    organization_id: user?.organization_id ?? "",
     is_active: true,
     date_joined: "",
     is_staff: false,
@@ -83,6 +98,7 @@ export default function UserModal({
         email: user.email || "",
         username: user.username || "",
         level: user.level || "level_1",
+        organization_id: user.organization_id || (user.organization && user.organization.id) || "",
         is_active: user.is_active !== undefined ? user.is_active : true,
         date_joined: user.date_joined || "",
         is_staff: user.is_staff === true,
@@ -94,6 +110,7 @@ export default function UserModal({
         email: "",
         username: "",
         level: "level_1",
+        organization_id: "",
         is_active: true,
         date_joined: "",
         is_staff: false,
@@ -132,14 +149,21 @@ export default function UserModal({
 
     try {
       const dataToSave = {
-        name: formData.name,
-        email: formData.email,
-        username: formData.username,
-        password: formData.password,
-        level: formData.level,
-        is_active: formData.is_active,
-        is_staff: formData.is_staff,
-        tokenLimit: formData.tokenLimit,
+        user: {
+          name: formData.name,
+          email: formData.email,
+          username: formData.username,
+          password: formData.password,
+          level: formData.level,
+          is_active: formData.is_active,
+          is_staff: formData.is_staff,
+          tokenLimit: formData.tokenLimit,
+        },
+        organization: {
+          id: formData.organization_id,
+          name: (organizationOptions.find(org => org.value === formData.organization_id)?.label) || '',
+          slug: (organizationOptions.find(org => org.value === formData.organization_id)?.slug) || ''
+        }
       };
 
       await onSave(dataToSave, user ? "PATCH" : "POST");
@@ -467,6 +491,17 @@ export default function UserModal({
               </div>
             )}
 
+            {/* Organización Field */}
+            <div className="item-custom">
+              <label className="label-custom">Organización</label>
+              <Combobox
+                value={formData.organization_id}
+                options={organizationOptions}
+                onChange={(val) => handleFormChange("organization_id", val)}
+                label="Organización"
+                disabled={isSubmitting || isDeleting}
+              />
+            </div>
             {/* Level Field */}
             <div className="item-custom">
               <label className="label-custom">Level</label>

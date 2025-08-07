@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { X } from "lucide-react";
-import Combobox from "../Combobox/Combobox";
 import { UserContext } from "../../../UserContext";
-import customFetch from "../../../helpers/axios";
 import "./IntegrationModal.css";
 
 export default function IntegrationConfigureModal({
@@ -14,43 +12,21 @@ export default function IntegrationConfigureModal({
   isSaving,
 }) {
   const [formData, setFormData] = useState({
-    organization_id: "",
     base_url: "",
     secret_key: "",
     client_id: "",
     callback_url: ""
   });
-  const [organizationOptions, setOrganizationOptions] = useState([]);
-  const { token } = useContext(UserContext);
-
+  const user = useContext(UserContext);
+console.log(user);
   useEffect(() => {
     setFormData({
-      organization_id: configData?.organization_id || "",
       base_url: configData?.base_url || "",
       secret_key: configData?.secret_key || "",
       client_id: configData?.client_id || "",
       callback_url: configData?.callback_url || ""
     });
   }, [configData, isOpen]);
-
-  useEffect(() => {
-    async function fetchOrganizations() {
-      try {
-        const response = await customFetch.get('/api/organizations/organization/dropdown/', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setOrganizationOptions(
-          response.data.map(org => ({
-            value: org.id,
-            label: org.name || `Org #${org.id}`
-          }))
-        );
-      } catch (error) {
-        setOrganizationOptions([]);
-      }
-    }
-    if (isOpen) fetchOrganizations();
-  }, [isOpen, token]);
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -60,19 +36,25 @@ export default function IntegrationConfigureModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setFieldErrors({}); // Limpiar errores previos
+    // Validar campos requeridos
+    const errors = {};
+    if (!formData.base_url) errors.base_url = ["Este campo es requerido."];
+    if (!formData.secret_key) errors.secret_key = ["Este campo es requerido."];
+    if (!formData.client_id) errors.client_id = ["Este campo es requerido."];
+    if (!formData.callback_url) errors.callback_url = ["Este campo es requerido."];
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
-    // Solo se envía organization_id y campos técnicos
+    // Construir objeto de configuración para guardar
+    const organization_id = user?.organization_id || (user?.organization && user.organization.id);
     const platformFields = {
-      organization_id: formData.organization_id,
       base_url: formData.base_url,
       secret_key: formData.secret_key,
       client_id: formData.client_id,
       callback_url: formData.callback_url,
-      integration_id: integration && typeof integration.id === 'number' ? integration.id : '',
+      organization_id,
     };
-
-    onSave({ integrationFields: {}, platformFields, onError: setFieldErrors });
+    onSave(platformFields);
   };
 
   if (!isOpen) return null;
@@ -94,16 +76,14 @@ export default function IntegrationConfigureModal({
         </div>
         <form onSubmit={handleSubmit} className="integration-modal-form">
           <div className="integration-modal-field">
-            <label>Organization</label>
-            <Combobox
-              value={formData.organization_id}
-              options={organizationOptions}
-              onChange={value => handleChange("organization_id", value)}
-              label="Organization"
+            <label>Platform</label>
+            <input
+              type="text"
+              value={integration?.name || integration?.integration_name || ''}
+              className="integration-modal-input"
+              readOnly
+              disabled
             />
-            {fieldErrors.organization_id && (
-              <div className="integration-modal-error">{fieldErrors.organization_id[0]}</div>
-            )}
           </div>
           <div className="integration-modal-field">
             <label>Base URL</label>
