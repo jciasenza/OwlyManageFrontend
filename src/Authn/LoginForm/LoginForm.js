@@ -85,6 +85,8 @@ export default function LoginForm({
           access: data.access,
           refresh: data.refresh,
           is_staff: data.user.is_staff,
+          organization_id: data.user.organization_id || (data.user.organization && data.user.organization.id),
+          organization: data.user.organization || null,
         };
         setUserCookie(userObj);
         if (setUser) setUser(userObj);

@@ -67,15 +67,15 @@ export default function Integrations() {
   }, [token]);
 
   // Handler para abrir modal de configuración y cargar datos existentes
-  const handleConfigureIntegration = async (integration, configId) => {
+  const handleConfigureIntegration = async (integration) => {
     setIntegrationToConfigure(integration);
     setShowConfigureModal(true);
     setIsSavingConfig(false);
     try {
       let config = null;
-      if (configId) {
+      if (integration.id) {
         // Buscar por ID específico
-        const url = `/api/integrations/organization_platform/${configId}/`;
+        const url = `/api/integrations/organization_platform/${integration.id}/`;
         const response = await customFetch.get(url, {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -119,19 +119,28 @@ export default function Integrations() {
       );
 
       // PATCH/POST configuración de plataforma
+      // Construir el payload con los campos requeridos para el backend
+      const now = new Date().toISOString();
       const payload = {
-        ...platformFields,
-        integration_id: integrationToConfigure.id,
-        // organization_id ya viene del modal (Combobox)
+        base_url: platformFields.base_url,
+        secret_key: platformFields.secret_key,
+        client_id: platformFields.client_id,
+        callback_url: platformFields.callback_url,
+        integration: integrationToConfigure.id, // solo el ID
+        organization_id: platformFields.organization_id,
+        users_count: integrationToConfigure.users_count || 0,
+        created: configData && configData.created ? configData.created : now,
+        modified: now
       };
+
 
       // Si por error viene como objeto, fuerzalo a número:
       if (
-        payload.integration_id &&
-        typeof payload.integration_id === "object" &&
-        payload.integration_id.id
+        payload.integration &&
+        typeof payload.integration === "object" &&
+        payload.integration.id
       ) {
-        payload.integration_id = payload.integration_id.id;
+        payload.integration = payload.integration.id;
       }
       if (configData && configData.id) {
         await customFetch.patch(

@@ -125,10 +125,7 @@ export default function UserManagement() {
       }
     } else {
       try {
-        const response = await customFetch.post("/api/users/", {
-          ...userData,
-          password: userData.password,
-        });
+        const response = await customFetch.post("/api/users/", userData);
         setUsers((prev) => [...prev, response.data]);
       } catch (error) {
         console.error("Error creando usuario:", error);
