@@ -19,6 +19,69 @@ export default function App() {
     return cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
   });
 
+  // Función para manejar los datos SSO del fragment de la URL
+  useEffect(() => {
+    const handleSSOCallback = () => {
+      // Verificar errores de SSO en query params
+      const urlParams = new URLSearchParams(window.location.search);
+      const ssoError = urlParams.get('sso_error');
+      const provider = urlParams.get('provider');
+      
+      if (ssoError) {
+        console.error(`SSO Error from ${provider}:`, ssoError);
+        // Aquí podrías mostrar un mensaje de error al usuario
+        // Por ejemplo, usando un estado de error global o notificación
+        return;
+      }
+
+      // Manejar datos SSO del fragment
+      const fragment = window.location.hash.substring(1); // Quita el #
+      if (fragment) {
+        try {
+          const params = new URLSearchParams(fragment);
+          const accessToken = params.get('access_token');
+          const refreshToken = params.get('refresh_token');
+          const email = params.get('email');
+          const username = params.get('username');
+          const name = params.get('name');
+          const isStaff = params.get('is_staff') === 'true';
+          const ssoProvider = params.get('provider');
+
+          // Si tenemos los datos necesarios del SSO
+          if (accessToken && email && username) {
+            const ssoUserData = {
+              username: username,
+              email: email,
+              name: name,
+              access: accessToken,
+              refresh: refreshToken,
+              is_staff: isStaff,
+              provider: ssoProvider,
+              timestamp: params.get('timestamp')
+            };
+
+            // Guardar en cookie y establecer el usuario
+            const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+            const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+            document.cookie = `autenticator_user=${encodeURIComponent(
+              JSON.stringify(ssoUserData)
+            )};${domain}path=/;secure;SameSite=None`;
+            
+            setUserAutenticate(ssoUserData);
+            
+            // Limpiar el fragment de la URL
+            window.history.replaceState(null, null, window.location.pathname + window.location.search);
+          }
+        } catch (error) {
+          console.error('Error procesando callback SSO:', error);
+        }
+      }
+    };
+
+    // Ejecutar al cargar la página
+    handleSSOCallback();
+  }, []);
+
   useEffect(() => {
     // Si no hay usuario tras 500ms, pide el usuario a la app principal
     setTimeout(() => {

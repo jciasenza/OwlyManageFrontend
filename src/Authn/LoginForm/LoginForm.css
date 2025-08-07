@@ -10,3 +10,39 @@
   text-decoration: underline !important;
   background: none !important;
 }
+
+/* Estilos para el botón SSO */
+.sso-button {
+  width: 100%;
+  padding: 12px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-top: 8px;
+}
+
+.sso-button:hover {
+  background-color: #1565c0;
+}
+
+.sso-button:active {
+  background-color: #0d47a1;
+}
+
+.sso-button:focus {
+  outline: 2px solid #64b5f6;
+  outline-offset: 2px;
+}
+
+/* Separador "or" */
+.sso-separator {
+  text-align: center;
+  margin: 16px 0;
+  color: #666;
+  font-size: 14px;
+}

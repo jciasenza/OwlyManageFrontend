@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
@@ -7,6 +7,7 @@ export default function LoginForm({
   setUser,
   onAuthenticated,
   onRegisterLink,
+  useProd = true
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
@@ -14,12 +15,38 @@ export default function LoginForm({
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
+  // Verificar errores de SSO al cargar el componente
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const ssoError = urlParams.get('sso_error');
+    const provider = urlParams.get('provider');
+    
+    if (ssoError) {
+      setError(`Error SSO (${provider}): ${decodeURIComponent(ssoError)}`);
+      // Limpiar los parámetros de error de la URL
+      const newUrl = window.location.pathname;
+      window.history.replaceState(null, null, newUrl);
+    }
+  }, []);
+
+  // Función para manejar el login con SSO
+  const handleSSOLogin = (provider = 'openedx') => {
+    try {
+      const ssoUrl = useProd
+      ? process.env.REACT_APP_SSO_REDIRECT_URI_PROD
+      : process.env.REACT_APP_SSO_REDIRECT_URI_DEV;
+      window.location.href = ssoUrl;
+    } catch (err) {
+      setError("Error iniciando SSO");
+      console.error("SSO Error:", err);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     try {
-      const loginUrl =
-        process.env.NODE_ENV === "production"
+      const loginUrl =useProd
           ? process.env.REACT_APP_BASE_URL_PROD + "/api/auth/login/"
           : process.env.REACT_APP_BASE_URL_DEV + "/api/auth/login/";
       const response = await fetch(loginUrl, {
@@ -163,6 +190,20 @@ export default function LoginForm({
           Login
         </button>
       </form>
+      
+      {/* Separador "or" */}
+      <div className="sso-separator">
+        or
+      </div>
+
+      {/* Botón de SSO */}
+      <button 
+        type="button" 
+        className="sso-button"
+        onClick={() => handleSSOLogin('openedx')}
+      >
+        Login with OpenedX
+      </button>
     </div>
   );
 }
