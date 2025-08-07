@@ -16,6 +16,8 @@ const roleConfig = {
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
+  const [levelOptions, setLevelOptions] = useState([]);
+  const [tokenLimits, setTokenLimits] = useState({});
   const user = useContext(UserContext);
 
   useEffect(() => {
@@ -28,7 +30,37 @@ export default function UserManagement() {
       }
     };
 
-    if (user && user.access) fetchUsers();
+    const fetchLevels = async () => {
+      try {
+        const response = await customFetch.get('/api/levels/dropdown/', user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {});
+        const levels = response.data.map(level => ({ value: level.id, label: level.name }));
+        setLevelOptions(levels);
+        return levels;
+      } catch (error) {
+        setLevelOptions([]);
+        return [];
+      }
+    };
+
+    const fetchTokenLimits = async (levels) => {
+      const limits = {};
+      for (const level of levels) {
+        try {
+          const response = await customFetch.get(`/api/levels/${level.value}/`, user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {});
+          limits[level.value] = response.data.token_limit;
+        } catch (error) {
+          limits[level.value] = 0;
+        }
+      }
+      setTokenLimits(limits);
+    };
+
+    if (user && user.access) {
+      fetchUsers();
+      fetchLevels().then((levels) => {
+        fetchTokenLimits(levels);
+      });
+    }
   }, [user]);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -223,6 +255,7 @@ export default function UserManagement() {
                   <tr>
                     <th>User</th>
                     <th>Role</th>
+                    <th>Level</th>
                     <th>Token Limit</th>
                     <th>State</th>
                     <th>Actions</th>
@@ -233,6 +266,7 @@ export default function UserManagement() {
                     const roleKey = user.is_staff ? "admin" : "student";
                     const roleInfo = getRoleInfo(roleKey);
                     const Icon = roleInfo.icon;
+                    const levelName = levelOptions.find(opt => opt.value === user.level)?.label || user.level;
                     return (
                       <tr
                         key={user.id}
@@ -274,13 +308,30 @@ export default function UserManagement() {
                           </div>
                         </td>
 
-                        <td>
-                          <span className="th-waffle-flags">
-                            {user.tokenLimit?.toLocaleString() || 1000} / mes
+                        <td className="user-mgmt-table-level">
+                          <span
+                            className={`badge ${
+                              user.level === 1 || user.level === "1"
+                                ? "filter-blue"
+                                : user.level === 2 || user.level === "2"
+                                ? "filter-green"
+                                : user.level === 3 || user.level === "3"
+                                ? "filter-yellow"
+                                : user.level === 4 || user.level === "4"
+                                ? "filter-purple"
+                                : "filter-blue"
+                            }`}
+                            style={{ fontWeight: 600 }}
+                          >
+                            {levelName}
                           </span>
                         </td>
 
-                        
+                        <td>
+                          <span className="th-waffle-flags">
+                            {tokenLimits[user.level]?.toLocaleString() || 0} / mes
+                          </span>
+                        </td>
 
                         <td>
                           <span
@@ -369,6 +420,7 @@ export default function UserManagement() {
         user={selectedUser}
         onSave={handleSaveUser}
         users={users}
+        tokenLimits={tokenLimits}
       />
     </div>
   );

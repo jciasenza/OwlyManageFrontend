@@ -1,0 +1,94 @@
+/* Modal overlay and container */
+.integration-modal-overlay {
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(30, 41, 59, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.integration-modal {
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+  padding: 2rem 2.5rem 1.5rem 2.5rem;
+  min-width: 340px;
+  max-width: 98vw;
+  position: relative;
+  width: 60%;
+}
+
+.integration-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  gap: 2rem;
+}
+.integration-modal-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+.integration-modal-close {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+}
+.integration-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.integration-modal-field label {
+  font-size: 1rem;
+  color: #334155;
+  font-weight: 500;
+  margin-bottom: 0.2em;
+  display: block;
+}
+.integration-modal-input {
+  width: 100%;
+  padding: 0.6em 0.9em;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 1em;
+  margin-top: 0.1em;
+}
+.integration-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.integration-modal-btn {
+  padding: 0.5em 1.2em;
+  border-radius: 6px;
+  border: none;
+  background: #f3f4f6;
+  color: #222;
+  font-weight: 600;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.integration-modal-btn-primary {
+  background: #2563eb;
+  color: #fff;
+}
+.integration-modal-btn:active,
+.integration-modal-btn:focus {
+  outline: 2px solid #2563eb;
+}
+.integration-modal-error {
+  color: #dc2626;
+  font-size: 1rem;
+}

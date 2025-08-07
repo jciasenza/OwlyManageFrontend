@@ -24,6 +24,13 @@ export default function Sidebar({ isOpen, onClose }) {
     navigate("/");
   }
 
+  // Ítems permitidos para estudiantes
+  const studentAllowed = ["My Profile", "Chat with Owly", "Logout"];
+  let filteredNavigation = navigation;
+  if (user && user.is_staff !== true) {
+    filteredNavigation = navigation.filter(item => studentAllowed.includes(item.name));
+  }
+
   return (
     <>
       {/* Mobile backdrop */}
@@ -66,7 +73,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
         {/* Navigation */}
         <nav className="owly-sidebar-nav">
-          {navigation.map((item) => {
+          {filteredNavigation.map((item) => {
             if (item.type === "logout") {
               return (
                 <button

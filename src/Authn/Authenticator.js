@@ -69,15 +69,15 @@ export default function Authenticator({ setUser, onAuthenticated }) {
 
   if (path === "/reset_password") {
     return (
-       <div className="chatbot-auth-bg">
-      <div className="chatbot-auth-box">
-        <img src={owlyLogo} alt="Owly Logo" />
-        <ResetPassword
-          uid={uid}
-          token={token}
-          onCancel={() => navigate("/login")}
-        />
-      </div>
+      <div className="chatbot-auth-bg">
+        <div className="chatbot-auth-box">
+          <img src={owlyLogo} alt="Owly Logo" />
+          <ResetPassword
+            uid={uid}
+            token={token}
+            onCancel={() => navigate("/login")}
+          />
+        </div>
       </div>
     );
   }
@@ -85,10 +85,10 @@ export default function Authenticator({ setUser, onAuthenticated }) {
   if (path === "/register") {
     return (
       <div className="chatbot-auth-bg">
-      <div className="chatbot-auth-box">
-        <img src={owlyLogo} alt="Owly Logo" />
-        <Register onBack={() => navigate("/login")}/>
-      </div>
+        <div className="chatbot-auth-box">
+          <img src={owlyLogo} alt="Owly Logo" />
+          <Register onBack={() => navigate("/login")} />
+        </div>
       </div>
     );
   }
@@ -96,10 +96,10 @@ export default function Authenticator({ setUser, onAuthenticated }) {
   if (path === "/forgot_password") {
     return (
       <div className="chatbot-auth-bg">
-      <div className="chatbot-auth-box">
-        <img src={owlyLogo} alt="Owly Logo" />
-        <ForgotPassword onCancel={() => navigate("/login")} />
-      </div>
+        <div className="chatbot-auth-box">
+          <img src={owlyLogo} alt="Owly Logo" />
+          <ForgotPassword onCancel={() => navigate("/login")} />
+        </div>
       </div>
     );
   }
@@ -114,14 +114,16 @@ export default function Authenticator({ setUser, onAuthenticated }) {
             onAuthenticated={onAuthenticated}
             onRegisterLink={() => navigate("/register")}
           />
-          <button
-            type="button"
-            className="forgot-password-link"
-            onClick={() => navigate("/forgot_password")}
-            style={{ marginTop: 8 }}
-          >
-            Forgot your password?
-          </button>
+          <div className="auth-buttons">
+            <button
+              type="button"
+              className="forgot-password-link"
+              onClick={() => navigate("/forgot_password")}
+              style={{ marginTop: 8 }}
+            >
+              Forgot your password?
+            </button>
+          </div>
         </div>
       </div>
     );

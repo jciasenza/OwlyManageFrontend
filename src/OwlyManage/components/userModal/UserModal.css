@@ -58,9 +58,11 @@
 
 .item-custom {
   display: flex;
-  align-items: baseline;
   flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
 }
+
 .label-inline {
   margin-top: 0.5rem !important;
   display: flex;
@@ -171,7 +173,7 @@
 }
 
 .button-delete:hover {
- opacity: 0.6;
+  opacity: 0.6;
 }
 
 .button-delete:focus-visible {
@@ -190,4 +192,3 @@
   height: 1rem;
   flex-shrink: 0;
 }
-

@@ -70,9 +70,9 @@ export default function App() {
       <Routes>
         {/* Ruta pública: login (también en /login) */}
         <Route path="/" element={
-          !userAutenticate || userAutenticate.is_staff !== true
-            ? <Authenticator setUser={setUserAutenticate} />
-            : <Navigate to="/app" replace />
+          userAutenticate
+            ? <Navigate to="/app" replace />
+            : <Authenticator setUser={setUserAutenticate} />
         } />
         <Route path="/login" element={<Authenticator setUser={setUserAutenticate} />} />
         <Route path="/register" element={<Authenticator setUser={setUserAutenticate} />} />
@@ -92,4 +92,3 @@ export default function App() {
     </UserContext.Provider>
   );
 }
-

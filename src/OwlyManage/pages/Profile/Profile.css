@@ -113,3 +113,62 @@
   color: #7a7a9f;
   text-align: center;
 }
+
+.user-badge {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 10px;
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.user-badge.filter-1 {
+  background: #eff6ff;
+}
+.user-badge.filter-2 {
+  background: #ecfdf5;
+}
+.user-badge.filter-3 {
+  background: #fef9c3;
+}
+.user-badge.filter-4 {
+  background: #f5f3ff;
+}
+
+.profile-tokens-badge {
+  color: #888;
+  font-size: 13px;
+  font-weight: 500;
+  margin-left: 6px;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  display: inline-block;
+}
+
+.profile-extra-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 13px;
+  color: #666;
+  margin-top: 12px;
+}
+
+.profile-extra-info span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-edit-btn {
+  background: #f5f5f5;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}

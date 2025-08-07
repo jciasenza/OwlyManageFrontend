@@ -61,10 +61,7 @@ export default function LoginForm({
         };
         setUserCookie(userObj);
         if (setUser) setUser(userObj);
-        if (userObj.is_staff !== true) {
-          setError("Access Denied: You do not have permission to access this application.");
-          return;
-        }
+
         if (onAuthenticated) onAuthenticated(userObj);
         navigate("/app", { replace: true });
       } else {

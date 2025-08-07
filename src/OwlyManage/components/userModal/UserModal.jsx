@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { X, Eye, EyeOff } from "lucide-react";
 import "./UserModal.css";
+import customFetch from "../../../helpers/axios";
 import Combobox from "../Combobox/Combobox";
 
-const levelOptions = [
-  { value: "level_1", label: "Level 1" },
-  { value: "level_2", label: "Level 2" },
-  { value: "level_3", label: "Level 3" },
-];
+import { UserContext } from "../../../UserContext";
 
 export default function UserModal({
   isOpen,
@@ -16,7 +13,27 @@ export default function UserModal({
   onSave,
   onDelete,
   users,
+  tokenLimits = {},
 }) {
+  const [levelOptions, setLevelOptions] = useState([]);
+  const { token } = React.useContext(UserContext);
+
+  useEffect(() => {
+    async function fetchLevels() {
+      try {
+        const response = await customFetch.get("/api/levels/dropdown/", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setLevelOptions(
+          response.data.map((level) => ({ value: level.id, label: level.name }))
+        );
+      } catch (error) {
+        setLevelOptions([]);
+      }
+    }
+    fetchLevels();
+  }, [token]);
+
   const [showPassword, setShowPassword] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [formData, setFormData] = useState({
@@ -24,12 +41,33 @@ export default function UserModal({
     email: "",
     username: "",
     password: "",
-    level: "level_1",
+    level: user?.level ?? "",
     is_active: true,
     date_joined: "",
     is_staff: false,
     tokenLimit: 1000,
   });
+
+  // Actualiza el nivel si cambia el usuario (edición)
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        level: user.level ?? "",
+      }));
+    }
+  }, [user]);
+
+  // Actualiza tokenLimit automáticamente al cambiar el nivel
+  useEffect(() => {
+    if (tokenLimits && formData.level && tokenLimits[formData.level]) {
+      setFormData((prev) => ({
+        ...prev,
+        tokenLimit: tokenLimits[formData.level],
+      }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.level]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -139,7 +177,11 @@ export default function UserModal({
   if (!isOpen) return null;
 
   return (
-    <div className="user-mgmt-modal-overlay">
+    <div
+      className={
+        isOpen ? "user-mgmt-modal-overlay" : "user-mgmt-modal-overlay hidden"
+      }
+    >
       <div className="user-mgmt-modal">
         {error && (
           <div
@@ -276,7 +318,7 @@ export default function UserModal({
               <label className="label-custom">Full Name</label>
               <input
                 type="text"
-                value={formData.name}
+                value={formData.name ?? ""}
                 onChange={(e) => handleFormChange("name", e.target.value)}
                 className="user-mgmt-filter-select"
                 placeholder="e.g. John Smith"
@@ -292,7 +334,7 @@ export default function UserModal({
                   <label className="label-custom">Username</label>
                   <input
                     type="text"
-                    value={formData.username}
+                    value={formData.username ?? ""}
                     onChange={(e) =>
                       handleFormChange("username", e.target.value)
                     }
@@ -306,7 +348,7 @@ export default function UserModal({
                   <label className="label-custom">Email</label>
                   <input
                     type="email"
-                    value={formData.email}
+                    value={formData.email ?? ""}
                     onChange={(e) => handleFormChange("email", e.target.value)}
                     className="user-mgmt-filter-select"
                     placeholder="user@university.edu"
@@ -325,7 +367,7 @@ export default function UserModal({
                   >
                     <input
                       type={showPassword ? "text" : "password"}
-                      value={formData.password}
+                      value={formData.password ?? ""}
                       onChange={(e) =>
                         handleFormChange("password", e.target.value)
                       }
@@ -388,12 +430,22 @@ export default function UserModal({
                         alignItems: "center",
                       }}
                     >
-                      {showPasswordConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showPasswordConfirm ? (
+                        <EyeOff size={18} />
+                      ) : (
+                        <Eye size={18} />
+                      )}
                     </button>
                   </div>
                 </div>
                 {passwordError && (
-                  <div style={{ color: "#b91c1c", marginBottom: 8, fontWeight: 500 }}>
+                  <div
+                    style={{
+                      color: "#b91c1c",
+                      marginBottom: 8,
+                      fontWeight: 500,
+                    }}
+                  >
                     {passwordError}
                   </div>
                 )}
@@ -426,6 +478,19 @@ export default function UserModal({
               />
             </div>
 
+            {/* Token Limit Field (solo lectura) */}
+            <div className="item-custom">
+              <label className="label-custom">Token Limit (per month): </label>
+              <div
+                className="user-mgmt-filter-select"
+                style={{ border: "none", color: "#222", fontWeight: 600 }}
+              >
+                {tokenLimits && formData.level && tokenLimits[formData.level]
+                  ? tokenLimits[formData.level]
+                  : "0"}
+              </div>
+            </div>
+
             {/* is_staff Field */}
             <div className="item-custom">
               <label className="label-custom">Role</label>
@@ -439,23 +504,6 @@ export default function UserModal({
                   handleFormChange("is_staff", val === "admin")
                 }
                 label="Role"
-                disabled={isSubmitting || isDeleting}
-              />
-            </div>
-
-            {/* Token Limit Field */}
-            <div className="item-custom">
-              <label className="label-custom">Token Limit (per month)</label>
-              <input
-                type="number"
-                value={formData.tokenLimit}
-                onChange={(e) =>
-                  handleFormChange("tokenLimit", parseInt(e.target.value) || 0)
-                }
-                className="user-mgmt-filter-select"
-                min="0"
-                step="100"
-                placeholder="e.g. 1000"
                 disabled={isSubmitting || isDeleting}
               />
             </div>

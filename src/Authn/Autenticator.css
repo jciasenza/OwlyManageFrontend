@@ -102,3 +102,28 @@
   font-size: 1em;
   text-align: center;
 }
+.auth-buttons {
+  display: flex;
+  flex-direction: column;
+} 
+
+.button-other-sign-in  {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: transparent !important;
+  color: #374151 !important;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 6px;
+  border: none;
+  transition: background-color 0.3s ease;
+  justify-content: center;
+}
+.button-other-sign-in img {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+  

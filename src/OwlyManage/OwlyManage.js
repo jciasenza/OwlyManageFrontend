@@ -1,6 +1,6 @@
 import React, { useState, useContext } from "react";
 import { UserContext } from "../UserContext";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import UserManagement from "./pages/UserManagement/UserManagement";
 import Profile from "./pages/Profile/Profile";
@@ -10,6 +10,7 @@ import Chat from "./pages/Chat/Chat";
 import Sidebar from "./components/Sidebar/Sidebar";
 import Header from "./components/Header/Header";
 import navigation from "./navigation";
+import PrivateRoute from "../PrivateRoute";
 import "./index.css";
 import "./OwlyManage.css";
 
@@ -43,24 +44,42 @@ function OwlyManage() {
 
           <main className="flex-1 overflow-auto">
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="users" element={<UserManagement />} />
-        <Route path="profile" element={<Profile />} />
-              <Route path="usage" element={<Usage />} />
-              <Route path="integrations" element={<Integrations />} />
-              <Route path="chat" element={<Chat />} />
+              {/* Solo staff puede ver estas rutas */}
+              <Route path="/" element={
+                <PrivateRoute user={user} allowedForStaffOnly={true}>
+                  <Dashboard />
+                </PrivateRoute>
+              } />
+              <Route path="users" element={
+                <PrivateRoute user={user} allowedForStaffOnly={true}>
+                  <UserManagement />
+                </PrivateRoute>
+              } />
+              <Route path="usage" element={
+                <PrivateRoute user={user} allowedForStaffOnly={true}>
+                  <Usage />
+                </PrivateRoute>
+              } />
+              <Route path="integrations" element={
+                <PrivateRoute user={user} allowedForStaffOnly={true}>
+                  <Integrations />
+                </PrivateRoute>
+              } />
+              {/* Todos pueden ver su perfil y chat */}
+              <Route path="profile" element={
+                <PrivateRoute user={user}>
+                  <Profile />
+                </PrivateRoute>
+              } />
+              <Route path="chat" element={
+                <PrivateRoute user={user}>
+                  <Chat />
+                </PrivateRoute>
+              } />
+              {/* Cualquier otra ruta redirige a perfil */}
               <Route
                 path="*"
-                element={
-                  <div className="text-center py-8">
-                    <h2 className="text-2xl font-semibold text-gray-900">
-                      Page not found
-                    </h2>
-                    <p className="text-gray-600">
-                      The page you are looking for does not exist.
-                    </p>
-                  </div>
-                }
+                element={<Navigate to="/app/profile" replace />}
               />
             </Routes>
           </main>
