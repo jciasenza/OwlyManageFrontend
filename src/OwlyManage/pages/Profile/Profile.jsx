@@ -191,22 +191,34 @@ export default function Profile() {
 
   const handleDateRangeChange = (val) => {
     setDateRange(val);
-    // Hook para actualizar Account Activity desde backend cuando haya endpoint
-    // const days = parseInt(val);
-    // fetchAccountActivity(days);
+    // Actualiza Account Activity desde backend
+    const days = parseInt(val);
+    fetchAccountActivity(days);
   };
 
-  // Placeholder para futura integración real
-  // const fetchAccountActivity = async (days) => {
-  //   try {
-  //     const headers =
-  //       user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {};
-  //     const { data } = await customFetch.get(`/api/analytics/account-activity/?days=${days}`, headers);
-  //     setAccountActivity(data);
-  //   } catch (e) {
-  //     console.error('Error fetching account activity', e);
-  //   }
-  // };
+  // Integración real con backend para Account Activity
+  const fetchAccountActivity = async (days) => {
+    try {
+      const headers =
+        user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {};
+      const { data } = await customFetch.get(
+        `/api/logic_layer/usage/account-activity/?days=${days}`,
+        headers
+      );
+      setAccountActivity(data);
+    } catch (e) {
+      console.error("Error fetching account activity", e?.response || e);
+    }
+  };
+
+  // Carga inicial de Account Activity basado en el rango seleccionado
+  useEffect(() => {
+    if (user && user.access) {
+      const days = parseInt(dateRange);
+      fetchAccountActivity(days);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, dateRange]);
 
   // Buscar el usuario logueado en el array de users usando el email (campo común)
   const currentUser = users.find((u) => u.email === user.email) || user;
