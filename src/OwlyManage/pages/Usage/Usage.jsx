@@ -1,86 +1,188 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import AllUsersTable from "./AllUsersTable";
 import "./Usage.css";
 import Combobox from "../../components/Combobox/Combobox";  
 import { TrendingUp, TrendingDown } from "lucide-react";
+import { UserContext } from "../../../UserContext";
+import customFetch from "../../../helpers/axios";
 import {
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  LineChart,
-  Line,
   AreaChart,
   Area,
 } from "recharts";
 
-// Mock data
-const dailyUsageData = [
-  { date: "2024-07-19", tokens: 2400, users: 45, messages: 120 },
-  { date: "2024-07-20", tokens: 1398, users: 38, messages: 98 },
-  { date: "2024-07-21", tokens: 9800, users: 62, messages: 245 },
-  { date: "2024-07-22", tokens: 3908, users: 55, messages: 156 },
-  { date: "2024-07-23", tokens: 4800, users: 48, messages: 178 },
-  { date: "2024-07-24", tokens: 3800, users: 52, messages: 134 },
-  { date: "2024-07-25", tokens: 4300, users: 58, messages: 189 },
-];
-
-const departmentUsage = [
-  { name: "Engineering", tokens: 15430, users: 245, percentage: 35 },
-  { name: "Mathematics", tokens: 12800, users: 189, percentage: 28 },
-  { name: "Physics", tokens: 8900, users: 156, percentage: 22 },
-  { name: "Chemistry", tokens: 6750, users: 98, percentage: 15 },
-];
-
-const topUsers = [
-  {
-    name: "Dr. Carlos López",
-    department: "Mathematics",
-    tokens: 2300,
-    messages: 145,
-  },
-  {
-    name: "Prof. Isabel Martín",
-    department: "Chemistry",
-    tokens: 1850,
-    messages: 98,
-  },
-  { name: "Ana Rodríguez", department: "Physics", tokens: 1650, messages: 87 },
-  {
-    name: "María García",
-    department: "Engineering",
-    tokens: 1420,
-    messages: 76,
-  },
-  { name: "Juan Pérez", department: "History", tokens: 890, messages: 54 },
-];
-
-const hourlyUsage = [
-  { hour: "00:00", tokens: 120 },
-  { hour: "02:00", tokens: 80 },
-  { hour: "04:00", tokens: 45 },
-  { hour: "06:00", tokens: 200 },
-  { hour: "08:00", tokens: 890 },
-  { hour: "10:00", tokens: 1250 },
-  { hour: "12:00", tokens: 1650 },
-  { hour: "14:00", tokens: 1420 },
-  { hour: "16:00", tokens: 1800 },
-  { hour: "18:00", tokens: 1200 },
-  { hour: "20:00", tokens: 800 },
-  { hour: "22:00", tokens: 450 },
-];
-
 export default function Usage() {
-  const [dateRange, setDateRange] = useState("7d");
+  const [dateRange, setDateRange] = useState("7");
   const [viewType, setViewType] = useState("tokens");
+  const [statsData, setStatsData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [showAllUsers, setShowAllUsers] = useState(false);
+  // Agents dropdown state
+  const [agents, setAgents] = useState([{ value: 'all', label: 'All agents' }]);
+  const [selectedAgent, setSelectedAgent] = useState('all');
+  const user = useContext(UserContext);
 
-  const totalTokens = dailyUsageData.reduce((sum, day) => sum + day.tokens, 0);
-  const totalUsers = new Set(dailyUsageData.flatMap((day) => day.users)).size;
-  const totalMessages = dailyUsageData.reduce(
-    (sum, day) => sum + day.messages,
-    0
-  );
-  const avgTokensPerUser = Math.round(totalTokens / totalUsers);
+  // Fetch data when component mounts or dateRange changes
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!user || !user.access) return;
+      
+      setLoading(true);
+      setError(null);
+      
+      try {
+        const params = new URLSearchParams({ days: String(dateRange) });
+        if (selectedAgent && selectedAgent !== 'all') {
+          params.append('llm_model__id', String(selectedAgent));
+        }
+        console.log('[Usage] Fetching stats with', params.toString());
+        const response = await customFetch.get(`/api/logic_layer/usage/stats/?${params.toString()}`);
+        console.log('[Usage] Stats response OK');
+        setStatsData(response.data);
+      } catch (err) {
+        setError(err);
+        console.error('Error fetching stats:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [dateRange, selectedAgent, user]);
+
+  // Fetch agents for dropdown
+  useEffect(() => {
+    const fetchAgents = async () => {
+      try {
+        console.log('[Usage] Fetching agents dropdown…');
+        const res = await customFetch.get('http://localhost:8005/api/logic_layer/agents/dropdown/');
+        console.log('[Usage] Agents response OK');
+        const options = Array.isArray(res.data)
+          ? [{ value: 'all', label: 'All agents' }, ...res.data.map(a => ({ value: a.id, label: a.name }))]
+          : [{ value: 'all', label: 'All agents' }];
+        setAgents(options);
+      } catch (e) {
+        console.error('Error fetching agents dropdown:', e);
+        setAgents([{ value: 'all', label: 'All agents' }]);
+      }
+    };
+    fetchAgents();
+  }, []);
+
+  // Helper function to format trend percentage
+  const formatTrendPercentage = (value) => {
+    if (value === 0) return "0% vs previous period";
+    const sign = value > 0 ? "+" : "";
+    return `${sign}${Math.round(value)}% vs previous period`;
+  };
+
+  // Helper function to get trend icon and color
+  const getTrendIcon = (value) => {
+    if (value > 0) {
+      return <TrendingUp size={12} color="#16a34a" className="usage-stat-icon" />;
+    } else if (value < 0) {
+      return <TrendingDown size={12} color="#dc2626" className="usage-stat-icon" />;
+    } else {
+      return <TrendingUp size={12} color="#6b7280" className="usage-stat-icon" />;
+    }
+  };
+
+  // Helper function to get card colors
+  const getCardStyle = (index) => {
+    const cardStyles = [
+      { bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', text: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', text: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', text: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)', text: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', text: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', text: '#1f2937' },
+      { bg: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', text: '#1f2937' },
+      { bg: 'linear-gradient(135deg, #ff8a80 0%, #ff80ab 100%)', text: '#ffffff' }
+    ];
+    return cardStyles[index % cardStyles.length];
+  };
+
+  // Helper function to get user avatar colors
+  const getUserColor = (index) => {
+    const colors = [
+      '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b',
+      '#ef4444', '#8b5cf6', '#14b8a6', '#f97316'
+    ];
+    return colors[index % colors.length];
+  };
+
+  // Helper function to get trend class
+  const getTrendClass = (value) => {
+    return value >= 0 ? "usage-stat-trend-up" : "usage-stat-trend-down";
+  };
+
+
+  // Navegación interna: mostrar tabla de todos los usuarios
+  if (showAllUsers) {
+    return <AllUsersTable onBack={() => setShowAllUsers(false)} agentId={selectedAgent === 'all' ? null : selectedAgent} />;
+  }
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="usage-root">
+        <div className="usage-header">
+          <div>
+            <h1 className="usage-title">Token Usage</h1>
+            <p className="usage-subtitle">Analyze token consumption and usage patterns</p>
+          </div>
+        </div>
+        <div style={{ textAlign: "center", padding: "2rem" }}>
+          <p>Loading statistics...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="usage-root">
+        <div className="usage-header">
+          <div>
+            <h1 className="usage-title">Token Usage</h1>
+            <p className="usage-subtitle">Analyze token consumption and usage patterns</p>
+          </div>
+        </div>
+        <div style={{ textAlign: "center", padding: "2rem", color: "red" }}>
+          <p>Error loading statistics: {error.response?.data?.detail || error.message}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            style={{ marginTop: '1rem', padding: '0.5rem 1rem', cursor: 'pointer' }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // No data state
+  if (!statsData) {
+    return (
+      <div className="usage-root">
+        <div className="usage-header">
+          <div>
+            <h1 className="usage-title">Token Usage</h1>
+            <p className="usage-subtitle">Analyze token consumption and usage patterns</p>
+          </div>
+        </div>
+        <div style={{ textAlign: "center", padding: "2rem" }}>
+          <p>No data available</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="usage-root">
@@ -92,57 +194,106 @@ export default function Usage() {
             Analyze token consumption and usage patterns
           </p>
         </div>
-        <div>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
           <Combobox
             id="usage-date-range"
             value={dateRange}
             options={[
-              { value: "7d", label: "Last 7 days" },
-              { value: "30d", label: "Last 30 days" },
-              { value: "90d", label: "Last 90 days" }
+              { value: "7", label: "Last 7 days" },
+              { value: "30", label: "Last 30 days" },
+              { value: "90", label: "Last 90 days" }
             ]}
             onChange={setDateRange}
             className="usage-date-range"
+          />
+
+          <Combobox
+            id="usage-agent-filter"
+            value={selectedAgent}
+            options={agents}
+            onChange={setSelectedAgent}
+            className="usage-date-range"
+            label="Agents"
           />
         </div>
       </div>
 
       {/* Stats Cards */}
       <div className="usage-stats">
-        <div className="usage-stat-card">
-          <div className="usage-stat-label">Total Tokens</div>
-          <div className="usage-stat-value">{totalTokens.toLocaleString()}</div>
-          <div className="usage-stat-trend usage-stat-trend-up">
-            <TrendingUp size={12} color="green" className="usage-stat-icon" />
-            +12% vs previous period
-          </div>
-        </div>
-        <div className="usage-stat-card">
-          <div className="usage-stat-label">Active Users</div>
-          <div className="usage-stat-value">{totalUsers}</div>
-          <div className="usage-stat-trend usage-stat-trend-up">
-            <TrendingUp size={12} color="green" className="usage-stat-icon" />
-            +8% vs previous period
-          </div>
-        </div>
-        <div className="usage-stat-card">
-          <div className="usage-stat-label">Average per User</div>
-          <div className="usage-stat-value">{avgTokensPerUser}</div>
-          <div className="usage-stat-trend usage-stat-trend-down">
-            <TrendingDown size={12} color="red" className="usage-stat-icon" />
-            -3% vs previous period
-          </div>
-        </div>
-        <div className="usage-stat-card">
-          <div className="usage-stat-label">Total Messages</div>
-          <div className="usage-stat-value">
-            {totalMessages.toLocaleString()}
-          </div>
-          <div className="usage-stat-trend usage-stat-trend-up">
-            <TrendingUp size={12} color="green" className="usage-stat-icon" />
-            +15% vs previous period
-          </div>
-        </div>
+        {[
+          { label: "Total Tokens", value: statsData.total_tokens.toLocaleString(), change: statsData.total_tokens_change },
+          { label: "Active Users", value: statsData.active_users, change: statsData.active_users_change },
+          { label: "Average per User", value: Math.round(statsData.average_per_user), change: statsData.average_per_user_change },
+          { label: "Total Messages", value: statsData.total_messages.toLocaleString(), change: statsData.total_messages_change }
+        ].map((stat, index) => {
+          const cardStyle = getCardStyle(index);
+          return (
+            <div 
+              key={stat.label}
+              className="usage-stat-card" 
+              style={{ 
+                background: cardStyle.bg, 
+                color: cardStyle.text,
+                border: 'none',
+                boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+                transform: 'translateY(0)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.transform = 'translateY(-5px)';
+                e.target.style.boxShadow = '0 20px 40px rgba(0,0,0,0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
+              }}
+            >
+              <div className="usage-stat-label" style={{ color: cardStyle.text, opacity: 0.9 }}>{stat.label}</div>
+              <div className="usage-stat-value" style={{ color: cardStyle.text, fontSize: '2rem', fontWeight: 'bold' }}>{stat.value}</div>
+              <div className={`usage-stat-trend ${getTrendClass(stat.change)}`} style={{ color: cardStyle.text, opacity: 0.8 }}>
+                {getTrendIcon(stat.change)}
+                {formatTrendPercentage(stat.change)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Additional Stats Cards */}
+      <div className="usage-stats">
+        {[
+          { label: "Total Iterations", value: statsData.total_iterations.toLocaleString() },
+          { label: "Tool Calls", value: statsData.total_tool_calls.toLocaleString() },
+          { label: "Total Prompts", value: statsData.total_prompts.toLocaleString() },
+          { label: "Avg Tokens/Iteration", value: Math.round(statsData.avg_tokens_per_iteration) }
+        ].map((stat, index) => {
+          const cardStyle = getCardStyle(index + 4);
+          return (
+            <div 
+              key={stat.label}
+              className="usage-stat-card" 
+              style={{ 
+                background: cardStyle.bg, 
+                color: cardStyle.text,
+                border: 'none',
+                boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+                transform: 'translateY(0)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.transform = 'translateY(-5px)';
+                e.target.style.boxShadow = '0 20px 40px rgba(0,0,0,0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
+              }}
+            >
+              <div className="usage-stat-label" style={{ color: cardStyle.text, opacity: 0.9 }}>{stat.label}</div>
+              <div className="usage-stat-value" style={{ color: cardStyle.text, fontSize: '2rem', fontWeight: 'bold' }}>{stat.value}</div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Usage Charts */}
@@ -163,11 +314,12 @@ export default function Usage() {
               style={{ width: "120px", marginBottom: "1rem" }}
             />
             <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={dailyUsageData}>
+              <AreaChart data={statsData.daily_trend}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis
                   dataKey="date"
                   stroke="var(--muted-foreground)"
+                  fontSize={12}
                   tickFormatter={(value) =>
                     new Date(value).toLocaleDateString("es-ES", {
                       month: "short",
@@ -175,12 +327,13 @@ export default function Usage() {
                     })
                   }
                 />
-                <YAxis stroke="var(--muted-foreground)" />
+                <YAxis stroke="var(--muted-foreground)" fontSize={12} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "var(--card)",
                     border: "1px solid var(--border)",
-                    borderRadius: "6px",
+                    borderRadius: "8px",
+                    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)"
                   }}
                   labelFormatter={(value) =>
                     new Date(value).toLocaleDateString("es-ES")
@@ -198,88 +351,72 @@ export default function Usage() {
           </div>
         </div>
 
-        {/* Hourly Usage Pattern */}
-        <div className="usage-chart-card">
-          <div className="usage-chart-title">Hourly Usage Pattern</div>
-          <div>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={hourlyUsage}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="hour" stroke="var(--muted-foreground)" />
-                <YAxis stroke="var(--muted-foreground)" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--card)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "6px",
-                  }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="tokens"
-                  stroke="var(--primary)"
-                  strokeWidth={3}
-                  dot={{ fill: "var(--primary)", strokeWidth: 2, r: 4 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      {/* Department Usage & Top Users */}
-      <div className="usage-charts">
-        {/* Department Usage */}
-        <div className="usage-table-section">
-          <div className="usage-table-title">Department Usage</div>
-          <div>
-            {departmentUsage.map((dept) => (
-              <div key={dept.name} style={{ marginBottom: "1.3rem" }}>
-                <div
-                  style={{ display: "flex", justifyContent: "space-between" }}
-                >
-                  <span className="usage-table-user">{dept.name}</span>
-                  <span className="usage-table-tokens">
-                    {dept.tokens.toLocaleString()} tokens ({dept.users}{" "}
-                    usuarios)
-                  </span>
-                </div>
-                <div className="usage-department-bar">
-                  <div
-                    className="usage-department-bar-inner"
-                    style={{ width: `${dept.percentage}%` }}
-                  ></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Top Users */}
         <div className="usage-table-section">
-          <div className="usage-table-title">Top Users</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div className="usage-table-title">🏆 Top Users</div>
+            <button 
+              onClick={() => setShowAllUsers(true)}
+              style={{
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '0.5rem 1rem',
+                fontSize: '0.875rem',
+                fontWeight: '500',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.transform = 'translateY(-1px)';
+                e.target.style.boxShadow = '0 4px 8px rgba(0,0,0,0.15)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+              }}
+            >
+              Ver más →
+            </button>
+          </div>
           <div>
-            {topUsers.map((user, index) => (
+            {statsData.top_users.map((user, index) => (
               <div
-                key={user.name}
+                key={user.email}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "1rem",
                   marginBottom: "1rem",
+                  background: 'var(--card)',
+                  borderRadius: '8px',
+                  padding: '1rem',
+                  border: '1px solid var(--border)',
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+                  e.currentTarget.style.borderColor = 'var(--primary)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.boxShadow = 'none';
+                  e.currentTarget.style.borderColor = 'var(--border)';
                 }}
               >
                 <div
                   style={{
-                    width: "2rem",
-                    height: "2rem",
+                    width: "2.5rem",
+                    height: "2.5rem",
                     borderRadius: "50%",
-                    background: "#6366f1",
+                    background: getUserColor(index),
                     color: "#fff",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     fontWeight: 600,
+                    fontSize: '0.875rem'
                   }}
                 >
                   {index + 1}
@@ -290,14 +427,17 @@ export default function Usage() {
                   >
                     <div>
                       <div className="usage-table-user">{user.name}</div>
-                      <div className="usage-table-dept">{user.department}</div>
+                      <div className="usage-table-dept">{user.email}</div>
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <div className="usage-table-tokens">
-                        {user.tokens.toLocaleString()}
+                        {user.total_tokens.toLocaleString()}
                       </div>
                       <div className="usage-table-messages">
-                        {user.messages} messages
+                        {user.total_messages} messages
+                      </div>
+                      <div className="usage-table-messages" style={{ fontSize: '0.8em', color: 'var(--muted-foreground)' }}>
+                        Avg: {user.avg_daily_tokens} tokens/day
                       </div>
                     </div>
                   </div>

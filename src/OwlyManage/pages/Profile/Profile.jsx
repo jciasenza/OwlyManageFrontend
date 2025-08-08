@@ -1,10 +1,21 @@
 import React, { useState, useContext, useEffect } from "react";
-import { User, Mail, BarChart2, Zap } from "lucide-react";
+import {
+  User,
+  Mail,
+  BarChart2,
+  Zap,
+  Activity,
+  MessageSquare,
+  Repeat,
+  Puzzle,
+  Calendar,
+} from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 import UserModal from "../../components/userModal/UserModal";
 import "./Profile.css";
 import { UserContext } from "../../../UserContext";
 import customFetch from "../../../helpers/axios";
+import { normalizeApiResponse } from "../../../helpers/apiUtils";
 
 // Dummy usage data for mockup, replace with real API call if available
 const mockUsage = {
@@ -25,11 +36,63 @@ const mockUsage = {
   nextBilling: "Aug 14, 2025",
 };
 
+// Account Activity mock aligned with backend payload shared by the user
+const mockAccountActivity = {
+  period: {
+    start_date: "2025-08-02",
+    end_date: "2025-08-08",
+    days: 7,
+  },
+  summary: {
+    total_tokens: 656214,
+    total_messages: 50,
+    total_iterations: 88,
+    total_tool_calls: 38,
+    total_prompts: 50,
+    days_active: 2,
+    avg_daily_tokens: 328107.0,
+    last_activity_date: "2025-08-07",
+  },
+  models_used: [
+    {
+      id: 2,
+      name: "ChatGPT OSS 120B",
+      tokens: 435965,
+      messages: 38,
+    },
+    {
+      id: 1,
+      name: "Claude Sonnet 4",
+      tokens: 220249,
+      messages: 12,
+    },
+  ],
+  daily: [
+    {
+      date: "2025-08-06",
+      tokens: 395144,
+      messages: 28,
+      iterations: 49,
+      tool_calls: 21,
+      prompts: 28,
+    },
+    {
+      date: "2025-08-07",
+      tokens: 261070,
+      messages: 22,
+      iterations: 39,
+      tool_calls: 17,
+      prompts: 22,
+    },
+  ],
+};
+
 export default function Profile() {
   const userContext = useContext(UserContext);
   const user = userContext.user || userContext;
   const setUser = userContext.setUser || (() => {});
   const [usage] = useState(mockUsage);
+  const [accountActivity, setAccountActivity] = useState(mockAccountActivity);
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
@@ -43,11 +106,13 @@ export default function Profile() {
         user && user.access
           ? { headers: { Authorization: `Bearer ${user.access}` } }
           : {};
-      await customFetch.patch(`/api/users/${userId}/`, dataToSave, headers);
-      const res = await customFetch.get(`/api/users/${userId}/`, headers);
-      setUser(res.data);
+      const patchResponse = await customFetch.patch(`/api/users/${userId}/`, dataToSave, headers);
+      const normalized = normalizeApiResponse(patchResponse.data);
+      const updatedUser = normalized.results[0];
+      
+      setUser(updatedUser);
       setUsers((prev) =>
-        prev.map((u) => (u.id === res.data.id ? res.data : u))
+        prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
       );
       setIsModalOpen(false);
     } catch (e) {
@@ -60,13 +125,11 @@ export default function Profile() {
     const fetchUsers = async () => {
       try {
         const response = await customFetch.get("/api/users/");
-        console.log("Users data from API (Profile):", response.data);
-        // Los datos están en response.data.results debido a la paginación
-        const usersData = response.data.results || response.data;
-        setUsers(Array.isArray(usersData) ? usersData : []);
+        const normalized = normalizeApiResponse(response.data);
+        setUsers(normalized.results);
       } catch (error) {
         console.error("Failed to fetch users:", error);
-        setUsers([]); // Asegurar que users siempre sea un array
+        setUsers([]);
       }
     };
 
@@ -119,11 +182,21 @@ export default function Profile() {
 
   const handleDateRangeChange = (val) => {
     setDateRange(val);
-    // Aquí podrías actualizar usage.usageDates según la selección
   };
 
   // Buscar el usuario logueado en el array de users usando el email (campo común)
   const currentUser = users.find((u) => u.email === user.email) || user;
+
+  // Helpers de formato
+  const fmt = new Intl.NumberFormat();
+  const shortNum = (n) =>
+    n >= 1_000_000
+      ? `${(n / 1_000_000).toFixed(1)}M`
+      : n >= 1_000
+      ? `${(n / 1_000).toFixed(1)}k`
+      : `${n}`;
+  const toPrettyDate = (iso) =>
+    iso ? new Date(iso).toLocaleDateString() : "-";
 
   return (
     <div>
@@ -202,8 +275,15 @@ export default function Profile() {
         <div className="profile-activity">
           <span>
             <b>Account Activity</b>
-            <div style={{ fontSize: "0.9em", color: "#888" }}>
-              Analytics update every three hours
+            <div className="profile-activity-date">
+              <Calendar size={14} />
+              <span style={{ marginLeft: 6 }}>
+                {toPrettyDate(accountActivity?.period?.start_date)} – {" "}
+                {toPrettyDate(accountActivity?.period?.end_date)}
+              </span>
+              <span style={{ marginLeft: 10, color: "#7a7a9f" }}>
+                · {accountActivity?.period?.days || "-"} days
+              </span>
             </div>
           </span>
           <Combobox
@@ -213,6 +293,80 @@ export default function Profile() {
             options={dateRangeOptions}
           />
         </div>
+
+        {/* Account Activity colorful cards */}
+        <div className="activity-cards">
+          <div className="activity-card gradient-purple">
+            <div className="card-icon"><Activity size={18} /></div>
+            <div className="card-title">Total Tokens</div>
+            <div className="card-value">{fmt.format(accountActivity.summary.total_tokens)}</div>
+            <div className="card-sub">Avg/day {fmt.format(Math.round(accountActivity.summary.avg_daily_tokens))}</div>
+          </div>
+          <div className="activity-card gradient-blue">
+            <div className="card-icon"><MessageSquare size={18} /></div>
+            <div className="card-title">Messages</div>
+            <div className="card-value">{fmt.format(accountActivity.summary.total_messages)}</div>
+            <div className="card-sub">Days active {accountActivity.summary.days_active}</div>
+          </div>
+          <div className="activity-card gradient-teal">
+            <div className="card-icon"><Repeat size={18} /></div>
+            <div className="card-title">Iterations</div>
+            <div className="card-value">{fmt.format(accountActivity.summary.total_iterations)}</div>
+            <div className="card-sub">Tool calls {fmt.format(accountActivity.summary.total_tool_calls)}</div>
+          </div>
+          <div className="activity-card gradient-orange">
+            <div className="card-icon"><Puzzle size={18} /></div>
+            <div className="card-title">Prompts</div>
+            <div className="card-value">{fmt.format(accountActivity.summary.total_prompts)}</div>
+            <div className="card-sub">Last activity {toPrettyDate(accountActivity.summary.last_activity_date)}</div>
+          </div>
+        </div>
+
+        {/* Models usage chips */}
+        <div className="models-usage">
+          <div className="models-usage-title">
+            <BarChart2 size={18} /> <span>Models used</span>
+          </div>
+          <div className="models-usage-grid">
+            {accountActivity.models_used.map((m) => (
+              <div className="model-chip" key={m.id}>
+                <div className="model-name">{m.name}</div>
+                <div className="model-stats">
+                  <span>{shortNum(m.tokens)} tokens</span>
+                  <span>· {m.messages} msgs</span>
+                </div>
+                <div className="model-bar">
+                  <div
+                    className="model-bar-inner"
+                    style={{ width: `${Math.min(100, (m.tokens / (accountActivity.summary.total_tokens || 1)) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Daily activity mini bars */}
+        <div className="daily-activity">
+          <div className="daily-activity-title">
+            <Zap size={18} /> <span>Daily tokens</span>
+          </div>
+          <div className="daily-bars">
+            {(() => {
+              const max = Math.max(...accountActivity.daily.map((d) => d.tokens), 1);
+              return accountActivity.daily.map((d) => (
+                <div className="daily-bar" key={d.date} title={`${d.date}: ${fmt.format(d.tokens)} tokens`}>
+                  <div
+                    className="daily-bar-inner"
+                    style={{ height: `${Math.max(8, Math.round((d.tokens / max) * 100))}%` }}
+                  />
+                  <div className="daily-bar-label">{new Date(d.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>
+                </div>
+              ));
+            })()}
+          </div>
+        </div>
+        {/* Legacy usage section (kept for now) */}
         <div className="profile-usage-section">
           <div className="profile-usage-block">
             <Zap size={20} />

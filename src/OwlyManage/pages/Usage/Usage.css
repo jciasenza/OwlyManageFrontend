@@ -81,6 +81,187 @@
   width: 100%;
 }
 
+/* Table styles */
+.usage-users-table-wrapper {
+  margin-top: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.usage-users-table-wrapper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 900px; /* ensure horizontal scroll when columns overflow */
+}
+
+.usage-users-table-wrapper th,
+.usage-users-table-wrapper td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap; /* prevent wrapping so horizontal scroll works */
+}
+
+.usage-users-table-wrapper thead th {
+  background: #6366f1;
+  font-weight: 600;
+  text-align: left;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.usage-users-table-wrapper thead th:hover {
+  background: #4f46e5;
+}
+
+.usage-users-table-wrapper tbody tr:nth-child(even) {
+  background: var(--accent);
+}
+
+.usage-users-table-wrapper tbody tr:hover {
+  background: var(--accent-hover);
+}
+
+/* Responsive table tweaks */
+@media (max-width: 1024px) {
+  .usage-users-table-wrapper th,
+  .usage-users-table-wrapper td {
+    padding: 0.75rem;
+    font-size: 0.875rem;
+  }
+  .usage-users-table-wrapper table {
+    min-width: 700px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Allow wrapping for Name and Email */
+  .usage-users-table-wrapper th:nth-child(2),
+  .usage-users-table-wrapper td:nth-child(2),
+  .usage-users-table-wrapper th:nth-child(3),
+  .usage-users-table-wrapper td:nth-child(3) {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* Hide Iterations (6), Tool Calls (7), Prompts (8), Agent (10) */
+  .usage-users-table-wrapper thead th:nth-child(6),
+  .usage-users-table-wrapper tbody td:nth-child(6),
+  .usage-users-table-wrapper thead th:nth-child(7),
+  .usage-users-table-wrapper tbody td:nth-child(7),
+  .usage-users-table-wrapper thead th:nth-child(8),
+  .usage-users-table-wrapper tbody td:nth-child(8),
+  .usage-users-table-wrapper thead th:nth-child(10),
+  .usage-users-table-wrapper tbody td:nth-child(10) {
+    display: none;
+  }
+
+  .usage-users-table-wrapper th,
+  .usage-users-table-wrapper td {
+    padding: 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .usage-users-table-wrapper table {
+    min-width: 600px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Further reduce to essentials: hide Index (#1), Tokens (4), Messages (5) */
+  .usage-users-table-wrapper thead th:nth-child(1),
+  .usage-users-table-wrapper tbody td:nth-child(1),
+  .usage-users-table-wrapper thead th:nth-child(4),
+  .usage-users-table-wrapper tbody td:nth-child(4),
+  .usage-users-table-wrapper thead th:nth-child(5),
+  .usage-users-table-wrapper tbody td:nth-child(5) {
+    display: none;
+  }
+
+  .usage-users-table-wrapper th,
+  .usage-users-table-wrapper td {
+    padding: 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .usage-users-table-wrapper table {
+    min-width: 480px;
+  }
+}
+
+/* Pagination controls */
+.usage-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+}
+
+.usage-pagination-info {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.usage-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.usage-pagination-button {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.usage-pagination-button:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.usage-pagination-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Search and filters */
+.usage-filters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.usage-search-input {
+  flex: 1;
+  position: relative;
+}
+
+.usage-search-input input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  padding-left: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.usage-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
 @media (max-width: 900px) {
   .usage-charts {
     grid-template-columns: 1fr;
@@ -95,6 +276,21 @@
   .usage-charts {
     grid-template-columns: 1fr;
     gap: 1rem;
+  }
+  
+  .usage-filters {
+    flex-direction: column;
+  }
+  
+  .usage-pagination {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  
+  .usage-pagination-info,
+  .usage-pagination-controls {
+    text-align: center;
   }
 }
 
