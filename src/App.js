@@ -49,6 +49,14 @@ export default function App() {
 
           // Si tenemos los datos necesarios del SSO
           if (accessToken && email && username) {
+            // Intenta obtener organization_id y organization del fragmento SSO
+            const organization_id = params.get('organization_id');
+            let organization = null;
+            try {
+              organization = params.get('organization') ? JSON.parse(params.get('organization')) : null;
+            } catch {
+              organization = null;
+            }
             const ssoUserData = {
               username: username,
               email: email,
@@ -57,7 +65,9 @@ export default function App() {
               refresh: refreshToken,
               is_staff: isStaff,
               provider: ssoProvider,
-              timestamp: params.get('timestamp')
+              timestamp: params.get('timestamp'),
+              organization_id: organization_id || (organization && organization.id) || null,
+              organization: organization,
             };
 
             // Guardar en cookie y establecer el usuario
@@ -66,7 +76,6 @@ export default function App() {
             document.cookie = `autenticator_user=${encodeURIComponent(
               JSON.stringify(ssoUserData)
             )};${domain}path=/;secure;SameSite=None`;
-            
             setUserAutenticate(ssoUserData);
             
             // Limpiar el fragment de la URL

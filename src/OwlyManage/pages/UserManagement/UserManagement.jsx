@@ -24,43 +24,86 @@ export default function UserManagement() {
     const fetchUsers = async () => {
       try {
         const response = await customFetch.get("/api/users/");
-        setUsers(response.data);
+        console.log("Users data from API:", response.data);
+        // Los datos están en response.data.results debido a la paginación
+        const usersData = response.data.results || response.data;
+        setUsers(Array.isArray(usersData) ? usersData : []);
       } catch (error) {
         console.error("Failed to fetch users:", error);
+        setUsers([]); // Asegurar que users siempre sea un array
       }
     };
 
-    const fetchLevels = async () => {
+    const fetchLevelsAndTokenLimits = async () => {
       try {
-        const response = await customFetch.get('/api/levels/dropdown/', user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {});
-        const levels = response.data.map(level => ({ value: level.id, label: level.name }));
+        const response = await customFetch.get(
+          "/api/levels/dropdown/",
+          user && user.access
+            ? { headers: { Authorization: `Bearer ${user.access}` } }
+            : {}
+        );
+        
+        // Procesar datos para levelOptions
+        const levels = response.data.map((level) => ({
+          value: level.id,
+          label: level.name,
+        }));
         setLevelOptions(levels);
-        return levels;
+        
+        // Procesar datos para tokenLimits
+        const limits = {};
+        // Guardar también los datos completos de cada nivel, incluyendo usuarios y organizaciones
+        const levelsData = {};
+        
+        response.data.forEach(level => {
+          limits[level.id] = level.token_limit;
+          levelsData[level.id] = level; // Guardar el nivel completo con todos sus datos
+        });
+        
+        setTokenLimits(limits);
+        console.log("Datos completos de niveles:", levelsData); // Para depuración
+        
+        // Retornar los datos de niveles para uso posterior
+        return levelsData;
       } catch (error) {
+        console.error("Error al obtener niveles y límites de tokens:", error);
         setLevelOptions([]);
-        return [];
+        setTokenLimits({});
+        return {};
       }
     };
 
-    const fetchTokenLimits = async (levels) => {
-      const limits = {};
-      for (const level of levels) {
-        try {
-          const response = await customFetch.get(`/api/levels/${level.value}/`, user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {});
-          limits[level.value] = response.data.token_limit;
-        } catch (error) {
-          limits[level.value] = 0;
-        }
+    const initializeData = async () => {
+      if (user && user.access) {
+        await fetchUsers();
+        const levelsData = await fetchLevelsAndTokenLimits();
+        
+        // Actualizar los usuarios con la información de organización si es necesario
+        setUsers(prevUsers => {
+          if (prevUsers.length > 0) {
+            return prevUsers.map(userItem => {
+              // Buscar el usuario en los datos de niveles
+              for (const levelId in levelsData) {
+                const levelUsers = levelsData[levelId].users || [];
+                const matchingUser = levelUsers.find(u => u.id === userItem.id);
+                
+                // Si encontramos el usuario y tiene información de organización
+                if (matchingUser && matchingUser.organization) {
+                  return {
+                    ...userItem,
+                    organization: matchingUser.organization
+                  };
+                }
+              }
+              return userItem;
+            });
+          }
+          return prevUsers;
+        });
       }
-      setTokenLimits(limits);
     };
-
-    if (user && user.access) {
-      fetchUsers();
-      fetchLevels().then((levels) => {
-        fetchTokenLimits(levels);
-      });
-    }
+    
+    initializeData();
   }, [user]);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -263,7 +306,9 @@ export default function UserManagement() {
                     const roleKey = user.is_staff ? "admin" : "student";
                     const roleInfo = getRoleInfo(roleKey);
                     const Icon = roleInfo.icon;
-                    const levelName = levelOptions.find(opt => opt.value === user.level)?.label || user.level;
+                    const levelName =
+                      levelOptions.find((opt) => opt.value === user.level)
+                        ?.label || user.level;
                     return (
                       <tr
                         key={user.id}
@@ -326,41 +371,27 @@ export default function UserManagement() {
 
                         <td>
                           <span className="th-waffle-flags">
-                            {tokenLimits[user.level]?.toLocaleString() || 0} / mes
+                            {tokenLimits[user.level]?.toLocaleString() || 0} /
+                            mes
                           </span>
                         </td>
 
                         <td>
-                          <span
-                            className={`badge ${
-                              user.is_active ? "badge-active" : "badge-inactive"
+                          <button
+                            className={`user-mgmt-table-status ${
+                              user.is_active ? "active" : "inactive"
                             }`}
-                            style={{
-                              backgroundColor: user.is_active
-                                ? "hsl(142, 76%, 90%)"
-                                : "hsl(0, 90%, 95%)",
-                              color: user.is_active ? "#15803d" : "#b91c1c",
-                              border: "none",
-                              fontWeight: 600,
-                            }}
+                            title={user.is_active ? "Desactivar" : "Activar"}
+                            onClick={() =>
+                              handleToggleActive(user.id, user.is_active)
+                            }
+                            style={{ position: "relative" }}
                           >
-                            {user.is_active ? "Active" : "Inactive"}
-                          </span>
+                            {user.is_active ? "Activo" : "Inactivo"}
+                          </button>
                         </td>
-
                         <td>
                           <div className="button-group-edit">
-                            <button
-                              onClick={() =>
-                                handleToggleActive(user.id, user.is_active)
-                              }
-                              className={`btn-suspender ${
-                                user.is_active ? "btn-secondary" : "btn-success"
-                              }`}
-                              title={user.is_active ? "Suspend" : "Activate"}
-                            >
-                              {user.is_active ? "Suspend" : "Activate"}
-                            </button>
                             <button
                               onClick={() => handleEditUser(user)}
                               className="btn-edit"
@@ -418,6 +449,7 @@ export default function UserManagement() {
         onSave={handleSaveUser}
         users={users}
         tokenLimits={tokenLimits}
+        levelOptions={levelOptions} // Pasar levelOptions como prop
       />
     </div>
   );

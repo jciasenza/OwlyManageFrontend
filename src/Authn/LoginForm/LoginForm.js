@@ -57,36 +57,50 @@ export default function LoginForm({
       const data = await response.json();
 
       if (!response.ok) {
-        if (typeof data === "object" && data !== null && !Array.isArray(data)) {
+        let errorMsg = "Login failed. Please check your username and password.";
+        if (response.status === 401 || response.status === 403) {
+          errorMsg = "Invalid credentials. Please try again.";
+        } else if (response.status >= 500) {
+          errorMsg = "Server error. Please try again later.";
+        } else if (response.status === 0) {
+          errorMsg = "Network error. Please check your connection.";
+        } else if (typeof data === "object" && data !== null && !Array.isArray(data)) {
           const fieldLabels = {
             username: "Username",
             password: "Password",
           };
-          const mensajes = Object.entries(data).flatMap(([field, msgs]) => {
+          const messages = Object.entries(data).flatMap(([field, msgs]) => {
+            // Si es non_field_errors con mensaje español de credenciales, reemplaza por inglés
+            if (field === "non_field_errors" && Array.isArray(msgs)) {
+              return msgs.map(msg =>
+                msg.includes("No es posible iniciar sesión")
+                  ? "Invalid credentials. Please try again."
+                  : msg
+              );
+            }
             const label = fieldLabels[field] || field;
             return Array.isArray(msgs)
               ? msgs.map((msg) => `${label}: ${msg}`)
               : [`${label}: ${msgs}`];
           });
-          setError(mensajes);
-        } else {
-          setError(
-            data.detail ||
-              data.message ||
-              "Login failed, incorrect username or password. Please try again."
-          );
+          errorMsg = messages.join("\n");
+        } else if (data && (data.detail || data.message)) {
+          errorMsg = data.detail || data.message;
         }
+        setError(errorMsg);
         return;
       }
       if (data.access && data.user && data.refresh) {
+        const organization = data.organization || data.user.organization;
+        const organization_id = data.organization_id || (organization && organization.id) || (data.user.organization_id);
         const userObj = {
           username: data.user.username,
           email: data.user.email,
           access: data.access,
           refresh: data.refresh,
           is_staff: data.user.is_staff,
-          organization_id: data.user.organization_id || (data.user.organization && data.user.organization.id),
-          organization: data.user.organization || null,
+          organization_id,
+          organization,
         };
         setUserCookie(userObj);
         if (setUser) setUser(userObj);
@@ -94,10 +108,10 @@ export default function LoginForm({
         if (onAuthenticated) onAuthenticated(userObj);
         navigate("/app", { replace: true });
       } else {
-        setError("No access token received");
+        setError("No access token received. Please try again.");
       }
     } catch (err) {
-      setError("Network or server error");
+      setError("Network or server error. Please try again later.");
     }
   };
 

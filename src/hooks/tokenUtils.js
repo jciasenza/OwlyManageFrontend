@@ -39,7 +39,14 @@ export async function refreshToken() {
   try {
     const user = getUserCookie();
     const refresh = user?.refresh;
-    if (!refresh) return null;
+    if (!refresh) {
+      // No hay refresh token, forzar logout defensivo
+      if (typeof window !== 'undefined') {
+        document.cookie = "autenticator_user=; Max-Age=0; path=/; domain=.aulasneo.com";
+        window.location.href = "/login";
+      }
+      return null;
+    }
     const resp = await customFetch.post("api/auth/token/refresh/", { refresh });
     if (resp && resp.data && resp.data.access) {
       // Solo actualiza access, deja refresh igual

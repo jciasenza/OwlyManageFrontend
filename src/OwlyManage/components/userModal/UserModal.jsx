@@ -14,24 +14,12 @@ export default function UserModal({
   onDelete,
   users,
   tokenLimits = {},
+  levelOptions = [],
 }) {
-  const [levelOptions, setLevelOptions] = useState([]);
   const [organizationOptions, setOrganizationOptions] = useState([]);
   const { token } = React.useContext(UserContext);
 
   useEffect(() => {
-    async function fetchLevels() {
-      try {
-        const response = await customFetch.get("/api/levels/dropdown/", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setLevelOptions(
-          response.data.map((level) => ({ value: level.id, label: level.name }))
-        );
-      } catch (error) {
-        setLevelOptions([]);
-      }
-    }
     async function fetchOrganizations() {
       try {
         const response = await customFetch.get("/api/organizations/organization/dropdown/", {
@@ -44,7 +32,6 @@ export default function UserModal({
         setOrganizationOptions([]);
       }
     }
-    fetchLevels();
     fetchOrganizations();
   }, [token]);
 
@@ -62,6 +49,46 @@ export default function UserModal({
     is_staff: false,
     tokenLimit: 1000,
   });
+
+  // Normaliza organization_id cuando user traiga solo el nombre de la organización
+  useEffect(() => {
+    if (user && organizationOptions.length > 0) {
+      let orgId = user.organization_id || "";
+      
+      // Si no hay organization_id pero hay un objeto organization con id
+      if (!orgId && user.organization && user.organization.id) {
+        orgId = user.organization.id;
+      }
+      // Si no hay id pero hay un nombre de organización, buscamos por nombre
+      else if (!orgId && user.organization) {
+        // Si organization es un string (nombre)
+        if (typeof user.organization === "string") {
+          const orgMatch = organizationOptions.find(
+            (opt) => opt.label === user.organization
+          );
+          if (orgMatch) {
+            orgId = orgMatch.value;
+          }
+        }
+        // Si organization es un objeto con nombre pero sin id
+        else if (user.organization.name) {
+          const orgMatch = organizationOptions.find(
+            (opt) => opt.label === user.organization.name
+          );
+          if (orgMatch) {
+            orgId = orgMatch.value;
+          }
+        }
+      }
+      
+      // Actualizar formData solo si encontramos un id y es diferente al actual
+      if (orgId && formData.organization_id !== orgId) {
+        setFormData((prev) => ({ ...prev, organization_id: orgId }));
+      }
+    }
+  }, [user, organizationOptions, formData.organization_id]);
+
+
 
   // Actualiza el nivel si cambia el usuario (edición)
   useEffect(() => {
@@ -91,24 +118,55 @@ export default function UserModal({
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [passwordError, setPasswordError] = useState("");
 
+  // Refactor: Esperar a que tanto user como organizationOptions estén listos
   useEffect(() => {
-    if (user) {
+    if (user && organizationOptions.length > 0) {
+      let orgId = user.organization_id || "";
+      
+      // Si no hay organization_id pero hay un objeto organization con id
+      if (!orgId && user.organization && user.organization.id) {
+        orgId = user.organization.id;
+      }
+      // Si no hay id pero hay un nombre de organización, buscamos por nombre
+      else if (!orgId && user.organization) {
+        // Si organization es un string (nombre)
+        if (typeof user.organization === "string") {
+          const orgMatch = organizationOptions.find(
+            (opt) => opt.label === user.organization
+          );
+          if (orgMatch) {
+            orgId = orgMatch.value;
+          }
+        }
+        // Si organization es un objeto con nombre pero sin id
+        else if (user.organization.name) {
+          const orgMatch = organizationOptions.find(
+            (opt) => opt.label === user.organization.name
+          );
+          if (orgMatch) {
+            orgId = orgMatch.value;
+          }
+        }
+      }
+      
       setFormData({
         name: user.name || "",
         email: user.email || "",
         username: user.username || "",
+        password: "",
         level: user.level || "level_1",
-        organization_id: user.organization_id || (user.organization && user.organization.id) || "",
+        organization_id: orgId,
         is_active: user.is_active !== undefined ? user.is_active : true,
         date_joined: user.date_joined || "",
         is_staff: user.is_staff === true,
         tokenLimit: user.tokenLimit || 1000,
       });
-    } else {
+    } else if (!user) {
       setFormData({
         name: "",
         email: "",
         username: "",
+        password: "",
         level: "level_1",
         organization_id: "",
         is_active: true,
@@ -117,7 +175,7 @@ export default function UserModal({
         tokenLimit: 1000,
       });
     }
-  }, [user, isOpen]);
+  }, [user, organizationOptions, isOpen]);
 
   const handleFormChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -149,22 +207,19 @@ export default function UserModal({
 
     try {
       const dataToSave = {
-        user: {
-          name: formData.name,
-          email: formData.email,
-          username: formData.username,
-          password: formData.password,
-          level: formData.level,
-          is_active: formData.is_active,
-          is_staff: formData.is_staff,
-          tokenLimit: formData.tokenLimit,
-        },
-        organization: {
-          id: formData.organization_id,
-          name: (organizationOptions.find(org => org.value === formData.organization_id)?.label) || '',
-          slug: (organizationOptions.find(org => org.value === formData.organization_id)?.slug) || ''
-        }
+        name: formData.name,
+        email: formData.email,
+        username: formData.username,
+        level: formData.level,
+        is_active: formData.is_active,
+        is_staff: formData.is_staff,
+        tokenLimit: formData.tokenLimit,
+        organization_id: formData.organization_id,
       };
+      // Solo incluir password si es creación
+      if (!user) {
+        dataToSave.password = formData.password;
+      }
 
       await onSave(dataToSave, user ? "PATCH" : "POST");
       setConfirmPassword("");
@@ -494,13 +549,25 @@ export default function UserModal({
             {/* Organización Field */}
             <div className="item-custom">
               <label className="label-custom">Organización</label>
-              <Combobox
-                value={formData.organization_id}
-                options={organizationOptions}
-                onChange={(val) => handleFormChange("organization_id", val)}
-                label="Organización"
-                disabled={isSubmitting || isDeleting}
+              <input
+                type="text"
+                className="user-mgmt-filter-select"
+                value={
+                  // Mostrar la organización del usuario, con varias opciones de fallback
+                  (typeof user?.organization === "string" ? user.organization : 
+                   user?.organization?.name || 
+                   organizationOptions.find(opt => opt.value === formData.organization_id)?.label || 
+                   "")
+                }
+                readOnly
+                disabled
               />
+              {/* Añadir un log para depuración */}
+              {console.log("Datos de organización:", {
+                userOrg: user?.organization,
+                formDataOrgId: formData.organization_id,
+                matchedOption: organizationOptions.find(opt => opt.value === formData.organization_id)?.label
+              })}
             </div>
             {/* Level Field */}
             <div className="item-custom">

@@ -60,13 +60,17 @@ export default function Profile() {
     const fetchUsers = async () => {
       try {
         const response = await customFetch.get("/api/users/");
-        setUsers(response.data);
+        console.log("Users data from API (Profile):", response.data);
+        // Los datos están en response.data.results debido a la paginación
+        const usersData = response.data.results || response.data;
+        setUsers(Array.isArray(usersData) ? usersData : []);
       } catch (error) {
         console.error("Failed to fetch users:", error);
+        setUsers([]); // Asegurar que users siempre sea un array
       }
     };
 
-    const fetchLevels = async () => {
+    const fetchLevelsAndTokenLimits = async () => {
       try {
         const response = await customFetch.get(
           "/api/levels/dropdown/",
@@ -74,41 +78,32 @@ export default function Profile() {
             ? { headers: { Authorization: `Bearer ${user.access}` } }
             : {}
         );
+        
+        // Procesar datos para levelOptions
         const levels = response.data.map((level) => ({
           value: level.id,
           label: level.name,
         }));
         setLevelOptions(levels);
-        return levels;
+        
+        // Procesar datos para tokenLimits
+        const limits = {};
+        response.data.forEach(level => {
+          limits[level.id] = level.token_limit;
+        });
+        setTokenLimits(limits);
+        
+        console.log("Levels and token limits from API (Profile):", { levels, limits });
       } catch (error) {
+        console.error("Error al obtener niveles y límites de tokens:", error);
         setLevelOptions([]);
-        return [];
+        setTokenLimits({});
       }
-    };
-
-    const fetchTokenLimits = async (levels) => {
-      const limits = {};
-      for (const level of levels) {
-        try {
-          const response = await customFetch.get(
-            `/api/levels/${level.value}/`,
-            user && user.access
-              ? { headers: { Authorization: `Bearer ${user.access}` } }
-              : {}
-          );
-          limits[level.value] = response.data.token_limit;
-        } catch (error) {
-          limits[level.value] = 0;
-        }
-      }
-      setTokenLimits(limits);
     };
 
     if (user && user.access) {
       fetchUsers();
-      fetchLevels().then((levels) => {
-        fetchTokenLimits(levels);
-      });
+      fetchLevelsAndTokenLimits();
     }
   }, [user]);
 

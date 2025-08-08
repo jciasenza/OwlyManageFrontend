@@ -2,7 +2,6 @@ import React, { useState, useEffect, useContext } from "react";
 import { UserContext } from "../../../UserContext";
 import "./Integrations.css";
 import IntegrationModal from "../../components/integrationModal/IntegrationModal";
-import { IntegrationConfigureModal } from "../../components/integrationModal";
 import { Search, Database, GraduationCap } from "lucide-react";
 import customFetch from "../../../helpers/axios";
 
@@ -21,8 +20,6 @@ export default function Integrations() {
   const user = useContext(UserContext);
   const [integrations, setIntegrations] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const [configFieldErrors, setConfigFieldErrors] = useState({});
 
   // Obtener token del contexto o de la cookie
   function getCookie(name) {
@@ -56,7 +53,10 @@ export default function Integrations() {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        setIntegrations(Array.isArray(response.data) ? response.data : []);
+        console.log("Integrations data from API:", response.data);
+        // Los datos están en response.data.results debido a la paginación
+        const integrationsData = response.data.results || response.data;
+        setIntegrations(Array.isArray(integrationsData) ? integrationsData : []);
         setLoading(false);
       } catch (err) {
         setLoading(false);
@@ -218,10 +218,11 @@ export default function Integrations() {
   const filteredIntegrations = safeIntegrations.filter((integration) => {
     const matchesSearch =
       !searchTerm ||
-      integration.display_name
+      (integration.display_name && integration.display_name
         .toLowerCase()
-        .includes(searchTerm.toLowerCase()) ||
-      integration.name.toLowerCase().includes(searchTerm.toLowerCase());
+        .includes(searchTerm.toLowerCase())) ||
+      (integration.name && integration.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (integration.integration_name && integration.integration_name.toLowerCase().includes(searchTerm.toLowerCase()));
 
     return matchesSearch;
   });
@@ -260,7 +261,7 @@ export default function Integrations() {
           >
             <div>
               <h3 className="integrations-title integrations-integration-list-title">
-                All Integrations
+                All Platforms
               </h3>
               <p className="integrations-subtitle">
                 Manage all your platform connections
@@ -307,10 +308,10 @@ export default function Integrations() {
                   </div>
                   <div>
                     <div className="integrations-integration-title">
-                      {integration.display_name}
+                      {integration.display_name || integration.name || integration.integration_name || 'Sin nombre'}
                     </div>
                     <div className="integrations-integration-type">
-                      {integration.name}
+                      {integration.integration_name || integration.name || 'Tipo no especificado'}
                     </div>
                   </div>
                   <div className="integrations-integration-desc">
@@ -457,20 +458,23 @@ export default function Integrations() {
         )}
 
         {/* Modal de configuración de integración */}
-        <IntegrationConfigureModal
+        <IntegrationModal
           isOpen={showConfigureModal}
           onClose={() => {
             setShowConfigureModal(false);
             setIntegrationToConfigure(null);
             setConfigData(null);
-            setConfigFieldErrors({});
           }}
           integration={integrationToConfigure}
           configData={configData}
-          onSave={handleSaveConfigIntegration}
+          onSave={async (configPayload) => {
+            await handleSaveConfigIntegration({
+              integrationFields: {},
+              platformFields: { ...configPayload, organization_id: user?.organization_id },
+            });
+          }}
           isSaving={isSavingConfig}
-          fieldErrors={configFieldErrors}
-          onError={setConfigFieldErrors}
+          mode="configure"
         />
       </div>
 
@@ -483,6 +487,7 @@ export default function Integrations() {
           await handleSaveIntegration(data, null);
           setIsModalOpen(false);
         }}
+        mode="add"
       />
     </div>
   );

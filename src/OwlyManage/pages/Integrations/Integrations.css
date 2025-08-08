@@ -194,8 +194,8 @@
   color: #059669;
 }
 .integrations-integration-status.inactive {
-  background: #f5e0d5;
-  color: #b45309;
+  background: #fbbfbf;
+  color: #ff0000;
 }
 
 .integrations-integration-status.active:hover {
@@ -206,8 +206,8 @@
 
 .integrations-integration-status.inactive:hover {
   cursor: pointer;
-  background: #b45309;
-  color: #f5e0d5;
+  background: #fbbfbf;
+  color: #ff0000;
 }
 
 .integrations-integration-desc {

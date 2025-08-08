@@ -154,14 +154,27 @@
   border-radius: 0.5rem;
   padding: 0.25rem 0.75rem;
   font-weight: 600;
+  border: none;
 }
 .user-mgmt-table-status.active {
   background: #ecfdf5;
   color: #059669;
 }
 .user-mgmt-table-status.inactive {
-  background: #fef3c7;
-  color: #b45309;
+  background: #fbbfbf;
+  color: #ff0000;
+}
+
+.user-mgmt-table-status.active:hover {
+  cursor: pointer;
+  background: #059669;
+  color: #ecfdf5;
+}
+
+.user-mgmt-table-status.inactive:hover {
+  cursor: pointer;
+  background: #fbbfbf;
+  color: #ff0000;
 }
 
 .user-mgmt-table-actions {
