@@ -106,10 +106,14 @@ export default function Profile() {
         user && user.access
           ? { headers: { Authorization: `Bearer ${user.access}` } }
           : {};
-      const patchResponse = await customFetch.patch(`/api/users/${userId}/`, dataToSave, headers);
+      const patchResponse = await customFetch.patch(
+        `/api/users/${userId}/`,
+        dataToSave,
+        headers
+      );
       const normalized = normalizeApiResponse(patchResponse.data);
       const updatedUser = normalized.results[0];
-      
+
       setUser(updatedUser);
       setUsers((prev) =>
         prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
@@ -125,6 +129,7 @@ export default function Profile() {
     const fetchUsers = async () => {
       try {
         const response = await customFetch.get("/api/users/");
+
         const normalized = normalizeApiResponse(response.data);
         setUsers(normalized.results);
       } catch (error) {
@@ -141,22 +146,25 @@ export default function Profile() {
             ? { headers: { Authorization: `Bearer ${user.access}` } }
             : {}
         );
-        
+
         // Procesar datos para levelOptions
         const levels = response.data.map((level) => ({
           value: level.id,
           label: level.name,
         }));
         setLevelOptions(levels);
-        
+
         // Procesar datos para tokenLimits
         const limits = {};
-        response.data.forEach(level => {
+        response.data.forEach((level) => {
           limits[level.id] = level.token_limit;
         });
         setTokenLimits(limits);
-        
-        console.log("Levels and token limits from API (Profile):", { levels, limits });
+
+        console.log("Levels and token limits from API (Profile):", {
+          levels,
+          limits,
+        });
       } catch (error) {
         console.error("Error al obtener niveles y límites de tokens:", error);
         setLevelOptions([]);
@@ -182,6 +190,9 @@ export default function Profile() {
 
   const handleDateRangeChange = (val) => {
     setDateRange(val);
+    // Hook para actualizar Account Activity desde backend cuando haya endpoint
+    // const days = parseInt(val);
+    // fetchAccountActivity(days);
   };
 
   // Buscar el usuario logueado en el array de users usando el email (campo común)
@@ -267,7 +278,10 @@ export default function Profile() {
               </div>
             </div>
           </div>
-          <button className="profile-edit-btn" onClick={() => setIsModalOpen(true)}>
+          <button
+            className="profile-edit-btn"
+            onClick={() => setIsModalOpen(true)}
+          >
             Edit profile
           </button>
         </div>
@@ -278,7 +292,7 @@ export default function Profile() {
             <div className="profile-activity-date">
               <Calendar size={14} />
               <span style={{ marginLeft: 6 }}>
-                {toPrettyDate(accountActivity?.period?.start_date)} – {" "}
+                {toPrettyDate(accountActivity?.period?.start_date)} –{" "}
                 {toPrettyDate(accountActivity?.period?.end_date)}
               </span>
               <span style={{ marginLeft: 10, color: "#7a7a9f" }}>
@@ -297,28 +311,54 @@ export default function Profile() {
         {/* Account Activity colorful cards */}
         <div className="activity-cards">
           <div className="activity-card gradient-purple">
-            <div className="card-icon"><Activity size={18} /></div>
+            <div className="card-icon">
+              <Activity size={18} />
+            </div>
             <div className="card-title">Total Tokens</div>
-            <div className="card-value">{fmt.format(accountActivity.summary.total_tokens)}</div>
-            <div className="card-sub">Avg/day {fmt.format(Math.round(accountActivity.summary.avg_daily_tokens))}</div>
+            <div className="card-value">
+              {fmt.format(accountActivity.summary.total_tokens)}
+            </div>
+            <div className="card-sub">
+              Avg/day{" "}
+              {fmt.format(Math.round(accountActivity.summary.avg_daily_tokens))}
+            </div>
           </div>
           <div className="activity-card gradient-blue">
-            <div className="card-icon"><MessageSquare size={18} /></div>
+            <div className="card-icon">
+              <MessageSquare size={18} />
+            </div>
             <div className="card-title">Messages</div>
-            <div className="card-value">{fmt.format(accountActivity.summary.total_messages)}</div>
-            <div className="card-sub">Days active {accountActivity.summary.days_active}</div>
+            <div className="card-value">
+              {fmt.format(accountActivity.summary.total_messages)}
+            </div>
+            <div className="card-sub">
+              Days active {accountActivity.summary.days_active}
+            </div>
           </div>
           <div className="activity-card gradient-teal">
-            <div className="card-icon"><Repeat size={18} /></div>
+            <div className="card-icon">
+              <Repeat size={18} />
+            </div>
             <div className="card-title">Iterations</div>
-            <div className="card-value">{fmt.format(accountActivity.summary.total_iterations)}</div>
-            <div className="card-sub">Tool calls {fmt.format(accountActivity.summary.total_tool_calls)}</div>
+            <div className="card-value">
+              {fmt.format(accountActivity.summary.total_iterations)}
+            </div>
+            <div className="card-sub">
+              Tool calls {fmt.format(accountActivity.summary.total_tool_calls)}
+            </div>
           </div>
           <div className="activity-card gradient-orange">
-            <div className="card-icon"><Puzzle size={18} /></div>
+            <div className="card-icon">
+              <Puzzle size={18} />
+            </div>
             <div className="card-title">Prompts</div>
-            <div className="card-value">{fmt.format(accountActivity.summary.total_prompts)}</div>
-            <div className="card-sub">Last activity {toPrettyDate(accountActivity.summary.last_activity_date)}</div>
+            <div className="card-value">
+              {fmt.format(accountActivity.summary.total_prompts)}
+            </div>
+            <div className="card-sub">
+              Last activity{" "}
+              {toPrettyDate(accountActivity.summary.last_activity_date)}
+            </div>
           </div>
         </div>
 
@@ -338,7 +378,14 @@ export default function Profile() {
                 <div className="model-bar">
                   <div
                     className="model-bar-inner"
-                    style={{ width: `${Math.min(100, (m.tokens / (accountActivity.summary.total_tokens || 1)) * 100)}%` }}
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        (m.tokens /
+                          (accountActivity.summary.total_tokens || 1)) *
+                          100
+                      )}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -353,94 +400,36 @@ export default function Profile() {
           </div>
           <div className="daily-bars">
             {(() => {
-              const max = Math.max(...accountActivity.daily.map((d) => d.tokens), 1);
+              const max = Math.max(
+                ...accountActivity.daily.map((d) => d.tokens),
+                1
+              );
               return accountActivity.daily.map((d) => (
-                <div className="daily-bar" key={d.date} title={`${d.date}: ${fmt.format(d.tokens)} tokens`}>
+                <div
+                  className="daily-bar"
+                  key={d.date}
+                  title={`${d.date}: ${fmt.format(d.tokens)} tokens`}
+                >
                   <div
                     className="daily-bar-inner"
-                    style={{ height: `${Math.max(8, Math.round((d.tokens / max) * 100))}%` }}
+                    style={{
+                      height: `${Math.max(
+                        8,
+                        Math.round((d.tokens / max) * 100)
+                      )}%`,
+                    }}
                   />
-                  <div className="daily-bar-label">{new Date(d.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>
+                  <div className="daily-bar-label">
+                    {new Date(d.date).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </div>
                 </div>
               ));
             })()}
           </div>
         </div>
-        {/* Legacy usage section (kept for now) */}
-        <div className="profile-usage-section">
-          <div className="profile-usage-block">
-            <Zap size={20} />
-            <span>
-              <b>Total Cascade conversations</b>
-              <div className="profile-usage-big">{usage.conversations}</div>
-            </span>
-          </div>
-          <div className="profile-usage-block">
-            <Zap size={20} />
-            <span>
-              <b>Total credits used</b>
-              <div className="profile-usage-big">{usage.creditsUsed}</div>
-            </span>
-          </div>
-          <div className="profile-usage-block">
-            <BarChart2 size={20} />
-            <span>
-              <b>Cascade model usage</b>
-              <div>
-                {usage.modelUsage.map((m) => (
-                  <span key={m.label} style={{ marginRight: 10 }}>
-                    {m.label} {m.percent}%
-                  </span>
-                ))}
-              </div>
-            </span>
-          </div>
-        </div>
-        <div className="profile-usage-block">
-          <Zap size={20} />
-          <span style={{ width: "100%" }}>
-            <b>User Prompt credits</b>
-            <div>
-              {usage.promptCredits.used} / {usage.promptCredits.total} used
-            </div>
-            <div>
-              {usage.promptCredits.total - usage.promptCredits.used} left
-            </div>
-            <div
-              className="usage-department-bar"
-              style={{ marginTop: 8, marginBottom: 0 }}
-            >
-              <div
-                className="usage-department-bar-inner"
-                style={{
-                  width: `${Math.round(
-                    (usage.promptCredits.used / usage.promptCredits.total) * 100
-                  )}%`,
-                  background: "#6366f1",
-                  height: "100%",
-                  minWidth: 8,
-                  transition: "width 0.4s cubic-bezier(.4,0,.2,1)",
-                }}
-              />
-            </div>
-            <div style={{ fontSize: "0.95em", color: "#6366f1", marginTop: 2 }}>
-              {Math.round(
-                (usage.promptCredits.used / usage.promptCredits.total) * 100
-              )}
-              % used
-            </div>
-          </span>
-        </div>
-
-        <div className="profile-footer">
-          <div>
-            Next plan refresh is in 9 days on <b>{usage.nextRefresh}</b>.
-          </div>
-          <div>
-            Next billing cycle is in 9 days on <b>{usage.nextBilling}</b>.
-          </div>
-        </div>
-
         <UserModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
