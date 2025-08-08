@@ -1,0 +1,86 @@
+/* Role Tool Permission Modal Styles */
+.rtp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.rtp-modal {
+  background-color: var(--card);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  animation: rtp-modal-in 0.2s ease-out;
+}
+
+@keyframes rtp-modal-in {
+  from { opacity: 0; transform: scale(0.97) translateY(-8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.rtp-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rtp-modal-title-section { display: flex; align-items: center; gap: 12px; }
+.rtp-modal-icon { color: var(--primary); }
+.rtp-modal-title { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--foreground); }
+
+.rtp-close-btn {
+  background: none; border: none; color: var(--muted-foreground);
+  cursor: pointer; padding: 8px; border-radius: 6px; transition: all 0.2s ease;
+}
+.rtp-close-btn:hover { background-color: var(--muted); color: var(--foreground); }
+.rtp-close-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.rtp-form { padding: 24px; }
+.rtp-error-general { background: rgba(239,68,68,0.1); color:#dc2626; padding:12px; border-radius:8px; margin-bottom:20px; border:1px solid rgba(239,68,68,0.2); font-size:14px; }
+
+.rtp-field { margin-bottom: 20px; }
+.rtp-label { display:block; margin-bottom:8px; font-weight:500; color:var(--foreground); font-size:14px; }
+.rtp-input { width:100%; padding:12px 16px; border:1px solid var(--border); border-radius:8px; background:var(--background); color:var(--foreground); font-size:14px; transition:border-color .2s ease, box-shadow .2s ease; box-sizing:border-box; }
+.rtp-input:focus { outline:none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
+.rtp-input.error { border-color:#dc2626; box-shadow:0 0 0 2px rgba(239,68,68,0.1); }
+.rtp-input:disabled { opacity:.6; cursor:not-allowed; background: var(--muted); }
+
+.rtp-tools-list { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+.rtp-tool-item { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background: var(--background); }
+.rtp-tool-icon { color: var(--muted-foreground); }
+.rtp-muted { color: var(--muted-foreground); font-size: 14px; }
+
+.rtp-actions { display:flex; justify-content: space-between; align-items:center; margin-top: 28px; gap:12px; }
+.rtp-actions-right { display:flex; gap:12px; }
+.rtp-btn { display:flex; align-items:center; gap:8px; padding:10px 20px; border-radius:8px; border:none; font-weight:500; cursor:pointer; transition: all .2s ease; font-size:14px; }
+.rtp-btn:disabled { opacity:.6; cursor:not-allowed; transform:none !important; }
+.rtp-btn-primary { background: var(--primary); color:#fff; }
+.rtp-btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,.25); }
+.rtp-btn-secondary { background: var(--muted); color: var(--foreground); border: 1px solid var(--border); }
+.rtp-btn-secondary:hover:not(:disabled) { background: var(--muted-hover); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.rtp-btn-danger { background:#dc2626; color:#fff; }
+.rtp-btn-danger:hover:not(:disabled) { background:#b91c1c; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(220,38,38,.25); }
+
+/* Delete confirm */
+.rtp-delete-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:1001; padding:20px; }
+.rtp-delete-dialog { background: var(--card); border-radius: 12px; padding:24px; width:100%; max-width: 400px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); }
+.rtp-delete-actions { display:flex; justify-content:flex-end; gap:12px; margin-top: 12px; }
+
+@media (max-width: 640px) {
+  .rtp-modal-overlay { padding: 10px; }
+  .rtp-modal { max-height: 95vh; }
+  .rtp-modal-header, .rtp-form { padding: 20px; }
+  .rtp-actions { flex-direction: column; align-items: stretch; }
+  .rtp-actions-right { flex-direction: column; }
+  .rtp-tools-list { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}

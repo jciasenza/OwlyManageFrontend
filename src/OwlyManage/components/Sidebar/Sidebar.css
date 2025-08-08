@@ -92,9 +92,23 @@
   transition: background 0.2s, color 0.2s;
 }
 
+/* Estilos para los iconos SVG */
+.owly-sidebar-nav-link svg {
+  color: var(--sidebar-link, #6b7280);
+  stroke: currentColor;
+  fill: none;
+  transition: color 0.2s;
+}
+
 .owly-sidebar-nav-link.active,
 .owly-sidebar-nav-link:hover {
   background: var(--primary-very-light, #f3f0fa);
+  color: var(--primary, #3c2d92);
+}
+
+/* Iconos activos y hover */
+.owly-sidebar-nav-link.active svg,
+.owly-sidebar-nav-link:hover svg {
   color: var(--primary, #3c2d92);
 }
 
