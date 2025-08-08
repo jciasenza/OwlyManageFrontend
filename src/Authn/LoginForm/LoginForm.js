@@ -46,9 +46,10 @@ export default function LoginForm({
     e.preventDefault();
     setError("");
     try {
-      const loginUrl =useProd
+      const loginUrl = process.env.NODE_ENV === "production"
           ? process.env.REACT_APP_BASE_URL_PROD + "/api/auth/login/"
           : process.env.REACT_APP_BASE_URL_DEV + "/api/auth/login/";
+
       const response = await fetch(loginUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

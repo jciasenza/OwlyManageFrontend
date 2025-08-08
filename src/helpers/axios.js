@@ -24,6 +24,11 @@ customFetch.interceptors.request.use(
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    try {
+      const fullUrl = (config.baseURL || "") + (config.url || "");
+      // eslint-disable-next-line no-console
+      console.debug("[axios] →", config.method?.toUpperCase(), fullUrl, config.params || "");
+    } catch (_) {}
     return config;
   },
   (error) => Promise.reject(error)
@@ -34,6 +39,8 @@ customFetch.interceptors.request.use(
 customFetch.interceptors.response.use(
   (response) => response,
   async function (error) {
+    // eslint-disable-next-line no-console
+    console.error("[axios] ✖", error?.config?.method?.toUpperCase?.(), (error?.config?.baseURL || "") + (error?.config?.url || ""), error?.response?.status, error);
     const originalRequest = error.config;
     // Si el access expiró y no se ha reintentado
     if (

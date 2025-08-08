@@ -172,3 +172,163 @@
   gap: 6px;
   font-weight: 600;
 }
+
+/* ===== Account Activity (colorful) ===== */
+.activity-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.activity-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  color: white;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(20, 20, 70, 0.12);
+}
+.activity-card .card-icon {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  opacity: 0.85;
+}
+.activity-card .card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+.activity-card .card-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.activity-card .card-sub {
+  font-size: 0.9rem;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+.gradient-purple {
+  background: linear-gradient(135deg, #7c5dfa, #7b67ff 55%, #9f7aea);
+}
+.gradient-blue {
+  background: linear-gradient(135deg, #2563eb, #4f46e5 60%, #60a5fa);
+}
+.gradient-teal {
+  background: linear-gradient(135deg, #0ea5e9, #10b981 60%, #34d399);
+}
+.gradient-orange {
+  background: linear-gradient(135deg, #f97316, #fb7185 60%, #f59e0b);
+}
+
+/* Models usage */
+.models-usage {
+  background: #f8f9ff;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 6px 16px rgba(40, 40, 80, 0.06);
+  margin-bottom: 1.25rem;
+}
+.models-usage-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #3b3b6b;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.models-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+.model-chip {
+  background: white;
+  border-radius: 10px;
+  padding: 0.9rem;
+  border: 1px solid #eef0ff;
+}
+.model-name {
+  font-weight: 700;
+  color: #2e2e4d;
+  margin-bottom: 4px;
+}
+.model-stats {
+  color: #6b6b8b;
+  font-size: 0.92rem;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.model-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 6px;
+  background: #eef0ff;
+  overflow: hidden;
+}
+.model-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+  width: 30%;
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+}
+
+/* Daily activity */
+.daily-activity {
+  background: #fff7ed;
+  border: 1px solid #ffe6c7;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 6px 16px rgba(80, 60, 20, 0.06);
+  margin-bottom: 1.25rem;
+}
+.daily-activity-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #92400e;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.daily-bars {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+.daily-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.daily-bar-inner {
+  width: 100%;
+  background: linear-gradient(180deg, #f59e0b, #fb7185);
+  border-radius: 8px 8px 2px 2px;
+  min-height: 8px;
+}
+.daily-bar-label {
+  font-size: 0.75rem;
+  color: #9a3412;
+}
+
+@media (max-width: 1100px) {
+  .activity-cards {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+  .models-usage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .activity-cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { Plus } from "lucide-react";
 import UserModal from "../../components/userModal/UserModal";
 import customFetch from "../../../helpers/axios";
+import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import "./UserManagement.css";
 import { Search, Users, Shield, User } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
@@ -24,9 +25,11 @@ export default function UserManagement() {
     const fetchUsers = async () => {
       try {
         const response = await customFetch.get("/api/users/");
-        setUsers(response.data);
+        const normalized = normalizeApiResponse(response.data);
+        setUsers(normalized.results);
       } catch (error) {
         console.error("Failed to fetch users:", error);
+        setUsers([]);
       }
     };
 
@@ -76,8 +79,9 @@ export default function UserManagement() {
       const response = await customFetch.patch(url, {
         is_active: !currentActive,
       });
+      const normalized = normalizeApiResponse(response.data);
       setUsers((prevUsers) =>
-        prevUsers.map((u) => (u.id === userId ? response.data : u))
+        prevUsers.map((u) => (u.id === userId ? normalized.results[0] : u))
       );
     } catch (error) {
       console.error("Error al actualizar usuario:", error);
@@ -117,8 +121,9 @@ export default function UserManagement() {
       try {
         const url = `/api/users/${selectedUser.id}/`;
         const response = await customFetch.patch(url, userData);
+        const normalized = normalizeApiResponse(response.data);
         setUsers((prev) =>
-          prev.map((u) => (u.id === selectedUser.id ? response.data : u))
+          prev.map((u) => (u.id === selectedUser.id ? normalized.results[0] : u))
         );
       } catch (error) {
         console.error("Error actualizando usuario:", error);
@@ -126,7 +131,8 @@ export default function UserManagement() {
     } else {
       try {
         const response = await customFetch.post("/api/users/", userData);
-        setUsers((prev) => [...prev, response.data]);
+        const normalized = normalizeApiResponse(response.data);
+        setUsers((prev) => [...prev, normalized.results[0]]);
       } catch (error) {
         console.error("Error creando usuario:", error);
       }
