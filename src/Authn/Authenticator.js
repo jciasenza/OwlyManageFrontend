@@ -1,5 +1,5 @@
 import React, { useEffect, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "./Autenticator.css";
 
 import LoginForm from "./LoginForm/LoginForm";
@@ -8,9 +8,9 @@ import Register from "./Register/Register";
 import ResetPassword from "./ResetPassword/ResetPassword";
 import owlyLogo from "../OwlyManage/assets/owly-logo.png";
 import { UserContext } from "../UserContext";
-import { getUserCookie, removeUserCookie } from "../context/cookieUtils";
+import { getUserCookie, clearAllAuthData } from "../context/cookieUtils";
 
-export async function logoutUser(setUser) {
+export async function logoutUser(setUser, useProd = true) {
   const user = getUserCookie();
   // Manejo defensivo: intenta obtener el token de varias formas
   let token = null;
@@ -25,21 +25,26 @@ export async function logoutUser(setUser) {
   }
 
   try {
-    const logoutUrl =
-      process.env.NODE_ENV === "production"
+    const logoutUrl = useProd
         ? process.env.REACT_APP_BASE_URL_PROD + "/api/auth/logout/"
         : process.env.REACT_APP_BASE_URL_DEV + "/api/auth/logout/";
     await fetch(logoutUrl, {
       method: "POST",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
-  } catch {}
+  } catch (error) {
+    console.warn('Error during logout API call:', error);
+  }
+  
+  // Limpiar completamente todos los datos de autenticación
+  clearAllAuthData();
+  
   if (setUser) setUser(null);
-  removeUserCookie();
 }
 
 export default function Authenticator({ setUser, onAuthenticated }) {
   const navigate = useNavigate();
+  const params = useParams();
   const user = useContext(UserContext);
 
   // Redirige a /app si el usuario está logueado y es staff
@@ -49,25 +54,14 @@ export default function Authenticator({ setUser, onAuthenticated }) {
     }
   }, [user, navigate]);
 
-  // Permite extraer uid y token de URLs
-  let uid = null;
-  let token = null;
-  const search = window.location.search;
-  if (search.includes("showResetPassword=true")) {
-    // Busca si hay un path extra después de los query params
-    const match = search.match(
-      /showResetPassword=true\/?([^/&?]+)?\/?([^/&?]+)?/
-    );
-    if (match && match[1] && match[2]) {
-      uid = match[1];
-      token = match[2];
-    }
-  }
+  // Extraer uid y token de los parámetros de la URL
+  const { uid, token } = params;
 
   // Render según la ruta
   const path = window.location.pathname;
 
-  if (path === "/reset_password") {
+  // Si la ruta incluye /reset_password/ con parámetros
+  if (path.includes("/reset_password/") && uid && token) {
     return (
       <div className="chatbot-auth-bg">
         <div className="chatbot-auth-box">
