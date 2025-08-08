@@ -39,6 +39,31 @@ export async function logoutUser(setUser, useProd = true) {
   // Limpiar completamente todos los datos de autenticación
   clearAllAuthData();
   
+  // Notificar logout a todas las aplicaciones conectadas (como el chat)
+  try {
+    // Notificar a ventanas/iframes hijos
+    if (window.frames && window.frames.length > 0) {
+      for (let i = 0; i < window.frames.length; i++) {
+        window.frames[i].postMessage({ 
+          type: "SSO_LOGOUT" 
+        }, "*");
+      }
+    }
+    
+    // Notificar a la ventana padre (si estamos en iframe)
+    if (window.parent !== window) {
+      window.parent.postMessage({ 
+        type: "SSO_LOGOUT" 
+      }, "*");
+    }
+    
+    // Notificar a otras pestañas/ventanas del mismo dominio usando localStorage
+    localStorage.setItem('logout-event', Date.now().toString());
+    localStorage.removeItem('logout-event');
+  } catch (error) {
+    console.warn('Error notifying logout to connected applications:', error);
+  }
+  
   if (setUser) setUser(null);
 }
 

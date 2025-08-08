@@ -145,13 +145,34 @@ export default function App() {
   useEffect(() => {
     function handleMessage(event) {
       // Opcional: valida el origen para mayor seguridad
-      if (event.origin !== process.env.REACT_APP_CHAT_URL_DEV) return;
+      if (event.origin !== process.env.REACT_APP_CHAT_URL_DEV && 
+          event.origin !== process.env.REACT_APP_CHAT_URL_PROD) return;
 
-      if (event.data && event.data.user) {
+      if (event.data && event.data.type === "REQUEST_USER") {
+        // Responder con el usuario actual
+        const currentUser = userAutenticate || getCookie("autenticator_user") ? 
+          JSON.parse(decodeURIComponent(getCookie("autenticator_user"))) : null;
+        
+        if (currentUser) {
+          console.log("Sending user to chat application:", currentUser);
+          event.source.postMessage({ 
+            type: "USER_RESPONSE", 
+            user: currentUser 
+          }, event.origin);
+        } else {
+          console.log("No user found, sending NO_USER response");
+          event.source.postMessage({ 
+            type: "NO_USER" 
+          }, event.origin);
+        }
+      } else if (event.data && event.data.user) {
+        // Recibir usuario de otra aplicación
         setUserAutenticate(event.data.user);
+        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
         document.cookie = `autenticator_user=${encodeURIComponent(
           JSON.stringify(event.data.user)
-        )};domain=.aulasneo.com;path=/;secure;SameSite=None`;
+        )};${domain}path=/;secure;SameSite=None`;
       }
     }
 
@@ -160,7 +181,7 @@ export default function App() {
     return () => {
       window.removeEventListener("message", handleMessage);
     };
-  }, []);
+  }, [userAutenticate]);
 
   // Sincroniza el contexto y las rutas
   return (
