@@ -15,8 +15,23 @@ function getCookie(name) {
 export default function App() {
   const [userAutenticate, setUserAutenticate] = useState(() => {
     // Al iniciar, intenta leer el usuario de la cookie
-    const cookie = getCookie("autenticator_user");
-    return cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
+    try {
+      const cookie = getCookie("autenticator_user");
+      if (cookie) {
+        const parsed = JSON.parse(decodeURIComponent(cookie));
+        // Validar que tenga al menos los campos básicos
+        if (parsed && typeof parsed === 'object' && (parsed.email || parsed.username)) {
+          return parsed;
+        }
+      }
+    } catch (error) {
+      console.warn('Error parsing user cookie, clearing it:', error);
+      // Si hay error en el parsing, limpiar la cookie corrupta
+      const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+      document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+    }
+    return null;
   });
 
   // Función para manejar los datos SSO del fragment de la URL
@@ -104,14 +119,34 @@ export default function App() {
   // Sincroniza el contexto con la cookie cada 2 segundos
   useEffect(() => {
     const interval = setInterval(() => {
-      const cookie = getCookie("autenticator_user");
-      const parsed = cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
-      setUserAutenticate(prev => {
-        if (JSON.stringify(prev) !== JSON.stringify(parsed)) {
-          return parsed;
+      try {
+        const cookie = getCookie("autenticator_user");
+        const parsed = cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
+        
+        // Validar integridad de los datos
+        if (parsed && typeof parsed === 'object' && !(parsed.email || parsed.username)) {
+          console.warn('Invalid user data detected, clearing cookie');
+          const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+          const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+          document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+          setUserAutenticate(null);
+          return;
         }
-        return prev;
-      });
+        
+        setUserAutenticate(prev => {
+          if (JSON.stringify(prev) !== JSON.stringify(parsed)) {
+            return parsed;
+          }
+          return prev;
+        });
+      } catch (error) {
+        console.warn('Error parsing cookie during sync:', error);
+        // Limpiar cookie corrupta
+        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+        document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+        setUserAutenticate(null);
+      }
     }, 2000);
     return () => clearInterval(interval);
   }, []);
@@ -119,13 +154,34 @@ export default function App() {
   useEffect(() => {
     function handleMessage(event) {
       // Opcional: valida el origen para mayor seguridad
-      if (event.origin !== process.env.REACT_APP_CHAT_URL_DEV) return;
+      if (event.origin !== process.env.REACT_APP_CHAT_URL_DEV && 
+          event.origin !== process.env.REACT_APP_CHAT_URL_PROD) return;
 
-      if (event.data && event.data.user) {
+      if (event.data && event.data.type === "REQUEST_USER") {
+        // Responder con el usuario actual
+        const currentUser = userAutenticate || getCookie("autenticator_user") ? 
+          JSON.parse(decodeURIComponent(getCookie("autenticator_user"))) : null;
+        
+        if (currentUser) {
+          console.log("Sending user to chat application:", currentUser);
+          event.source.postMessage({ 
+            type: "USER_RESPONSE", 
+            user: currentUser 
+          }, event.origin);
+        } else {
+          console.log("No user found, sending NO_USER response");
+          event.source.postMessage({ 
+            type: "NO_USER" 
+          }, event.origin);
+        }
+      } else if (event.data && event.data.user) {
+        // Recibir usuario de otra aplicación
         setUserAutenticate(event.data.user);
+        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
         document.cookie = `autenticator_user=${encodeURIComponent(
           JSON.stringify(event.data.user)
-        )};domain=.aulasneo.com;path=/;secure;SameSite=None`;
+        )};${domain}path=/;secure;SameSite=None`;
       }
     }
 
@@ -134,7 +190,7 @@ export default function App() {
     return () => {
       window.removeEventListener("message", handleMessage);
     };
-  }, []);
+  }, [userAutenticate]);
 
   // Sincroniza el contexto y las rutas
   return (
@@ -148,7 +204,7 @@ export default function App() {
         } />
         <Route path="/login" element={<Authenticator setUser={setUserAutenticate} />} />
         <Route path="/register" element={<Authenticator setUser={setUserAutenticate} />} />
-        <Route path="/reset_password" element={<Authenticator setUser={setUserAutenticate} />} />
+        <Route path="/reset_password/:uid/:token" element={<Authenticator setUser={setUserAutenticate} />} />
         <Route path="/forgot_password" element={<Authenticator setUser={setUserAutenticate} />} />
 
         {/* Rutas privadas: todo OwlyManage y subrutas */}

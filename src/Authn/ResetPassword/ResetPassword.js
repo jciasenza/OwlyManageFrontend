@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./ResetPassword.css";
 
 export default function ResetPassword({ onCancel, uid, token }) {
@@ -8,6 +8,38 @@ export default function ResetPassword({ onCancel, uid, token }) {
   const [success, setSuccess] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
+  const [countdown, setCountdown] = useState(null);
+
+  // Efecto para manejar la cuenta regresiva
+  useEffect(() => {
+    if (countdown !== null && countdown > 0) {
+      const timer = setTimeout(() => {
+        setCountdown(countdown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else if (countdown === 0) {
+      onCancel(); // Redirige al login cuando llega a 0
+    }
+  }, [countdown, onCancel]);
+
+  // Validar que uid y token estén presentes
+  if (!uid || !token) {
+    return (
+      <div className="reset-container">
+        <h2 className="reset-title">Reset Password</h2>
+        <div className="reset-error">
+          Invalid or missing reset link. Please request a new password reset.
+        </div>
+        <button
+          className="reset-login-btn"
+          onClick={onCancel}
+          style={{ marginTop: 16 }}
+        >
+          Go to login
+        </button>
+      </div>
+    );
+  }
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -54,7 +86,11 @@ export default function ResetPassword({ onCancel, uid, token }) {
       }
       const data = await response.json();
       if (response.ok) {
-        setSuccess(data.message || data.detail || "");
+        setSuccess(data.message || data.detail || "Password has been reset successfully.");
+        
+        // Iniciar cuenta regresiva de 3 segundos
+        setCountdown(3);
+        
         return;
       } else {
         setError(data.message || data.detail || JSON.stringify(data));
@@ -70,12 +106,18 @@ export default function ResetPassword({ onCancel, uid, token }) {
       {success ? (
         <div className="reset-success-block">
           <div className="reset-success">{success}</div>
+          <p style={{ fontSize: '14px', color: '#666', marginTop: '8px' }}>
+            {countdown !== null ? 
+              `Redirecting to login in ${countdown} seconds...` : 
+              "You will be redirected to login in a few seconds..."
+            }
+          </p>
           <button
             className="reset-login-btn"
             onClick={onCancel}
             style={{ marginTop: 16 }}
           >
-            Go to login
+            Go to login now
           </button>
         </div>
       ) : (
