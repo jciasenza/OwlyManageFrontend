@@ -10,7 +10,10 @@ import owlyLogo from "../OwlyManage/assets/owly-logo.png";
 import { UserContext } from "../UserContext";
 import { getUserCookie, clearAllAuthData } from "../context/cookieUtils";
 
-export async function logoutUser(setUser, useProd = true) {
+export async function logoutUser(setUser, useProd = false) {
+  console.log('🔴 logoutUser called - Stack trace:');
+  console.trace();
+  
   const user = getUserCookie();
   // Manejo defensivo: intenta obtener el token de varias formas
   let token = null;
