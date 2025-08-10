@@ -10,7 +10,7 @@ import owlyLogo from "../OwlyManage/assets/owly-logo.png";
 import { UserContext } from "../UserContext";
 import { getUserCookie, clearAllAuthData } from "../context/cookieUtils";
 
-export async function logoutUser(setUser, useProd = false) {
+export async function logoutUser(setUser, useProd = true) {
   console.log('🔴 logoutUser called - Stack trace:');
   console.trace();
   

@@ -7,7 +7,7 @@ export default function LoginForm({
   setUser,
   onAuthenticated,
   onRegisterLink,
-  useProd = false
+  useProd = true
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
