@@ -22,7 +22,7 @@
   margin-bottom: 2rem;
 }
 
-.owly-logo {
+.owly-logo-welcome {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -34,9 +34,9 @@
   box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
 }
 
-.owly-icon {
-  font-size: 3rem;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+.welcome-logo img {
+  width: 20%;
+  object-fit: cover;
 }
 
 .welcome-greeting {
