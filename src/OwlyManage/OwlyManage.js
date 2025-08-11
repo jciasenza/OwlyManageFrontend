@@ -3,6 +3,8 @@ import { UserContext } from "../UserContext";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import UserManagement from "./pages/UserManagement/UserManagement";
+import UserLevels from "./pages/UserLevels/UserLevels";
+import AccessToolsPermissions from "./pages/AccessToolsPermissions/AccessToolsPermissions";
 import Profile from "./pages/Profile/Profile";
 import Usage from "./pages/Usage/Usage";
 import Integrations from "./pages/Integrations/Integrations";
@@ -53,6 +55,16 @@ function OwlyManage() {
               <Route path="users" element={
                 <PrivateRoute user={user} allowedForStaffOnly={true}>
                   <UserManagement />
+                </PrivateRoute>
+              } />
+              <Route path="user-levels" element={
+                <PrivateRoute user={user} allowedForStaffOnly={true}>
+                  <UserLevels />
+                </PrivateRoute>
+              } />
+              <Route path="access-tools-permissions" element={
+                <PrivateRoute user={user} allowedForStaffOnly={true}>
+                  <AccessToolsPermissions />
                 </PrivateRoute>
               } />
               <Route path="usage" element={

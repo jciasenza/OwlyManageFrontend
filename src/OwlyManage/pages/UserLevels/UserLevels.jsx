@@ -1,0 +1,359 @@
+import React, { useState, useEffect, useContext } from "react";
+import { Plus, Search, Star, Users, TrendingUp, Settings } from "lucide-react";
+import UserLevelModal from "../../components/userLevelModal/UserLevelModal";
+import customFetch from "../../../helpers/axios";
+import { normalizeApiResponse } from "../../../helpers/apiUtils";
+import "./UserLevels.css";
+import Combobox from "../../components/Combobox/Combobox";
+import UserStatCard from "../../components/UserStatCard/UserStatCard";
+import "../../components/UserStatCard/UserStatCard.css";
+import { UserContext } from "../../../UserContext";
+
+export default function UserLevels() {
+  const [levels, setLevels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const user = useContext(UserContext);
+
+  useEffect(() => {
+    const fetchLevels = async () => {
+      try {
+        setLoading(true);
+        const response = await customFetch.get("/api/levels/");
+        const normalized = normalizeApiResponse(response.data);
+        setLevels(normalized.results);
+      } catch (error) {
+        console.error("Failed to fetch user levels:", error);
+        setLevels([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user && user.access) {
+      fetchLevels();
+    }
+  }, [user]);
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [tokenFilter, setTokenFilter] = useState("all");
+  const [isLevelModalOpen, setIsLevelModalOpen] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState(null);
+
+  // Filtrar niveles
+  const filteredLevels = levels.filter((level) => {
+    const matchesSearch =
+      !searchTerm ||
+      (level.name && level.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (level.code && level.code.toLowerCase().includes(searchTerm.toLowerCase()));
+
+    const matchesToken =
+      tokenFilter === "all" ||
+      (tokenFilter === "low" && level.token_limit <= 1000) ||
+      (tokenFilter === "medium" && level.token_limit > 1000 && level.token_limit <= 5000) ||
+      (tokenFilter === "high" && level.token_limit > 5000);
+
+    return matchesSearch && matchesToken;
+  });
+
+  const handleEditLevel = (level) => {
+    setSelectedLevel(level);
+    setIsLevelModalOpen(true);
+  };
+
+  // Función para refrescar la lista de niveles
+  const refreshLevels = async () => {
+    try {
+      setLoading(true);
+      const response = await customFetch.get("/api/levels/");
+      const normalized = normalizeApiResponse(response.data);
+      setLevels(normalized.results);
+    } catch (error) {
+      console.error("Failed to refresh levels:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Crear o editar nivel
+  const handleSaveLevel = async (levelData) => {
+    try {
+      if (selectedLevel) {
+        // PATCH - editar existente
+        const response = await customFetch.patch(`/api/levels/${selectedLevel.id}/`, levelData);
+        const updatedLevel = response.data;
+        
+        // Verificar si la respuesta tiene ID, sino refrescar datos
+        if (updatedLevel && updatedLevel.id) {
+          setLevels((prev) =>
+            prev.map((l) => (l.id === selectedLevel.id ? updatedLevel : l))
+          );
+        } else {
+          console.warn('No complete data in PATCH response, refreshing...');
+          await refreshLevels();
+        }
+      } else {
+        // POST - crear nuevo
+        const response = await customFetch.post("/api/levels/", levelData);
+        const newLevel = response.data;
+        console.log('New level created:', newLevel); // Debug log
+        
+        // Verificar si el ID está presente en la respuesta
+        if (newLevel && newLevel.id) {
+          setLevels((prev) => [...prev, newLevel]);
+        } else {
+          // Si no hay ID completo, refrescar los datos del servidor
+          console.warn('No complete data in POST response, refreshing...');
+          await refreshLevels();
+        }
+      }
+    } catch (error) {
+      console.error("Error saving level:", error);
+      throw error;
+    }
+  };
+
+  // Eliminar nivel
+  const handleDeleteLevel = async (levelId) => {
+    try {
+      await customFetch.delete(`/api/levels/${levelId}/`);
+      // Actualizar el estado local removiendo el nivel eliminado
+      setLevels((prev) => prev.filter((l) => l.id !== levelId));
+    } catch (error) {
+      console.error("Error deleting level:", error);
+      // Si hay error, refrescar los datos para asegurar consistencia
+      await refreshLevels();
+      throw error;
+    }
+  };
+
+  const getTokenLimitBadgeClass = (tokenLimit) => {
+    if (tokenLimit <= 1000) return "filter-blue";
+    if (tokenLimit <= 5000) return "filter-green";
+    if (tokenLimit <= 10000) return "filter-yellow";
+    return "filter-purple";
+  };
+
+  const totalUsers = levels.reduce((sum, level) => sum + (level.users_count || 0), 0);
+  const avgTokenLimit = levels.length > 0 
+    ? Math.round(levels.reduce((sum, level) => sum + level.token_limit, 0) / levels.length)
+    : 0;
+
+  if (loading) {
+    return (
+      <div className="user-levels-root">
+        <div className="flex justify-center items-center h-64">
+          <div className="text-lg">Loading levels...</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="user-levels-root">
+      {/* Page Header */}
+      <div className="user-levels-header">
+        <div>
+          <h1 className="user-levels-title">User Levels</h1>
+          <p className="user-levels-subtitle">
+            Manage user levels and token limits
+          </p>
+        </div>
+        <button
+          className="user-levels-action-btn user-levels-action-btn-primary"
+          onClick={() => {
+            setSelectedLevel(null);
+            setIsLevelModalOpen(true);
+          }}
+        >
+          <Plus size={16} />
+          <span>New Level</span>
+        </button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="user-levels-stats">
+        <UserStatCard
+          label="Total Levels"
+          value={levels.length}
+          Icon={Star}
+          iconColor="#039bff"
+        />
+        <UserStatCard
+          label="Total Users"
+          value={totalUsers}
+          Icon={Users}
+          iconColor="#15803d"
+        />
+        <UserStatCard
+          label="Avg Token Limit"
+          value={avgTokenLimit.toLocaleString()}
+          Icon={TrendingUp}
+          iconColor="#f59e42"
+        />
+        <UserStatCard
+          label="Active Levels"
+          value={levels.filter(l => (l.users_count || 0) > 0).length}
+          Icon={Settings}
+          iconColor="#6366f1"
+        />
+      </div>
+
+      {/* Filters and Search */}
+      <div className="user-levels-table-section">
+        <div className="user-levels-table-header">
+          <div className="text-2xl font-semibold leading-none tracking-tight">
+            User Levels
+          </div>
+
+          <div className="user-levels-searchbar">
+            <div className="user-levels-searchbar-input-wrapper">
+              <Search className="user-levels-searchbar-icon" size={16} />
+              <input
+                type="text"
+                placeholder="Search levels..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="user-levels-filter-select pl-10"
+              />
+            </div>
+
+            <Combobox
+              value={tokenFilter}
+              onChange={setTokenFilter}
+              options={[
+                { value: "all", label: "All Token Limits" },
+                { value: "low", label: "Low (≤ 1K)" },
+                { value: "medium", label: "Medium (1K-5K)" },
+                { value: "high", label: "High (> 5K)" },
+              ]}
+              buttonClass="user-levels-filter-select"
+            />
+          </div>
+        </div>
+
+        {/* Levels Table */}
+        <div className="card">
+          <div className="card-content p-0">
+            <div className="overflow-x-auto">
+              <table className="user-table">
+                <thead className="table-horizontal-lines">
+                  <tr>
+                    <th>Level</th>
+                    <th>Code</th>
+                    <th>Token Limit</th>
+                    <th>Users Count</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredLevels.map((level) => (
+                    <tr
+                      key={level.id}
+                      className="table-horizontal-lines"
+                      style={{
+                        borderColor: "var(--muted)",
+                      }}
+                    >
+                      <td>
+                        <div className="flex items-center space-x-3">
+                          <div className="owly-sidebar-avatar bg-gradient-to-r from-blue-500 to-purple-600">
+                            <span className="text-white font-medium">
+                              {level.name.charAt(0)}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="owly-user-management-name">
+                              {level.name}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td>
+                        <span className="badge filter-blue">
+                          {level.code}
+                        </span>
+                      </td>
+
+                      <td className="user-levels-table-token">
+                        <span
+                          className={`badge ${getTokenLimitBadgeClass(level.token_limit)}`}
+                          style={{ fontWeight: 600 }}
+                        >
+                          {level.token_limit.toLocaleString()} / mes
+                        </span>
+                      </td>
+
+                      <td>
+                        <span className="th-waffle-flags">
+                          {level.users_count || 0} users
+                        </span>
+                      </td>
+
+                      <td>
+                        <span className="text-gray-600">
+                          {new Date(level.created).toLocaleDateString()}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="button-group-edit">
+                          <button
+                            onClick={() => handleEditLevel(level)}
+                            className="btn-edit"
+                            title="Edit level"
+                          >
+                            <svg
+                              className="icon-pencil"
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth="1.5"
+                              stroke="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.313 3 21l1.687-4.5L16.862 3.487z"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {filteredLevels.length === 0 && !loading && (
+        <div className="text-center py-8">
+          <Star size={48} className="mx-auto text-gray-400 mb-4" />
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            No levels found
+          </h3>
+          <p className="text-gray-600">
+            Try adjusting your search filters or create a new level.
+          </p>
+        </div>
+      )}
+
+      {/* User Level Modal */}
+      <UserLevelModal
+        isOpen={isLevelModalOpen}
+        onClose={() => {
+          setIsLevelModalOpen(false);
+          setSelectedLevel(null);
+        }}
+        level={selectedLevel}
+        onSave={handleSaveLevel}
+        onDelete={handleDeleteLevel}
+      />
+    </div>
+  );
+}
