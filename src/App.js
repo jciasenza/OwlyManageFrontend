@@ -4,7 +4,6 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import OwlyManage from "./OwlyManage/OwlyManage";
 import Authenticator from "./Authn/Authenticator";
 import PrivateRoute from "./PrivateRoute";
-import { setUserCookie, diagnoseAuthState } from "./context/cookieUtils";
 
 function getCookie(name) {
   const value = `; ${document.cookie}`;
@@ -34,69 +33,6 @@ export default function App() {
     }
     return null;
   });
-
-  // Exponer función de diagnóstico globalmente para debugging
-  useEffect(() => {
-    window.owlyAuthDiagnose = diagnoseAuthState;
-    console.log('🔧 Debug function available: window.owlyAuthDiagnose()');
-    
-    // Función global para verificar cookies manualmente
-    window.owlyCheckCookies = () => {
-      console.group('🍪 Manual Cookie Check');
-      console.log('Full document.cookie:', document.cookie);
-      const userCookie = getCookie("autenticator_user");
-      console.log('autenticator_user exists:', !!userCookie);
-      if (userCookie) {
-        try {
-          const parsed = JSON.parse(decodeURIComponent(userCookie));
-          console.log('Parsed user data:', parsed);
-        } catch (e) {
-          console.error('Error parsing cookie:', e);
-        }
-      }
-      console.groupEnd();
-    };
-    console.log('🔧 Manual cookie check: window.owlyCheckCookies()');
-    
-    // Listener para eventos de localStorage que pueden causar logout
-    const handleStorageChange = (event) => {
-      console.log('💾 localStorage event:', event.key, event.newValue);
-      if (event.key === 'logout-event' || event.key === 'owly-logout-event') {
-        console.log('🔴 LOGOUT EVENT DETECTED in localStorage - this may cause session termination!');
-        console.log('🔴 Event details:', event);
-      }
-    };
-    
-    window.addEventListener('storage', handleStorageChange);
-    
-    // Monitorear cambios en las cookies cada 500ms
-    let lastCookieValue = document.cookie;
-    const cookieMonitor = setInterval(() => {
-      const currentCookieValue = document.cookie;
-      if (currentCookieValue !== lastCookieValue) {
-        console.log('🍪 COOKIE CHANGED!');
-        console.log('🍪 Before:', lastCookieValue);
-        console.log('🍪 After:', currentCookieValue);
-        
-        // Verificar específicamente la cookie autenticator_user
-        const oldUserCookie = lastCookieValue.includes('autenticator_user=');
-        const newUserCookie = currentCookieValue.includes('autenticator_user=');
-        
-        if (oldUserCookie && !newUserCookie) {
-          console.log('🔴 AUTENTICATOR_USER COOKIE WAS DELETED!');
-          console.log('🔴 Stack trace of where this happened:');
-          console.trace();
-        }
-        
-        lastCookieValue = currentCookieValue;
-      }
-    }, 500);
-    
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      clearInterval(cookieMonitor);
-    };
-  }, []);
 
   // Función para manejar los datos SSO del fragment de la URL
   useEffect(() => {
@@ -149,19 +85,12 @@ export default function App() {
               organization: organization,
             };
 
-            console.log('SSO callback - Setting user data:', ssoUserData);
-            console.log('SSO callback - Token sizes:', {
-              access: accessToken?.length,
-              refresh: refreshToken?.length
-            });
-
-            // Guardar en cookie usando la función optimizada
-            setUserCookie(ssoUserData);
-            
-            // Notificar a otras aplicaciones sobre el cambio de autenticación
-            localStorage.setItem('auth_change', Date.now().toString());
-            localStorage.removeItem('auth_change'); // Limpiar inmediatamente para disparar el evento
-            
+            // Guardar en cookie y establecer el usuario
+            const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+            const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+            document.cookie = `autenticator_user=${encodeURIComponent(
+              JSON.stringify(ssoUserData)
+            )};${domain}path=/;secure;SameSite=None`;
             setUserAutenticate(ssoUserData);
             
             // Limpiar el fragment de la URL
@@ -187,38 +116,16 @@ export default function App() {
     }, 500);
   }, []);
 
-  // Sincroniza el contexto con la cookie cada 5 segundos (OPTIMIZADO)
+  // Sincroniza el contexto con la cookie cada 2 segundos
   useEffect(() => {
-    let interval = null;
-    
-    // Función para verificar cookies
-    const checkCookie = () => {
+    const interval = setInterval(() => {
       try {
         const cookie = getCookie("autenticator_user");
-        console.log('Cookie sync check - Raw cookie exists:', !!cookie);
-        
-        if (!cookie) {
-          console.log('No cookie found during sync, clearing user state');
-          setUserAutenticate(null);
-          return;
-        }
-        
         const parsed = cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
-        console.log('Cookie sync check - Parsed data:', parsed ? 'Valid' : 'Invalid');
         
         // Validar integridad de los datos
         if (parsed && typeof parsed === 'object' && !(parsed.email || parsed.username)) {
-          console.warn('Invalid user data detected during sync, clearing cookie');
-          const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-          const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-          document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
-          setUserAutenticate(null);
-          return;
-        }
-        
-        // Verificar que tenga token de acceso
-        if (parsed && !parsed.access && !parsed.token) {
-          console.warn('User data missing access token during sync, clearing cookie');
+          console.warn('Invalid user data detected, clearing cookie');
           const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
           const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
           document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
@@ -228,76 +135,27 @@ export default function App() {
         
         setUserAutenticate(prev => {
           if (JSON.stringify(prev) !== JSON.stringify(parsed)) {
-            console.log('User state updated during sync');
             return parsed;
           }
           return prev;
         });
       } catch (error) {
-        console.error('Error parsing cookie during sync:', error);
-        console.log('Current cookie value:', getCookie("autenticator_user"));
+        console.warn('Error parsing cookie during sync:', error);
+        // Limpiar cookie corrupta
+        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+        document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+        setUserAutenticate(null);
       }
-    };
-    
-    // Función para manejar eventos de storage
-    const handleStorageChange = (event) => {
-      console.log('Storage change event:', event.key, event.newValue);
-      if (event.key === 'auth_change' && event.newValue) {
-        console.log('Auth change detected from other app, checking cookie');
-        setTimeout(checkCookie, 100); // Pequeño delay para que la cookie esté actualizada
-      }
-    };
-    
-    // Iniciar verificaciones solo cuando la pestaña está visible
-    const startChecking = () => {
-      if (!document.hidden) {
-        interval = setInterval(checkCookie, 5000);
-        console.log('Started cookie checking (5s interval)');
-      }
-    };
-    
-    // Detener verificaciones cuando la pestaña está oculta
-    const stopChecking = () => {
-      if (interval) {
-        clearInterval(interval);
-        interval = null;
-        console.log('Stopped cookie checking (tab hidden)');
-      }
-    };
-    
-    // Manejar cambios de visibilidad
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        stopChecking();
-      } else {
-        startChecking();
-      }
-    };
-    
-    // Configurar event listeners
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('storage', handleStorageChange);
-    
-    // Iniciar verificaciones inmediatamente si la pestaña está visible
-    startChecking();
-    
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('storage', handleStorageChange);
-      stopChecking();
-    };
+    }, 2000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     function handleMessage(event) {
-      console.log('📨 Received message:', event.data, 'from origin:', event.origin);
-      
       // Opcional: valida el origen para mayor seguridad
       if (event.origin !== process.env.REACT_APP_CHAT_URL_DEV && 
-          event.origin !== process.env.REACT_APP_CHAT_URL_PROD) {
-        console.log('❌ Message from unauthorized origin, ignoring');
-        return;
-      }
+          event.origin !== process.env.REACT_APP_CHAT_URL_PROD) return;
 
       if (event.data && event.data.type === "REQUEST_USER") {
         // Responder con el usuario actual
@@ -316,16 +174,14 @@ export default function App() {
             type: "NO_USER" 
           }, event.origin);
         }
-      } else if (event.data && event.data.type === "SSO_LOGOUT") {
-        console.log('🔴 Received SSO_LOGOUT message - this may be causing the issue!');
-        console.log('🔴 SSO_LOGOUT source:', event.source);
-        console.log('🔴 SSO_LOGOUT origin:', event.origin);
-        // NO hacer logout aquí, solo logear
       } else if (event.data && event.data.user) {
         // Recibir usuario de otra aplicación
-        console.log('Received user from external app:', event.data.user);
         setUserAutenticate(event.data.user);
-        setUserCookie(event.data.user);
+        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+        document.cookie = `autenticator_user=${encodeURIComponent(
+          JSON.stringify(event.data.user)
+        )};${domain}path=/;secure;SameSite=None`;
       }
     }
 

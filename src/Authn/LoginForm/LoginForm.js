@@ -7,7 +7,7 @@ export default function LoginForm({
   setUser,
   onAuthenticated,
   onRegisterLink,
-  useProd = false
+  useProd = true
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
@@ -103,13 +103,7 @@ export default function LoginForm({
           organization_id,
           organization,
         };
-        console.log('Login success - Setting user data:', userObj);
         setUserCookie(userObj);
-        
-        // Notificar a otras aplicaciones sobre el cambio de autenticación
-        localStorage.setItem('auth_change', Date.now().toString());
-        localStorage.removeItem('auth_change'); // Limpiar inmediatamente para disparar el evento
-        
         if (setUser) setUser(userObj);
 
         if (onAuthenticated) onAuthenticated(userObj);
