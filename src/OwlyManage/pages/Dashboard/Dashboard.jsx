@@ -1,6 +1,8 @@
 import React, { useContext } from "react";
 import "./Dashboard.css";
 import { UserContext } from "../../../UserContext";
+import owlyLogo from "../../assets/owly-logo.png";
+
 
 export default function Dashboard() {
   const userContext = useContext(UserContext);
@@ -12,7 +14,7 @@ export default function Dashboard() {
         {/* Logo de Owly */}
         <div className="welcome-logo">
           <div className="owly-logo">
-            <div className="owly-icon">🦉</div>
+            <div className="owly-icon"><img src={owlyLogo} alt="Owly Logo" /></div>
           </div>
         </div>
 
