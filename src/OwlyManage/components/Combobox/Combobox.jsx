@@ -11,6 +11,7 @@ Combobox.propTypes = {
     PropTypes.shape({
       value: PropTypes.any.isRequired,
       label: PropTypes.string.isRequired,
+      disabled: PropTypes.bool,
     })
   ).isRequired,
   onChange: PropTypes.func.isRequired,
@@ -70,13 +71,16 @@ export default function Combobox({
             <li
               key={opt.value}
               role="option"
+              aria-disabled={!!opt.disabled}
               aria-selected={opt.value === value}
               className={
                 "combobox-option" +
                 (opt.value === value ? " combobox-option-active" : "")
+                + (opt.disabled ? " combobox-option-disabled" : "")
               }
               tabIndex={0}
               onClick={() => {
+                if (opt.disabled) return;
                 setOpen(false);
                 if (opt.value !== value) onChange(opt.value);
               }}

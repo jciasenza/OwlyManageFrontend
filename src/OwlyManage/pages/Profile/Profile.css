@@ -1,5 +1,5 @@
 .profile-container {
-  height: 89vh;
+  height: 100vh;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 4px 24px 0 rgba(80, 80, 120, 0.1);
@@ -19,8 +19,8 @@
 .profile-activity {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   margin-bottom: 2rem;
+  align-items: flex-end;
 }
 
 .profile-activity-date {
@@ -42,6 +42,57 @@
   font-size: 2.2rem;
   color: #5b42c2;
   box-shadow: 0 2px 10px 0 rgba(80, 80, 120, 0.08);
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.profile-avatar:hover,
+.profile-avatar:focus {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 6px 18px rgba(80, 80, 120, 0.16);
+}
+
+.profile-avatar:focus-visible {
+  outline: 2px solid #7c5dfa;
+  outline-offset: 2px;
+}
+
+/* Tooltip using data-tooltip */
+.profile-avatar::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: -36px;
+  transform: translateX(-50%);
+  background: #5b42c2;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.profile-avatar::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #5b42c2;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.profile-avatar:hover::after,
+.profile-avatar:hover::before,
+.profile-avatar:focus::after,
+.profile-avatar:focus::before {
+  opacity: 1;
 }
 
 .profile-info-main h2 {
@@ -161,18 +212,6 @@
   gap: 0.5rem;
 }
 
-.profile-edit-btn {
-  background: #f5f5f5;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 12px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-}
-
 /* ===== Account Activity (colorful) ===== */
 .activity-cards {
   display: grid;
@@ -275,7 +314,7 @@
   height: 100%;
   background: linear-gradient(90deg, #6366f1, #8b5cf6);
   width: 30%;
-  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Daily activity */
@@ -327,8 +366,22 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .profile-container {
+    height: auto;
+  }
+}
+
 @media (max-width: 640px) {
   .activity-cards {
     grid-template-columns: 1fr;
+  }
+
+  .profile-activity {
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
   }
 }

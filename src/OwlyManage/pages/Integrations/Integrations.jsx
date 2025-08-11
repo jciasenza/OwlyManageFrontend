@@ -487,6 +487,7 @@ export default function Integrations() {
           await handleSaveIntegration(data, null);
           setIsModalOpen(false);
         }}
+        existingIntegrations={integrations}
         mode="add"
       />
     </div>

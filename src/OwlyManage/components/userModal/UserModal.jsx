@@ -17,14 +17,20 @@ export default function UserModal({
   levelOptions = [],
 }) {
   const [organizationOptions, setOrganizationOptions] = useState([]);
-  const { token } = React.useContext(UserContext);
+  // Align with rest of app: context may be the user object or an object with { user, access }
+  const userCtx = React.useContext(UserContext);
+  const accessToken = userCtx?.access || userCtx?.user?.access || userCtx?.token;
 
   useEffect(() => {
     async function fetchOrganizations() {
       try {
-        const response = await customFetch.get("/api/organizations/organization/dropdown/", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const headers = accessToken
+          ? { headers: { Authorization: `Bearer ${accessToken}` } }
+          : {};
+        const response = await customFetch.get(
+          "/api/organizations/organization/dropdown/",
+          headers
+        );
         setOrganizationOptions(
           response.data.map((org) => ({ value: org.id, label: org.name || `Org #${org.id}` }))
         );
@@ -33,21 +39,23 @@ export default function UserModal({
       }
     }
     fetchOrganizations();
-  }, [token]);
+  }, [accessToken]);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    username: "",
-    password: "",
-    level: user?.level ?? "",
-    organization_id: user?.organization_id ?? "",
-    is_active: true,
-    date_joined: "",
-    is_staff: false,
-    tokenLimit: 1000,
+  const [formData, setFormData] = useState(() => {
+    return {
+      name: "",
+      email: "",
+      username: "",
+      password: "",
+      level: user?.level ?? "",
+      organization_id: user?.organization_id ?? "",
+      is_active: true,
+      date_joined: "",
+      is_staff: false,
+      tokenLimit: 1000,
+    };
   });
 
   // Normaliza organization_id cuando user traiga solo el nombre de la organización
@@ -102,11 +110,14 @@ export default function UserModal({
 
   // Actualiza tokenLimit automáticamente al cambiar el nivel
   useEffect(() => {
-    if (tokenLimits && formData.level && tokenLimits[formData.level]) {
-      setFormData((prev) => ({
-        ...prev,
-        tokenLimit: tokenLimits[formData.level],
-      }));
+    if (tokenLimits && formData.level) {
+      const limit = tokenLimits[formData.level] ?? tokenLimits[String(formData.level)];
+      if (limit != null) {
+        setFormData((prev) => ({
+          ...prev,
+          tokenLimit: limit,
+        }));
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.level]);
@@ -206,6 +217,25 @@ export default function UserModal({
     }
 
     try {
+      // Asegurar que organization_id sea un número o null, nunca un objeto
+      let organizationId = formData.organization_id;
+      
+      // Si es un objeto (como cuando viene del backend), extraer solo el ID
+      if (organizationId && typeof organizationId === 'object' && organizationId.id) {
+        organizationId = organizationId.id;
+      }
+      
+      // Si es una cadena vacía o falsy, convertir a null
+      if (!organizationId || organizationId === '') {
+        organizationId = null;
+      }
+      
+      // Asegurar que sea un número si no es null
+      if (organizationId !== null && typeof organizationId === 'string') {
+        const parsed = parseInt(organizationId, 10);
+        organizationId = isNaN(parsed) ? null : parsed;
+      }
+      
       const dataToSave = {
         name: formData.name,
         email: formData.email,
@@ -214,8 +244,10 @@ export default function UserModal({
         is_active: formData.is_active,
         is_staff: formData.is_staff,
         tokenLimit: formData.tokenLimit,
-        organization_id: formData.organization_id,
+        organization_id: organizationId, // Ahora garantizado que es número o null
       };
+      
+
       // Solo incluir password si es creación
       if (!user) {
         dataToSave.password = formData.password;
@@ -549,25 +581,33 @@ export default function UserModal({
             {/* Organización Field */}
             <div className="item-custom">
               <label className="label-custom">Organización</label>
-              <input
-                type="text"
-                className="user-mgmt-filter-select"
-                value={
-                  // Mostrar la organización del usuario, con varias opciones de fallback
-                  (typeof user?.organization === "string" ? user.organization : 
-                   user?.organization?.name || 
-                   organizationOptions.find(opt => opt.value === formData.organization_id)?.label || 
-                   "")
-                }
-                readOnly
-                disabled
-              />
-              {/* Añadir un log para depuración */}
-              {console.log("Datos de organización:", {
-                userOrg: user?.organization,
-                formDataOrgId: formData.organization_id,
-                matchedOption: organizationOptions.find(opt => opt.value === formData.organization_id)?.label
-              })}
+              {user ? (
+                // Edit mode: read-only display
+                <input
+                  type="text"
+                  className="user-mgmt-filter-select"
+                  value={
+                    (
+                      (typeof user?.organization === "string" && user.organization) ||
+                      user?.organization?.name ||
+                      organizationOptions.find((opt) => opt.value === formData.organization_id)?.label ||
+                      (formData.organization_id ? formData.organization_id.name : "")
+                    )
+                  }
+                  readOnly
+                  disabled
+                />
+              ) : (
+                // Create mode: editable dropdown
+                <Combobox
+                  value={formData.organization_id}
+                  options={organizationOptions}
+                  onChange={(val) => handleFormChange("organization_id", val)}
+                  label="Organización"
+                  placeholder="Selecciona una organización"
+                  disabled={isSubmitting || isDeleting}
+                />
+              )}
             </div>
             {/* Level Field */}
             <div className="item-custom">
@@ -587,9 +627,10 @@ export default function UserModal({
                 className="user-mgmt-filter-select"
                 style={{ border: "none", color: "#222", fontWeight: 600 }}
               >
-                {tokenLimits && formData.level && tokenLimits[formData.level]
-                  ? tokenLimits[formData.level]
-                  : "0"}
+                {(() => {
+                  const val = tokenLimits?.[formData.level] ?? tokenLimits?.[String(formData.level)];
+                  return val != null ? val : "0";
+                })()}
               </div>
             </div>
 

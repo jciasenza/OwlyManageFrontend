@@ -35,73 +35,39 @@ export default function UserManagement() {
 
     const fetchLevelsAndTokenLimits = async () => {
       try {
-        const response = await customFetch.get(
-          "/api/levels/dropdown/",
+        const res = await customFetch.get(
+          "/api/levels/",
           user && user.access
             ? { headers: { Authorization: `Bearer ${user.access}` } }
             : {}
         );
-        
-        // Procesar datos para levelOptions
-        const levels = response.data.map((level) => ({
+        const normalized = normalizeApiResponse(res.data);
+        const data = normalized.results || [];
+
+        const levels = data.map((level) => ({
           value: level.id,
           label: level.name,
         }));
         setLevelOptions(levels);
-        
-        // Procesar datos para tokenLimits
+
         const limits = {};
-        // Guardar también los datos completos de cada nivel, incluyendo usuarios y organizaciones
-        const levelsData = {};
-        
-        response.data.forEach(level => {
+        data.forEach((level) => {
           limits[level.id] = level.token_limit;
-          levelsData[level.id] = level; // Guardar el nivel completo con todos sus datos
         });
-        
         setTokenLimits(limits);
-        console.log("Datos completos de niveles:", levelsData); // Para depuración
-        
-        // Retornar los datos de niveles para uso posterior
-        return levelsData;
       } catch (error) {
-        console.error("Error al obtener niveles y límites de tokens:", error);
         setLevelOptions([]);
         setTokenLimits({});
-        return {};
       }
     };
 
     const initializeData = async () => {
       if (user && user.access) {
         await fetchUsers();
-        const levelsData = await fetchLevelsAndTokenLimits();
-        
-        // Actualizar los usuarios con la información de organización si es necesario
-        setUsers(prevUsers => {
-          if (prevUsers.length > 0) {
-            return prevUsers.map(userItem => {
-              // Buscar el usuario en los datos de niveles
-              for (const levelId in levelsData) {
-                const levelUsers = levelsData[levelId].users || [];
-                const matchingUser = levelUsers.find(u => u.id === userItem.id);
-                
-                // Si encontramos el usuario y tiene información de organización
-                if (matchingUser && matchingUser.organization) {
-                  return {
-                    ...userItem,
-                    organization: matchingUser.organization
-                  };
-                }
-              }
-              return userItem;
-            });
-          }
-          return prevUsers;
-        });
+        await fetchLevelsAndTokenLimits();
       }
     };
-    
+
     initializeData();
   }, [user]);
 
@@ -162,10 +128,15 @@ export default function UserManagement() {
         const response = await customFetch.patch(url, userData);
         const normalized = normalizeApiResponse(response.data);
         setUsers((prev) =>
-          prev.map((u) => (u.id === selectedUser.id ? normalized.results[0] : u))
+          prev.map((u) =>
+            u.id === selectedUser.id ? normalized.results[0] : u
+          )
         );
       } catch (error) {
         console.error("Error actualizando usuario:", error);
+        console.error("Error details:", error.response?.data);
+        console.error("Error status:", error.response?.status);
+        console.error("Error headers:", error.response?.headers);
       }
     } else {
       try {
@@ -174,6 +145,9 @@ export default function UserManagement() {
         setUsers((prev) => [...prev, normalized.results[0]]);
       } catch (error) {
         console.error("Error creando usuario:", error);
+        console.error("Error details:", error.response?.data);
+        console.error("Error status:", error.response?.status);
+        console.error("Error headers:", error.response?.headers);
       }
     }
   };
@@ -373,8 +347,14 @@ export default function UserManagement() {
 
                         <td>
                           <span className="th-waffle-flags">
-                            {tokenLimits[user.level]?.toLocaleString() || 0} /
-                            mes
+                            {(() => {
+                              // Normalizar el acceso: intentar tanto número como string
+                              const tokenLimit =
+                                tokenLimits[user.level] ||
+                                tokenLimits[String(user.level)];
+                              return tokenLimit?.toLocaleString() || 0;
+                            })()}{" "}
+                            / mes
                           </span>
                         </td>
 

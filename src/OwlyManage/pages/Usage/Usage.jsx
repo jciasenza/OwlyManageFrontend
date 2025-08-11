@@ -40,13 +40,10 @@ export default function Usage() {
         if (selectedAgent && selectedAgent !== 'all') {
           params.append('llm_model__id', String(selectedAgent));
         }
-        console.log('[Usage] Fetching stats with', params.toString());
         const response = await customFetch.get(`/api/logic_layer/usage/stats/?${params.toString()}`);
-        console.log('[Usage] Stats response OK');
         setStatsData(response.data);
       } catch (err) {
         setError(err);
-        console.error('Error fetching stats:', err);
       } finally {
         setLoading(false);
       }
@@ -59,15 +56,12 @@ export default function Usage() {
   useEffect(() => {
     const fetchAgents = async () => {
       try {
-        console.log('[Usage] Fetching agents dropdown…');
-        const res = await customFetch.get('http://localhost:8005/api/logic_layer/agents/dropdown/');
-        console.log('[Usage] Agents response OK');
+        const res = await customFetch.get('/api/logic_layer/agents/dropdown/');
         const options = Array.isArray(res.data)
           ? [{ value: 'all', label: 'All agents' }, ...res.data.map(a => ({ value: a.id, label: a.name }))]
           : [{ value: 'all', label: 'All agents' }];
         setAgents(options);
       } catch (e) {
-        console.error('Error fetching agents dropdown:', e);
         setAgents([{ value: 'all', label: 'All agents' }]);
       }
     };

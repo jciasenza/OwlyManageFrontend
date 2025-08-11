@@ -59,3 +59,14 @@
   color: #6366f1;
   font-weight: 600;
 }
+
+.combobox-option-disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+  background: #fafafa;
+}
+
+.combobox-option-disabled:hover,
+.combobox-option-disabled:focus {
+  background: #fafafa;
+}

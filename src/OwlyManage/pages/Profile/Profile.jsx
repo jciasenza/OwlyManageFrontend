@@ -17,25 +17,6 @@ import { UserContext } from "../../../UserContext";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 
-// Dummy usage data for mockup, replace with real API call if available
-const mockUsage = {
-  conversations: 32,
-  linesWritten: 2508,
-  messages: 972,
-  creditsUsed: 230.25,
-  modelUsage: [
-    { label: "GPT-4.1", percent: 99 },
-    { label: "SWE-1", percent: 1 },
-  ],
-  promptCredits: { used: 234, total: 500 },
-  usageDates: {
-    from: "07/06/2025",
-    to: "08/04/2025",
-  },
-  nextRefresh: "Aug 14, 2025",
-  nextBilling: "Aug 14, 2025",
-};
-
 // Account Activity mock aligned with backend payload shared by the user
 const mockAccountActivity = {
   period: {
@@ -91,8 +72,7 @@ export default function Profile() {
   const userContext = useContext(UserContext);
   const user = userContext.user || userContext;
   const setUser = userContext.setUser || (() => {});
-  const [usage] = useState(mockUsage);
-  const [accountActivity, setAccountActivity] = useState(mockAccountActivity);
+  const [accountActivity] = useState(mockAccountActivity);
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
@@ -140,33 +120,24 @@ export default function Profile() {
 
     const fetchLevelsAndTokenLimits = async () => {
       try {
-        const response = await customFetch.get(
-          "/api/levels/dropdown/",
+        const res = await customFetch.get(
+          "/api/levels/",
           user && user.access
             ? { headers: { Authorization: `Bearer ${user.access}` } }
             : {}
         );
+        const normalized = normalizeApiResponse(res.data);
+        const data = normalized.results || [];
 
-        // Procesar datos para levelOptions
-        const levels = response.data.map((level) => ({
-          value: level.id,
-          label: level.name,
-        }));
+        const levels = data.map((level) => ({ value: level.id, label: level.name }));
         setLevelOptions(levels);
 
-        // Procesar datos para tokenLimits
         const limits = {};
-        response.data.forEach((level) => {
+        data.forEach((level) => {
           limits[level.id] = level.token_limit;
         });
         setTokenLimits(limits);
-
-        console.log("Levels and token limits from API (Profile):", {
-          levels,
-          limits,
-        });
       } catch (error) {
-        console.error("Error al obtener niveles y límites de tokens:", error);
         setLevelOptions([]);
         setTokenLimits({});
       }
@@ -212,16 +183,23 @@ export default function Profile() {
   return (
     <div>
       <div className="profile-container">
-        <div
-          className="profile-header"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
+        <div className="profile-header">
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div className="profile-avatar">
+            <div
+              className="profile-avatar"
+              role="button"
+              tabIndex={0}
+              title="Editar perfil"
+              data-tooltip="Edit my profile"
+              onClick={() => setIsModalOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setIsModalOpen(true);
+                }
+              }}
+              style={{ cursor: "pointer" }}
+            >
               <User size={44} />
             </div>
             <div className="profile-info-main">
@@ -235,9 +213,11 @@ export default function Profile() {
                     );
                     const lvlName = lvl ? lvl.label : currentUser.level;
                     const tokens =
-                      tokenLimits[currentUser.level] ||
-                      currentUser.tokenLimit ||
+                      tokenLimits[currentUser.level] ??
+                      tokenLimits[String(currentUser.level)] ??
+                      currentUser.tokenLimit ??
                       "";
+
                     return (
                       <>
                         <span
@@ -275,15 +255,13 @@ export default function Profile() {
                 <span>
                   <b>Superuser:</b> {currentUser.is_superuser ? "Sí" : "No"}
                 </span>
+                <span>
+                  <b>Organización:</b> {currentUser.organization_id.name ? currentUser.organization_id.name : "-"}
+                </span>
               </div>
             </div>
           </div>
-          <button
-            className="profile-edit-btn"
-            onClick={() => setIsModalOpen(true)}
-          >
-            Edit profile
-          </button>
+          {/* Removed explicit edit button; click avatar to edit */}
         </div>
 
         <div className="profile-activity">

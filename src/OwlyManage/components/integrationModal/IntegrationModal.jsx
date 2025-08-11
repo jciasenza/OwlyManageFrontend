@@ -13,6 +13,7 @@ export default function IntegrationModal({
   mode = "add",
   configData = null,
   isSaving = false,
+  existingIntegrations = [],
 }) {
   const [formData, setFormData] = useState({
     is_active: true,
@@ -24,7 +25,7 @@ export default function IntegrationModal({
     platform: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
-  const [platformList, setPlatformList] = useState([]);
+  const [platformList, setPlatformList] = useState([]); // options for combobox
   const [loadingPlatforms, setLoadingPlatforms] = useState(false);
   const user = useContext(UserContext);
 
@@ -35,7 +36,7 @@ export default function IntegrationModal({
     if (parts.length === 2) return parts.pop().split(";").shift();
     return null;
   }
-  
+
   const token =
     user?.access ||
     (() => {
@@ -51,43 +52,105 @@ export default function IntegrationModal({
       return null;
     })();
 
-  // Cargar las opciones de plataforma desde la API
+  // En modo add: cargar catálogo de integraciones y deshabilitar las ya integradas
   useEffect(() => {
     if (!token) return;
-    
-    const fetchPlatforms = async () => {
+
+    const fetchOptions = async () => {
       setLoadingPlatforms(true);
       try {
-        const response = await customFetch.get(
-          "/api/integrations/organization_platform",
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
+        // Helpers
+        const normalizeList = (data) =>
+          Array.isArray(data?.results)
+            ? data.results
+            : Array.isArray(data)
+            ? data
+            : [];
+
+        // 1) Catálogo completo de integraciones
+        const respAll = await customFetch.get(
+          "/api/integrations/integration/",
+          { headers: { Authorization: `Bearer ${token}` } }
         );
-        
-        if (Array.isArray(response.data)) {
-          // Transformar los datos para el formato del dropdown
-          const platforms = response.data.map(platform => ({
-            value: platform.id.toString(),
-            label: platform.name || platform.integration_name || 'Sin nombre'
-          }));
-          setPlatformList(platforms);
-        } else {
-          setPlatformList([]);
+        const allIntegrations = normalizeList(respAll.data);
+
+        // 2) Plataformas ya configuradas (para cruzar por id o nombre)
+        const respConfigured = await customFetch.get(
+          "/api/integrations/organization_platform/",
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const configured = normalizeList(respConfigured.data);
+        const configuredIds = new Set(
+          configured
+            .map((c) => c.integration || c.integration_id)
+            .filter((v) => v !== undefined && v !== null)
+            .map((v) => (typeof v === "object" && v.id ? v.id : v))
+        );
+
+        const existingArray = Array.isArray(existingIntegrations)
+          ? existingIntegrations
+          : [];
+        const existingNames = new Set(
+          existingArray
+            .map((i) => i.integration_name || i.name || i.display_name)
+            .filter(Boolean)
+            .map((s) => String(s).trim().toLowerCase())
+        );
+        const existingIds = new Set(
+          existingArray
+            .map((i) => i.id)
+            .filter((id) => id !== undefined && id !== null)
+        );
+
+        // 3) Construir opciones; deshabilitar si ya existe por id o por nombre
+        let options = allIntegrations.map((it) => {
+          const label =
+            it.display_name || it.name || it.integration_name || "Sin nombre";
+          const byId = configuredIds.has(it.id) || existingIds.has(it.id);
+          const byName = existingNames.has(String(label).trim().toLowerCase());
+          return {
+            value: (it.id ?? it.value)?.toString(),
+            label,
+            disabled: byId || byName,
+          };
+        });
+
+        // Fallback: si el catálogo vino vacío, usar organization_platform como fuente para mostrar opciones
+        if (!options.length) {
+          options = configured.map((c) => {
+            const label =
+              c.name ||
+              c.integration_name ||
+              (c.integration &&
+                (c.integration.display_name || c.integration.name)) ||
+              "Sin nombre";
+            const id = c.integration && (c.integration.id ?? c.integration);
+            const byId = id ? configuredIds.has(id) : false;
+            const byName = existingNames.has(String(label).toLowerCase());
+            return {
+              value: (id ?? c.id ?? label).toString(),
+              label,
+              disabled: byId || byName,
+            };
+          });
         }
+
+        setPlatformList(options);
       } catch (error) {
-        console.error("Error al cargar las plataformas:", error);
+        console.error("Error cargando integraciones/plataformas:", error);
         setPlatformList([]);
       } finally {
         setLoadingPlatforms(false);
       }
     };
-    
-    fetchPlatforms();
-  }, [token]);
+
+    if (mode === "add") fetchOptions();
+  }, [token, mode, existingIntegrations]);
 
   useEffect(() => {
     if (mode === "add") {
+      // Elegir la primera opción habilitada
+      const firstEnabled = platformList.find((o) => !o.disabled);
       setFormData({
         is_active: true,
         base_url: "",
@@ -95,7 +158,7 @@ export default function IntegrationModal({
         client_id: "",
         callback_url: "",
         others_url: "",
-        platform: platformList.length > 0 ? platformList[0].value : "",
+        platform: firstEnabled ? firstEnabled.value : "",
       });
     } else if (mode === "configure" && configData) {
       setFormData((prev) => ({
@@ -167,28 +230,33 @@ export default function IntegrationModal({
         <form onSubmit={handleSubmit} className="integration-modal-form">
           {/* Platform field en modo configure - en la parte superior */}
           {mode === "configure" && (
-            <div className="integration-modal-field" style={{ marginBottom: '20px' }}>
-              <label style={{ fontWeight: 'bold' }}>Platform</label>
-              <div style={{ padding: '8px 0', fontSize: '16px' }}>
-                {integration?.name || integration?.integration_name || 'Sin nombre'}
-              </div>
+            <div className="integration-modal-field">
+              <label style={{ fontWeight: "bold" }}>
+                Platform: {integration?.display_name || "Sin nombre"}
+              </label>
             </div>
           )}
-          
+
           {/* Platform field en modo add */}
           {mode === "add" && (
             <>
               <div className="integration-modal-field">
                 <label>Platform</label>
                 {loadingPlatforms ? (
-                  <div className="integration-modal-input">Cargando plataformas...</div>
+                  <div className="integration-modal-input">
+                    Cargando plataformas...
+                  </div>
                 ) : (
                   <Combobox
                     value={formData.platform}
                     onChange={(value) => handleChange("platform", value)}
                     options={platformList}
                     label="Seleccionar plataforma"
-                    className={fieldErrors.platform ? "integration-modal-input-error" : ""}
+                    className={
+                      fieldErrors.platform
+                        ? "integration-modal-input-error"
+                        : ""
+                    }
                     buttonClass="integration-modal-input"
                   />
                 )}
@@ -288,7 +356,7 @@ export default function IntegrationModal({
               className="integration-modal-input"
               placeholder='{"url1": "https://example.com/api1", "url2": "https://example.com/api2"}'
               rows={5}
-              style={{ fontFamily: 'monospace', resize: 'vertical' }}
+              style={{ fontFamily: "monospace", resize: "vertical" }}
             />
           </div>
           <div className="integration-modal-actions">
