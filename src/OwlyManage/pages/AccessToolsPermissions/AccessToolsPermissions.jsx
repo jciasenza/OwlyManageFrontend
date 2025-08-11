@@ -239,7 +239,7 @@ export default function AccessToolsPermissions() {
               <Search className="access-tools-searchbar-icon" size={16} />
               <input
                 type="text"
-                placeholder="Buscar permisos..."
+                placeholder="Search..."
                 value={searchTerm}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className="access-tools-filter-select"
