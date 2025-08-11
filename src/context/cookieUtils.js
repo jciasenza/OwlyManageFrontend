@@ -6,19 +6,30 @@ export function getUserCookie() {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; autenticator_user=`);
     if (parts.length === 2) {
-      const userData = JSON.parse(decodeURIComponent(parts.pop().split(";").shift()));
+      const cookieValue = parts.pop().split(";").shift();
+      console.log('Raw cookie size:', cookieValue.length, 'bytes');
+      
+      const userData = JSON.parse(decodeURIComponent(cookieValue));
+      console.log('Parsed user data:', userData);
       
       // Validar integridad básica de los datos
       if (userData && typeof userData === 'object' && (userData.email || userData.username)) {
+        // Verificar que tenga token de acceso
+        if (!userData.access && !userData.token) {
+          console.warn('User data missing access token, clearing cookie');
+          removeUserCookie();
+          return null;
+        }
         return userData;
       } else {
-        console.warn('Invalid user data in cookie, clearing it');
+        console.warn('Invalid user data in cookie, clearing it', userData);
         removeUserCookie();
         return null;
       }
     }
   } catch (error) {
-    console.warn('Error parsing user cookie:', error);
+    console.error('Error parsing user cookie:', error);
+    console.log('Current cookies:', document.cookie);
     removeUserCookie();
     return null;
   }
@@ -38,10 +49,86 @@ export function validateUserData(userData) {
   return hasValidIdentifier && hasValidAuth;
 }
 
+// Función para optimizar los datos del usuario antes de guardarlos en cookie
+export function optimizeUserDataForCookie(userData) {
+  if (!userData) return null;
+  
+  // Crear una copia optimizada con solo los campos esenciales
+  const optimized = {
+    username: userData.username,
+    email: userData.email,
+    name: userData.name,
+    access: userData.access,
+    refresh: userData.refresh,
+    is_staff: userData.is_staff,
+    organization_id: userData.organization_id,
+    // Marcar el origen de la sesión para evitar conflictos
+    app_origin: 'owly-manage-frontend',
+    auth_origin: userData.provider || 'owly-manage-frontend'
+  };
+  
+  // Solo incluir organización si es pequeña o esencial
+  if (userData.organization && typeof userData.organization === 'object') {
+    // Solo guardar campos esenciales de la organización
+    optimized.organization = {
+      id: userData.organization.id,
+      name: userData.organization.name,
+      slug: userData.organization.slug
+    };
+  }
+  
+  // Incluir provider solo si existe
+  if (userData.provider) {
+    optimized.provider = userData.provider;
+  }
+  
+  // Incluir timestamp solo si existe
+  if (userData.timestamp) {
+    optimized.timestamp = userData.timestamp;
+  }
+  
+  return optimized;
+}
+
 export function setUserCookie(user) {
-  const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-  const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-  document.cookie = `autenticator_user=${encodeURIComponent(JSON.stringify(user))};${domain}path=/;secure;SameSite=None`;
+  try {
+    // Optimizar los datos del usuario para reducir el tamaño de la cookie
+    const optimizedUser = optimizeUserDataForCookie(user);
+    const userJson = JSON.stringify(optimizedUser);
+    const encodedUser = encodeURIComponent(userJson);
+    
+    console.log('Setting user cookie - Original user:', user);
+    console.log('Setting user cookie - Optimized user:', optimizedUser);
+    console.log('Setting user cookie - JSON size:', userJson.length, 'bytes');
+    console.log('Setting user cookie - Encoded size:', encodedUser.length, 'bytes');
+    
+    // Verificar límite de tamaño de cookie (4KB aprox)
+    if (encodedUser.length > 4000) {
+      console.warn('Cookie size exceeds 4KB limit:', encodedUser.length, 'bytes');
+      console.warn('This may cause cookie to be rejected by browser');
+    }
+    
+    const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+    const cookieString = `autenticator_user=${encodedUser};${domain}path=/;secure;SameSite=None`;
+    
+    console.log('Full cookie string size:', cookieString.length, 'bytes');
+    
+    document.cookie = cookieString;
+    
+    // Verificar que la cookie se guardó correctamente
+    setTimeout(() => {
+      const savedCookie = getUserCookie();
+      if (!savedCookie) {
+        console.error('Cookie was not saved correctly! This may be due to size limits or domain issues.');
+      } else {
+        console.log('Cookie saved successfully');
+      }
+    }, 100);
+    
+  } catch (error) {
+    console.error('Error setting user cookie:', error);
+  }
 }
 
 export function removeUserCookie() {
@@ -117,4 +204,53 @@ export function clearAllAuthData() {
       document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
     }
   });
+}
+
+// Función de diagnóstico para verificar el estado de las cookies
+export function diagnoseAuthState() {
+  console.group('🔍 Auth State Diagnosis');
+  
+  // Verificar cookies
+  console.log('📋 All cookies:', document.cookie);
+  
+  const userCookie = getUserCookie();
+  console.log('👤 User cookie data:', userCookie);
+  
+  if (userCookie) {
+    console.log('✅ User cookie is valid');
+    console.log('📧 Email:', userCookie.email);
+    console.log('👤 Username:', userCookie.username);
+    console.log('🔑 Has access token:', !!userCookie.access);
+    console.log('🔄 Has refresh token:', !!userCookie.refresh);
+    console.log('👔 Is staff:', userCookie.is_staff);
+    console.log('🏢 Organization ID:', userCookie.organization_id);
+  } else {
+    console.log('❌ No valid user cookie found');
+  }
+  
+  // Verificar tamaño de la cookie
+  try {
+    const rawCookie = document.cookie.split('autenticator_user=')[1]?.split(';')[0];
+    if (rawCookie) {
+      console.log('📏 Cookie size:', rawCookie.length, 'bytes');
+      if (rawCookie.length > 4000) {
+        console.warn('⚠️ Cookie exceeds 4KB limit!');
+      }
+    }
+  } catch (e) {
+    console.log('❌ Error checking cookie size:', e);
+  }
+  
+  // Verificar localStorage y sessionStorage
+  const localStorageKeys = Object.keys(localStorage).filter(key => 
+    key.includes('auth') || key.includes('token') || key.includes('user')
+  );
+  const sessionStorageKeys = Object.keys(sessionStorage).filter(key => 
+    key.includes('auth') || key.includes('token') || key.includes('user')
+  );
+  
+  console.log('💾 LocalStorage auth keys:', localStorageKeys);
+  console.log('🔄 SessionStorage auth keys:', sessionStorageKeys);
+  
+  console.groupEnd();
 }
