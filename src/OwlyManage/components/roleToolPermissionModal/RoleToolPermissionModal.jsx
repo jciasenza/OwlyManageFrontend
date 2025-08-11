@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useCallback } from "react";
 import { X, Save, Trash2, Shield, Wrench } from "lucide-react";
 import "./RoleToolPermissionModal.css";
 import customFetch from "../../../helpers/axios";
@@ -26,6 +26,46 @@ export default function RoleToolPermissionModal({
 
   const [integrationOptions, setIntegrationOptions] = useState([]);
   const [toolsOptions, setToolsOptions] = useState([]);
+
+  const fetchIntegrations = useCallback(async () => {
+    try {
+      const resp = await customFetch.get(
+        "/api/integrations/integration/dropdown/",
+        { headers: { Authorization: `Bearer ${user.access}` } }
+      );
+      const data = Array.isArray(resp.data)
+        ? resp.data
+        : normalizeApiResponse(resp.data).results || [];
+      setIntegrationOptions(
+        data.map((i) => ({
+          value: i.id ?? i.value ?? i.pk ?? i.name,
+          label: i.display_name || i.name || String(i.id),
+        }))
+      );
+    } catch (e) {
+      console.error("Failed to fetch integrations", e);
+    }
+  }, [user.access]);
+
+  const fetchTools = useCallback(async () => {
+    try {
+      const resp = await customFetch.get(
+        "/api/tools_layer/tools/dropdown/",
+        { headers: { Authorization: `Bearer ${user.access}` } }
+      );
+      const data = Array.isArray(resp.data)
+        ? resp.data
+        : normalizeApiResponse(resp.data).results || [];
+      setToolsOptions(
+        data.map((t) => ({
+          value: t.id ?? t.value ?? t.pk ?? t.name,
+          label: t.display_name || t.name || String(t.id),
+        }))
+      );
+    } catch (e) {
+      console.error("Failed to fetch tools", e);
+    }
+  }, [user.access]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -60,47 +100,7 @@ export default function RoleToolPermissionModal({
 
     setErrors({});
     setShowDeleteConfirm(false);
-  }, [isOpen, permission, integrations]);
-
-  const fetchIntegrations = async () => {
-    try {
-      const resp = await customFetch.get(
-        "/api/integrations/integration/dropdown/",
-        { headers: { Authorization: `Bearer ${user.access}` } }
-      );
-      const data = Array.isArray(resp.data)
-        ? resp.data
-        : normalizeApiResponse(resp.data).results || [];
-      setIntegrationOptions(
-        data.map((i) => ({
-          value: i.id ?? i.value ?? i.pk ?? i.name,
-          label: i.display_name || i.name || String(i.id),
-        }))
-      );
-    } catch (e) {
-      console.error("Failed to fetch integrations", e);
-    }
-  };
-
-  const fetchTools = async () => {
-    try {
-      const resp = await customFetch.get(
-        "/api/tools_layer/tools/dropdown/",
-        { headers: { Authorization: `Bearer ${user.access}` } }
-      );
-      const data = Array.isArray(resp.data)
-        ? resp.data
-        : normalizeApiResponse(resp.data).results || [];
-      setToolsOptions(
-        data.map((t) => ({
-          value: t.id ?? t.value ?? t.pk ?? t.name,
-          label: t.display_name || t.name || String(t.id),
-        }))
-      );
-    } catch (e) {
-      console.error("Failed to fetch tools", e);
-    }
-  };
+  }, [isOpen, permission, integrations, fetchIntegrations, fetchTools]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

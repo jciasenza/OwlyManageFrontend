@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useCallback } from "react";
 import { Plus, Settings, Search, Shield, Wrench } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import customFetch from "../../../helpers/axios";
@@ -22,27 +22,7 @@ export default function AccessToolsPermissions() {
   const [isRtpModalOpen, setIsRtpModalOpen] = useState(false);
   const [selectedPermission, setSelectedPermission] = useState(null);
 
-  useEffect(() => {
-    if (user && user.access) {
-      // Leer parámetros de URL al cargar
-      const searchParam = searchParams.get('search') || '';
-      const integrationParam = searchParams.get('integration') || 'all';
-      
-      // Sincronizar estado con URL
-      setSearchTerm(searchParam);
-      setIntegrationFilter(integrationParam);
-      
-      // Cargar datos con filtros de URL
-      fetchPermissions(searchParam, integrationParam);
-      
-      // Cargar todos los permisos para estadísticas (sin filtros)
-      fetchAllPermissions();
-      
-      fetchIntegrations();
-    }
-  }, [user, searchParams.toString()]);
-
-  const fetchPermissions = async (searchQuery = "", integrationQuery = "all") => {
+  const fetchPermissions = useCallback(async (searchQuery = "", integrationQuery = "all") => {
     try {
       setLoading(true);
       
@@ -71,9 +51,9 @@ export default function AccessToolsPermissions() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user.access]);
 
-  const fetchAllPermissions = async () => {
+  const fetchAllPermissions = useCallback(async () => {
     try {
       const response = await customFetch.get("/api/auth/role-tool-permissions/", {
         headers: { Authorization: `Bearer ${user.access}` }
@@ -84,9 +64,9 @@ export default function AccessToolsPermissions() {
       console.error("Failed to fetch all permissions:", error);
       setAllPermissions([]);
     }
-  };
+  }, [user.access]);
 
-  const fetchIntegrations = async () => {
+  const fetchIntegrations = useCallback(async () => {
     try {
       const response = await customFetch.get("/api/integrations/integration/dropdown/", {
         headers: { Authorization: `Bearer ${user.access}` }
@@ -97,7 +77,27 @@ export default function AccessToolsPermissions() {
       console.error("Failed to fetch integrations:", error);
       setIntegrations([]);
     }
-  };
+  }, [user.access]);
+
+  useEffect(() => {
+    if (user && user.access) {
+      // Leer parámetros de URL al cargar
+      const searchParam = searchParams.get('search') || '';
+      const integrationParam = searchParams.get('integration') || 'all';
+      
+      // Sincronizar estado con URL
+      setSearchTerm(searchParam);
+      setIntegrationFilter(integrationParam);
+      
+      // Cargar datos con filtros de URL
+      fetchPermissions(searchParam, integrationParam);
+      
+      // Cargar todos los permisos para estadísticas (sin filtros)
+      fetchAllPermissions();
+      
+      fetchIntegrations();
+    }
+  }, [user, searchParams, fetchPermissions, fetchAllPermissions, fetchIntegrations]);
 
   const handleDeletePermission = async (permissionId) => {
     if (!window.confirm("¿Estás seguro de que quieres eliminar este permiso?")) {

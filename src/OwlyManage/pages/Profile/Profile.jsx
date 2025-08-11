@@ -72,7 +72,7 @@ export default function Profile() {
   const userContext = useContext(UserContext);
   const user = userContext.user || userContext;
   const setUser = userContext.setUser || (() => {});
-  const [accountActivity] = useState(mockAccountActivity);
+  const [accountActivity, setAccountActivity] = useState(mockAccountActivity);
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
@@ -280,7 +280,7 @@ export default function Profile() {
                   <b>Superuser:</b> {currentUser.is_superuser ? "Sí" : "No"}
                 </span>
                 <span>
-                  <b>Organización:</b> {currentUser.organization_id.name ? currentUser.organization_id.name : "-"}
+                  <b>Organización:</b> {currentUser.organization_id?.name || currentUser.organization || "-"}
                 </span>
               </div>
             </div>
