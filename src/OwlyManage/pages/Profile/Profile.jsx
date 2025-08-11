@@ -129,7 +129,10 @@ export default function Profile() {
         const normalized = normalizeApiResponse(res.data);
         const data = normalized.results || [];
 
-        const levels = data.map((level) => ({ value: level.id, label: level.name }));
+        const levels = data.map((level) => ({
+          value: level.id,
+          label: level.name,
+        }));
         setLevelOptions(levels);
 
         const limits = {};
@@ -161,16 +164,18 @@ export default function Profile() {
 
   const handleDateRangeChange = (val) => {
     setDateRange(val);
-    // Actualiza Account Activity desde backend
-    const days = parseInt(val);
-    fetchAccountActivity(days);
+    // Hook para actualizar Account Activity desde backend cuando haya endpoint
+    // const days = parseInt(val);
+    // fetchAccountActivity(days);
   };
 
   // Integración real con backend para Account Activity
   const fetchAccountActivity = async (days) => {
     try {
       const headers =
-        user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {};
+        user && user.access
+          ? { headers: { Authorization: `Bearer ${user.access}` } }
+          : {};
       const { data } = await customFetch.get(
         `/api/logic_layer/usage/account-activity/?days=${days}`,
         headers
@@ -280,7 +285,10 @@ export default function Profile() {
                   <b>Superuser:</b> {currentUser.is_superuser ? "Sí" : "No"}
                 </span>
                 <span>
-                  <b>Organización:</b> {currentUser.organization_id?.name || currentUser.organization || "-"}
+                  <b>Organización:</b>{" "}
+                  {currentUser.organization_id.name
+                    ? currentUser.organization_id.name
+                    : "-"}
                 </span>
               </div>
             </div>
