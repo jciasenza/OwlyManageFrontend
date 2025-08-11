@@ -1,8 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { X, Save, Trash2, Star } from "lucide-react";
 import "./UserLevelModal.css";
+import { UserContext } from "../../../UserContext";
 
 export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelete }) {
+  const userCtx = useContext(UserContext);
+  const currentUserOrganization = userCtx?.organization || userCtx?.user?.organization_id || userCtx?.organization_id;
+  
   const [formData, setFormData] = useState({
     code: "",
     name: "",
@@ -89,6 +93,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
         code: formData.code.trim(),
         name: formData.name.trim(),
         token_limit: parseInt(formData.token_limit),
+        organization: currentUserOrganization?.id || currentUserOrganization || null,
       };
 
       await onSave(submitData);
@@ -200,6 +205,20 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
             {errors.name && (
               <span className="user-level-modal-error">{errors.name}</span>
             )}
+          </div>
+
+          <div className="user-level-modal-field">
+            <label htmlFor="organization" className="user-level-modal-label">
+              Organization
+            </label>
+            <input
+              type="text"
+              id="organization"
+              value={currentUserOrganization?.name || "Aulasneo"}
+              className="user-level-modal-input"
+              disabled
+              readOnly
+            />
           </div>
 
           <div className="user-level-modal-field">

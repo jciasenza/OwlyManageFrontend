@@ -285,7 +285,7 @@ export default function Profile() {
                   <b>Superuser:</b> {currentUser.is_superuser ? "Sí" : "No"}
                 </span>
                 <span>
-                  <b>Organización:</b>{" "}
+                  <b>Organization:</b>{" "}
                   {currentUser.organization_id.name
                     ? currentUser.organization_id.name
                     : "-"}

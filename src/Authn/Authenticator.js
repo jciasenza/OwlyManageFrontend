@@ -28,7 +28,7 @@ export async function logoutUser(setUser, useProd = true) {
   }
 
   try {
-    const logoutUrl = useProd
+    const logoutUrl = process.env.NODE_ENV === "production"
         ? process.env.REACT_APP_BASE_URL_PROD + "/api/auth/logout/"
         : process.env.REACT_APP_BASE_URL_DEV + "/api/auth/logout/";
     await fetch(logoutUrl, {

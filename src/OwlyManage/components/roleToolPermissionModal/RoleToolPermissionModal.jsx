@@ -4,6 +4,7 @@ import "./RoleToolPermissionModal.css";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import { UserContext } from "../../../UserContext";
+import Combobox from "../Combobox/Combobox";
 
 export default function RoleToolPermissionModal({
   isOpen,
@@ -14,6 +15,27 @@ export default function RoleToolPermissionModal({
   integrations = [], // optional pre-fetched integrations
 }) {
   const user = useContext(UserContext);
+  
+  // Try multiple ways to get the access token
+  const accessToken = user?.access || 
+                     user?.user?.access || 
+                     user?.token ||
+                     (() => {
+                       // Fallback: try to get from cookie if context fails
+                       const cookie = document.cookie
+                         .split('; ')
+                         .find(row => row.startsWith('autenticator_user='));
+                       if (cookie) {
+                         try {
+                           const userObj = JSON.parse(decodeURIComponent(cookie.split('=')[1]));
+                           return userObj.access;
+                         } catch (e) {
+                           return null;
+                         }
+                       }
+                       return null;
+                     })();
+  
   const [formData, setFormData] = useState({
     integration: "",
     name: "",
@@ -23,6 +45,7 @@ export default function RoleToolPermissionModal({
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [initialLoad, setInitialLoad] = useState(false); // Track if we're in initial load
 
   const [integrationOptions, setIntegrationOptions] = useState([]);
   const [toolsOptions, setToolsOptions] = useState([]);
@@ -31,7 +54,7 @@ export default function RoleToolPermissionModal({
     try {
       const resp = await customFetch.get(
         "/api/integrations/integration/dropdown/",
-        { headers: { Authorization: `Bearer ${user.access}` } }
+        { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       const data = Array.isArray(resp.data)
         ? resp.data
@@ -45,32 +68,99 @@ export default function RoleToolPermissionModal({
     } catch (e) {
       console.error("Failed to fetch integrations", e);
     }
-  }, [user.access]);
+  }, [accessToken]);
 
-  const fetchTools = useCallback(async () => {
+  const fetchTools = useCallback(async (integrationId = null) => {
     try {
+      let url = "/api/tools_layer/tools/dropdown/";
+      if (integrationId) {
+        url += `?integration=${integrationId}`;
+      }
+      
       const resp = await customFetch.get(
-        "/api/tools_layer/tools/dropdown/",
-        { headers: { Authorization: `Bearer ${user.access}` } }
+        url,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       const data = Array.isArray(resp.data)
         ? resp.data
         : normalizeApiResponse(resp.data).results || [];
       setToolsOptions(
-        data.map((t) => ({
-          value: t.id ?? t.value ?? t.pk ?? t.name,
-          label: t.display_name || t.name || String(t.id),
-        }))
+        data.map((t) => {
+          const toolId = t.id ?? t.value ?? t.pk ?? t.name;
+          // Ensure consistent ID type (convert to number if it's a numeric string)
+          const normalizedId = typeof toolId === 'string' && !isNaN(toolId) ? parseInt(toolId, 10) : toolId;
+          return {
+            value: normalizedId,
+            label: t.display_name || t.name || String(toolId),
+          };
+        })
       );
     } catch (e) {
       console.error("Failed to fetch tools", e);
+      setToolsOptions([]);
     }
-  }, [user.access]);
+  }, [accessToken]);
+
+  // Fetch complete permission data for editing
+  const fetchPermissionDetails = useCallback(async (permissionId) => {
+    try {
+      if (!accessToken) {
+        setErrors({ general: "Authentication token not available. Please login again." });
+        return;
+      }
+      
+      setIsLoading(true);
+      const resp = await customFetch.get(
+        `/api/auth/role-tool-permissions/${permissionId}/`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      const permissionData = resp.data;
+      
+      // Extract integration ID properly
+      let integrationId = "";
+      if (permissionData.integration) {
+        if (typeof permissionData.integration === 'object' && permissionData.integration.id) {
+          integrationId = permissionData.integration.id;
+        } else if (typeof permissionData.integration === 'number' || typeof permissionData.integration === 'string') {
+          integrationId = permissionData.integration;
+        }
+      } else if (permissionData.integration_id) {
+        integrationId = permissionData.integration_id;
+      }
+      
+      // Map the complete data to formData
+      const toolsIds = (permissionData.tools || []).map((tool) => {
+        const toolId = typeof tool === "object" ? tool.id : tool;
+        // Ensure we use the same type as the dropdown (convert to number if it's a numeric string)
+        return typeof toolId === 'string' && !isNaN(toolId) ? parseInt(toolId, 10) : toolId;
+      });
+      
+      setFormData({
+        integration: integrationId,
+        name: permissionData.name || "",
+        display_name: permissionData.display_name || "",
+        tools: toolsIds,
+      });
+      
+      // Mark as initial load completed for edit mode
+      setInitialLoad(true);
+      
+    } catch (e) {
+      console.error("Failed to fetch permission details", e);
+      if (e.response?.status === 401) {
+        setErrors({ general: "Authentication failed. Please login again." });
+      } else {
+        setErrors({ general: "Failed to load permission details." });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, [accessToken]);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    // preload integrations from props or fetch
+    // Always fetch fresh integration options
     if (integrations && integrations.length > 0) {
       setIntegrationOptions(
         integrations.map((i) => ({
@@ -82,25 +172,56 @@ export default function RoleToolPermissionModal({
       fetchIntegrations();
     }
 
-    fetchTools();
-
-    if (permission) {
-      setFormData({
-        integration:
-          permission.integration_id ?? permission.integration ?? "",
-        name: permission.name || "",
-        display_name: permission.display_name || "",
-        tools: (permission.tools || permission.tools_ids || []).map((t) =>
-          typeof t === "object" ? (t.id ?? t.value ?? t.pk) : t
-        ),
-      });
+    // Handle permission data
+    if (permission && permission.id) {
+      // EDIT MODE: fetch complete permission details
+      fetchPermissionDetails(permission.id);
     } else {
+      // CREATE MODE: reset form and ensure NO tools are shown
       setFormData({ integration: "", name: "", display_name: "", tools: [] });
+      setToolsOptions([]); // Ensure no tools are shown in create mode
+      setInitialLoad(false); // Reset initial load flag
+      setIsLoading(false);
     }
 
     setErrors({});
     setShowDeleteConfirm(false);
-  }, [isOpen, permission, integrations, fetchIntegrations, fetchTools]);
+  }, [isOpen, permission, integrations, fetchIntegrations, fetchPermissionDetails]);
+
+  // Watcher for integration changes to filter tools
+  useEffect(() => {
+    // Skip if we're loading permission details
+    if (isLoading && permission) return;
+    
+    // IMPORTANT: Only trigger watcher if:
+    // 1. Edit mode: after permission data is loaded (initialLoad = true from fetchPermissionDetails)
+    // 2. Create mode: after user manually selects integration (initialLoad = true from onChange)
+    if (!initialLoad) return;
+    
+    if (formData.integration && 
+        formData.integration !== "" && 
+        formData.integration !== "Select integration" &&
+        (typeof formData.integration === 'number' || 
+         (typeof formData.integration === 'string' && formData.integration !== ''))) {
+      
+      // Only clear tools if user manually changes integration in CREATE mode
+      // In EDIT mode, preserve the loaded tools
+      const isUserChangeInCreateMode = !permission; // Only clear in create mode when user changes
+      
+      if (isUserChangeInCreateMode) {
+        setFormData(prev => ({ ...prev, tools: [] }));
+      }
+      
+      // Fetch tools filtered by integration
+      fetchTools(formData.integration);
+    } else {
+      // If no valid integration, clear tools options
+      setToolsOptions([]);
+      if (!permission) { // Only clear tools in create mode
+        setFormData(prev => ({ ...prev, tools: [] }));
+      }
+    }
+  }, [formData.integration, fetchTools, isLoading, permission, initialLoad]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -142,20 +263,21 @@ export default function RoleToolPermissionModal({
         name: formData.name.trim(),
         display_name: formData.display_name.trim(),
         tools: formData.tools,
+        organization: user?.organization?.id || user?.organization_id?.id || user?.organization_id || null,
       };
 
       if (permission && permission.id) {
         const resp = await customFetch.patch(
           `/api/auth/role-tool-permissions/${permission.id}/`,
           payload,
-          { headers: { Authorization: `Bearer ${user.access}` } }
+          { headers: { Authorization: `Bearer ${accessToken}` } }
         );
         onSaved?.(resp.data);
       } else {
         const resp = await customFetch.post(
           "/api/auth/role-tool-permissions/",
           payload,
-          { headers: { Authorization: `Bearer ${user.access}` } }
+          { headers: { Authorization: `Bearer ${accessToken}` } }
         );
         onSaved?.(resp.data);
       }
@@ -184,7 +306,7 @@ export default function RoleToolPermissionModal({
     try {
       await customFetch.delete(
         `/api/auth/role-tool-permissions/${permission.id}/`,
-        { headers: { Authorization: `Bearer ${user.access}` } }
+        { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       onDeleted?.(permission.id);
       onClose();
@@ -201,6 +323,28 @@ export default function RoleToolPermissionModal({
   };
 
   if (!isOpen) return null;
+
+  // Show loading while fetching permission details
+  if (permission && isLoading) {
+    return (
+      <div className="rtp-modal-overlay">
+        <div className="rtp-modal">
+          <div className="rtp-modal-header">
+            <div className="rtp-modal-title-section">
+              <Shield className="rtp-modal-icon" size={20} />
+              <h2 className="rtp-modal-title">Loading Permission...</h2>
+            </div>
+            <button onClick={handleClose} className="rtp-close-btn">
+              <X size={20} />
+            </button>
+          </div>
+          <div className="rtp-form" style={{ textAlign: "center", padding: "2rem" }}>
+            <div>Loading permission details...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rtp-modal-overlay">
@@ -222,19 +366,25 @@ export default function RoleToolPermissionModal({
 
           <div className="rtp-field">
             <label htmlFor="integration" className="rtp-label">Integration *</label>
-            <select
-              id="integration"
-              name="integration"
+            <Combobox
               value={formData.integration}
-              onChange={handleInputChange}
-              className={`rtp-input ${errors.integration ? "error" : ""}`}
+              options={[
+                { value: "", label: "Select integration" },
+                ...integrationOptions
+              ]}
+              onChange={(val) => {
+                setFormData((prev) => ({ ...prev, integration: val }));
+                if (errors.integration) setErrors((prev) => ({ ...prev, integration: "" }));
+                // Mark as initial load completed when user selects integration in create mode
+                if (!permission) {
+                  setInitialLoad(true);
+                }
+              }}
+              label="Integration"
+              placeholder="Select integration"
               disabled={isLoading}
-            >
-              <option value="">Select integration</option>
-              {integrationOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
+              buttonClass={`rtp-input ${errors.integration ? "error" : ""}`}
+            />
             {errors.integration && <span className="rtp-error">{errors.integration}</span>}
           </div>
 
@@ -271,22 +421,37 @@ export default function RoleToolPermissionModal({
           </div>
 
           <div className="rtp-field">
+            <label htmlFor="organization" className="rtp-label">Organization</label>
+            <input
+              type="text"
+              id="organization"
+              value={user?.organization?.name || user?.organization_id?.name || "Aulasneo"}
+              className="rtp-input"
+              disabled
+              readOnly
+            />
+          </div>
+
+          <div className="rtp-field">
             <label className="rtp-label">Tools *</label>
             <div className="rtp-tools-list">
-              {toolsOptions.map((opt) => (
-                <label key={opt.value} className="rtp-tool-item">
-                  <input
-                    type="checkbox"
-                    checked={formData.tools.includes(opt.value)}
-                    onChange={() => handleToolToggle(opt.value)}
-                    disabled={isLoading}
-                  />
-                  <Wrench size={14} className="rtp-tool-icon" />
-                  <span>{opt.label}</span>
-                </label>
-              ))}
-              {toolsOptions.length === 0 && (
-                <div className="rtp-muted">No tools found.</div>
+              {toolsOptions.length > 0 ? (
+                toolsOptions.map((opt) => (
+                  <label key={opt.value} className="rtp-tool-item">
+                    <input
+                      type="checkbox"
+                      checked={formData.tools.includes(opt.value)}
+                      onChange={() => handleToolToggle(opt.value)}
+                      disabled={isLoading}
+                    />
+                    <Wrench size={14} className="rtp-tool-icon" />
+                    <span>{opt.label}</span>
+                  </label>
+                ))
+              ) : (
+                <div className="rtp-muted">
+                  {formData.integration ? "No tools found for this integration." : "Please select an integration first."}
+                </div>
               )}
             </div>
             {errors.tools && <span className="rtp-error">{errors.tools}</span>}

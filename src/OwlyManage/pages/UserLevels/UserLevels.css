@@ -113,7 +113,7 @@
 }
 
 .user-levels-filter-select {
-  padding: 10px 16px;
+  padding: 10px 16px 10px 30px; /* arriba, derecha, abajo, izquierda */
   border: 1px solid var(--border);
   border-radius: 8px;
   background-color: var(--background);
@@ -122,6 +122,7 @@
   min-width: 120px;
   transition: border-color 0.2s ease;
 }
+
 
 .user-levels-filter-select:focus {
   outline: none;
