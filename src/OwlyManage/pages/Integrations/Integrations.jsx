@@ -47,13 +47,12 @@ export default function Integrations() {
     const fetchIntegrations = async () => {
       try {
         const response = await customFetch.get(
-          "/api/integrations/integration/",
+          "/api/integrations/organization_platform/",
           {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        console.log("Integrations data from API:", response.data);
-        // Los datos están en response.data.results debido a la paginación
+        console.log("Organization platform data from API:", response.data);
         const integrationsData = response.data.results || response.data;
         setIntegrations(
           Array.isArray(integrationsData) ? integrationsData : []
@@ -61,7 +60,7 @@ export default function Integrations() {
         setLoading(false);
       } catch (err) {
         setLoading(false);
-        console.error("Error fetching integrations:", err);
+        console.error("Error fetching organization_platform list:", err);
       }
     };
     fetchIntegrations();
@@ -73,75 +72,25 @@ export default function Integrations() {
     setShowConfigureModal(true);
     setIsSavingConfig(false);
     try {
-      let config = null;
-      if (integration.id) {
-        // Buscar por ID específico
-        const url = `/api/integrations/organization_platform/${integration.id}/`;
-        const response = await customFetch.get(url, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        config = response.data;
-      } else {
-        // Buscar por integración (puede devolver varios)
-        const url = `/api/integrations/organization_platform/`;
-        const response = await customFetch.get(url, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        // Aquí puedes filtrar por organización si lo necesitas
-        config = Array.isArray(response.data)
-          ? response.data.find((cfg) => cfg.integration_id === integration.id)
-          : response.data;
-      }
-      setConfigData(config || null);
+      // Buscar por ID específico para obtener datos completos
+      const url = `/api/integrations/organization_platform/${integration.id}/`;
+      const response = await customFetch.get(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setConfigData(response.data);
     } catch (error) {
+      console.error("Error fetching organization_platform details:", error);
       setConfigData(null);
     }
   };
 
   // Handler para guardar config
-  const handleSaveConfigIntegration = async ({
-    integrationFields,
-    platformFields,
-    onError,
-  }) => {
+  const handleSaveConfigIntegration = async (configPayload, onError) => {
     if (!integrationToConfigure) return;
     setIsSavingConfig(true);
     try {
-      // PATCH integración principal
-      const urlIntegration = `/api/integrations/integration/${integrationToConfigure.id}/`;
-      const responseIntegration = await customFetch.patch(
-        urlIntegration,
-        integrationFields
-      );
-      setIntegrations((prev) =>
-        prev.map((i) =>
-          i.id === integrationToConfigure.id ? responseIntegration.data : i
-        )
-      );
-
-      // PATCH/POST configuración de plataforma
-      // Construir el payload con los campos requeridos para el backend
-      const now = new Date().toISOString();
-      const payload = {
-        base_url: platformFields.base_url,
-        secret_key: platformFields.secret_key,
-        client_id: platformFields.client_id,
-        callback_url: platformFields.callback_url,
-        integration: integrationToConfigure.id, // solo el ID
-        organization_id: platformFields.organization_id,
-        users_count: integrationToConfigure.users_count || 0,
-        created: configData && configData.created ? configData.created : now,
-        modified: now,
-      };
-
-      // Si por error viene como objeto, fuerzalo a número:
-      if (
-        payload.integration &&
-        typeof payload.integration === "object" &&
-        payload.integration.id
-      ) {
-        payload.integration = payload.integration.id;
-      }
+      // PATCH configuración de plataforma por PK
+      const payload = { ...configPayload, organization: user?.organization_id };
       if (configData && configData.id) {
         await customFetch.patch(
           `/api/integrations/organization_platform/${configData.id}/`,
@@ -150,86 +99,103 @@ export default function Integrations() {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-      } else {
-        await customFetch.post(
-          `/api/integrations/organization_platform/`,
-          payload,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
       }
-
+      // Si llegamos aquí, la operación fue exitosa
       setShowConfigureModal(false);
       setIntegrationToConfigure(null);
       setConfigData(null);
+      // Recargar la lista de integraciones
+      const response = await customFetch.get(
+        "/api/integrations/organization_platform/",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      const integrationsData = response.data.results || response.data;
+      setIntegrations(Array.isArray(integrationsData) ? integrationsData : []);
     } catch (error) {
       if (error.response && error.response.data) {
-        // Propaga errores al modal para mostrar mensajes
+        // Llamar la función de error del modal
         if (typeof onError === "function") {
           onError(error.response.data);
         }
+      } else {
+        // Error genérico
+        if (typeof onError === "function") {
+          onError({ general: ["An error occurred. Please try again."] });
+        }
       }
+      // Rechazar la promesa para que el modal no se cierre
+      throw error;
+    } finally {
+      setIsSavingConfig(false);
     }
-    setIsSavingConfig(false);
   };
 
-  // CRUD handlers para Integrations
-  const handleSaveIntegration = async (integrationData, editingIntegration) => {
-    if (editingIntegration) {
-      // PATCH
-      try {
-        const url = `/api/integrations/integration/${editingIntegration.id}/`;
-        const response = await customFetch.patch(url, integrationData);
-        setIntegrations((prev) =>
-          prev.map((i) => (i.id === editingIntegration.id ? response.data : i))
-        );
-      } catch (error) {
-        console.error("Error actualizando integración:", error);
-      }
-    } else {
-      // POST
-      try {
-        const response = await customFetch.post(
-          "/api/integrations/integration/",
-          integrationData
-        );
-        setIntegrations((prev) => [...prev, response.data]);
-      } catch (error) {
-        console.error("Error creando integración:", error);
-      }
+  // Create handler for organization_platform
+  const handleCreateOrganizationPlatform = async (formData) => {
+    try {
+      const payload = {
+        base_url: formData.base_url,
+        secret_key: formData.secret_key,
+        client_id: formData.client_id,
+        callback_url: formData.callback_url,
+        others_url: formData.others_url,
+        is_active: Boolean(formData.is_active),
+        integration: typeof formData.platform === "string" ? Number(formData.platform) : formData.platform,
+        organization: user?.organization_id,
+      };
+      await customFetch.post(
+        `/api/integrations/organization_platform/`,
+        payload,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      // Refrescar la lista desde el backend
+      const response = await customFetch.get(
+        "/api/integrations/organization_platform/",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      const integrationsData = response.data.results || response.data;
+      setIntegrations(Array.isArray(integrationsData) ? integrationsData : []);
+    } catch (error) {
+      console.error("Error creating organization_platform:", error);
+      throw error; // Para que el modal maneje el error
     }
   };
 
   const handleDeleteIntegration = async (integrationId) => {
     try {
-      const url = `/api/integrations/integration/${integrationId}/`;
-      await customFetch.delete(url);
+      const url = `/api/integrations/organization_platform/${integrationId}/`;
+      await customFetch.delete(url, { headers: { Authorization: `Bearer ${token}` } });
       setIntegrations((prev) => prev.filter((i) => i.id !== integrationId));
     } catch (error) {
-      console.error("Error eliminando integración:", error);
+      console.error("Error deleting organization_platform:", error);
     }
   };
 
-  if (loading) return <div>Cargando integraciones...</div>;
+  if (loading) return <div>Loading integrations...</div>;
 
   // Filtrar integraciones del backend según búsqueda y categoría
   const safeIntegrations = Array.isArray(integrations) ? integrations : [];
-  const filteredIntegrations = safeIntegrations.filter((integration) => {
-    const matchesSearch =
-      !searchTerm ||
-      (integration.display_name &&
-        integration.display_name
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase())) ||
-      (integration.name &&
-        integration.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (integration.integration_name &&
-        integration.integration_name
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()));
-
-    return matchesSearch;
+  const filteredIntegrations = safeIntegrations.filter((op) => {
+    const q = (searchTerm || "").toLowerCase();
+    if (!q) return true;
+    const nested = op?.integration && typeof op.integration === "object" ? op.integration : {};
+    const haystack = [
+      op.display_name,
+      op.name,
+      op.integration_name,
+      nested.display_name,
+      nested.name,
+      nested.integration_name,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(q);
   });
 
   return (
@@ -295,34 +261,63 @@ export default function Integrations() {
               >
                 <button
                   className={`integrations-integration-status ${
-                    integration.is_active ? "active" : "inactive"
+                    (integration?.is_active ?? integration?.integration?.is_active ?? false)
+                      ? "active"
+                      : "inactive"
                   }`}
-                  title={integration.is_active ? "Deactivate" : "Activate"}
+                  title={
+                    (integration?.is_active ?? integration?.integration?.is_active ?? false)
+                      ? "Deactivate"
+                      : "Activate"
+                  }
                   onClick={async () => {
-                    await handleSaveIntegration(
-                      { is_active: !integration.is_active },
-                      integration
-                    );
+                    // Toggle active via PATCH organization_platform
+                    try {
+                      const current = Boolean(
+                        integration?.is_active ?? integration?.integration?.is_active ?? false
+                      );
+                      const newVal = !current;
+                      await customFetch.patch(
+                        `/api/integrations/organization_platform/${integration.id}/`,
+                        { is_active: newVal },
+                        { headers: { Authorization: `Bearer ${token}` } }
+                      );
+                      setIntegrations((prev) =>
+                        prev.map((i) =>
+                          i.id === integration.id
+                            ? { ...i, is_active: newVal }
+                            : i
+                        )
+                      );
+                    } catch (e) {
+                      console.error("Error toggling active:", e);
+                    }
                   }}
-                  style={{ position: "absolute", top: "2rem", right: "1.5rem" }}
                 >
-                  {integration.is_active ? "Active" : "Inactive"}
+                  {(integration?.is_active ?? integration?.integration?.is_active ?? false)
+                    ? "Active"
+                    : "Inactive"}
                 </button>
-                <div className="integrations-integration-card-content">
+                <div
+                  className="integrations-integration-card-content"
+                  onClick={() => handleConfigureIntegration(integration)}
+                  style={{ cursor: "pointer" }}
+                >
                   <div className="integrations-integration-icon">
                     <GraduationCap size={32} />
                   </div>
                   <div>
                     <div className="integrations-integration-title">
-                      {integration.display_name ||
-                        integration.name ||
-                        integration.integration_name ||
-                        "Sin nombre"}
+                      {(
+                        (integration.integration && typeof integration.integration === 'object' && (integration.integration.display_name || integration.integration.name)) ||
+                        integration.display_name || integration.name || integration.integration_name || 'Untitled'
+                      )}
                     </div>
                     <div className="integrations-integration-type">
-                      {integration.integration_name ||
-                        integration.name ||
-                        "Tipo no especificado"}
+                      {(
+                        (integration.integration && typeof integration.integration === 'object' && (integration.integration.name || integration.integration.integration_name)) ||
+                        integration.integration_name || integration.name || 'Not specified'
+                      )}
                     </div>
                   </div>
                   <div className="integrations-integration-desc">
@@ -369,15 +364,7 @@ export default function Integrations() {
           }}
           integration={integrationToConfigure}
           configData={configData}
-          onSave={async (configPayload) => {
-            await handleSaveConfigIntegration({
-              integrationFields: {},
-              platformFields: {
-                ...configPayload,
-                organization_id: user?.organization_id,
-              },
-            });
-          }}
+          onSave={handleSaveConfigIntegration}
           isSaving={isSavingConfig}
           mode="configure"
           onDelete={async (integration) => {
@@ -394,21 +381,29 @@ export default function Integrations() {
           }}
           isDeleting={isDeletingIntegration}
         />
-
-        {/* Add Integration Modal */}
-        <IntegrationModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          integration={null} // solo alta por ahora
-          onSave={async (data) => {
-            await handleSaveIntegration(data, null);
-            setIsModalOpen(false);
-          }}
-          existingIntegrations={integrations}
-          mode="add"
-        />
       </div>
-      
+
+      {/* Add Integration Modal */}
+      <IntegrationModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        integration={null}
+        onSave={async (data, onError) => {
+          try {
+            await handleCreateOrganizationPlatform(data);
+            setIsModalOpen(false);
+          } catch (error) {
+            if (error.response && error.response.data && onError) {
+              onError(error.response.data);
+            } else if (onError) {
+              onError({ general: ["An error occurred. Please try again."] });
+            }
+            throw error; // No cerrar modal si hay error
+          }
+        }}
+        existingIntegrations={integrations}
+        mode="add"
+      />
     </div>
   );
 }

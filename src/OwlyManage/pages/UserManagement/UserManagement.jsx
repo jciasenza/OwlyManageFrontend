@@ -376,13 +376,13 @@ export default function UserManagement() {
                             className={`user-mgmt-table-status ${
                               user.is_active ? "active" : "inactive"
                             }`}
-                            title={user.is_active ? "Desactivar" : "Activar"}
+                            title={user.is_active ? "Deactive" : "Activate"}
                             onClick={() =>
                               handleToggleActive(user.id, user.is_active)
                             }
                             style={{ position: "relative" }}
                           >
-                            {user.is_active ? "Activo" : "Inactivo"}
+                            {user.is_active ? "Active" : "Inactive"}
                           </button>
                         </td>
                         <td>
