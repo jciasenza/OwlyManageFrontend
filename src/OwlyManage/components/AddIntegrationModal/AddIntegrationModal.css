@@ -146,3 +146,24 @@
   color: #64748b;
   background: #f1f5f9;
 }
+
+/* Shared close button style (standardized across modals) */
+.user-level-modal-close-btn {
+  background: none;
+  border: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.user-level-modal-close-btn:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.user-level-modal-close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -13,13 +13,21 @@
   justify-content: space-between;
   align-items: center;
   margin: 0;
+  padding: 0 0 16px 0; /* similar spacing to user-level header */
+  border-bottom: 1px solid var(--border);
+}
+
+.user-mgmt-modal-title-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .user-mgmt-modal-title {
   font-size: 1.2rem;
   font-weight: 700;
   color: #1f2937;
-  margin-bottom: 1rem;
+  margin: 0;
 }
 .user-mgmt-modal-desc {
   font-size: 1rem;
@@ -72,130 +80,13 @@
   color: #4b5563;
 }
 
-.button-save {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  height: 2.5rem;
-  padding: 0.5rem 1rem;
-  transition: opacity 0.2s;
-  border: none;
-  outline: none;
-}
-
-.button-save:focus-visible {
-  box-shadow: 0 0 0 2px var(--ring), 0 0 0 4px var(--ring-offset);
-}
-.button-save:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
-.button-save:hover {
-  background-color: var(--primary-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-}
-.button-save svg {
-  pointer-events: none;
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-}
-
 .actions-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 1.5rem;
-}
-
-.button-cancel {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all 0.2s ease-in-out;
-  padding: 0.5rem 1rem;
-  height: 2.5rem;
-  border: 1px solid var(--input);
-  background-color: var(--background);
-  color: inherit;
-  outline: none;
+  gap: 1rem;
 }
 
-.button-cancel:hover {
-  background-color: var(--accent);
-  color: var(--accent-foreground);
-}
-
-.button-cancel:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--ring), 0 0 0 4px var(--ring-offset);
-}
-
-.button-cancel:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-.button-cancel svg {
-  pointer-events: none;
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-}
-
-.button-delete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all 0.2s ease-in-out;
-  padding: 0.5rem 1rem;
-  height: 2.5rem;
-  border: 1px solid var(--destructive);
-  background-color: var(--destructive);
-  color: var(--destructive-foreground);
-  outline: none;
-}
-
-.button-delete:hover {
-  opacity: 0.6;
-}
-
-.button-delete:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--ring), 0 0 0 4px var(--ring-offset);
-}
-
-.button-delete:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-.button-delete svg {
-  pointer-events: none;
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-}
-
-/* --- Overrides and additions to align with UserLevelModal --- */
 /* Overlay */
 .user-mgmt-modal-overlay {
   position: fixed;
@@ -239,9 +130,14 @@
 /* Actions layout similar to user-level modal */
 .actions-footer {
   display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.actions-footer-delete {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
 }
 
 /* Responsive adjustments */

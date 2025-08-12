@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { X, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, User as UserIcon } from "lucide-react";
 import "./UserModal.css";
-import customFetch from "../../../helpers/axios";
 import Combobox from "../Combobox/Combobox";
 import { UserContext } from "../../../UserContext";
+import ButtonClose from "../ButtonClose/ButtonClose";
+import ButtonDelete from "../ButtonDelete/ButtonDelete";
+import ButtonSave from "../ButtonSave/ButtonSave";
+import ButtonCancel from "../ButtonCancel/ButtonCancel";
 
 export default function UserModal({
   isOpen,
@@ -17,8 +20,11 @@ export default function UserModal({
 }) {
   // Align with rest of app: context may be the user object or an object with { user, access }
   const userCtx = React.useContext(UserContext);
-  const accessToken = userCtx?.access || userCtx?.user?.access || userCtx?.token;
-  const currentUserOrganization = userCtx?.organization || userCtx?.user?.organization_id || userCtx?.organization_id;
+  // const accessToken = userCtx?.access || userCtx?.user?.access || userCtx?.token;
+  const currentUserOrganization =
+    userCtx?.organization ||
+    userCtx?.user?.organization_id ||
+    userCtx?.organization_id;
 
   const [showPassword, setShowPassword] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -29,17 +35,14 @@ export default function UserModal({
       username: "",
       password: "",
       level: user?.level ?? "",
-      organization_id: currentUserOrganization?.id || currentUserOrganization || "",
+      organization_id:
+        currentUserOrganization?.id || currentUserOrganization || "",
       is_active: true,
       date_joined: "",
       is_staff: false,
       tokenLimit: 1000,
     };
   });
-
-
-
-
 
   // Actualiza el nivel si cambia el usuario (edición)
   useEffect(() => {
@@ -54,7 +57,8 @@ export default function UserModal({
   // Actualiza tokenLimit automáticamente al cambiar el nivel
   useEffect(() => {
     if (tokenLimits && formData.level) {
-      const limit = tokenLimits[formData.level] ?? tokenLimits[String(formData.level)];
+      const limit =
+        tokenLimits[formData.level] ?? tokenLimits[String(formData.level)];
       if (limit != null) {
         setFormData((prev) => ({
           ...prev,
@@ -82,7 +86,8 @@ export default function UserModal({
           username: user.username || "",
           password: "",
           level: user.level || "level_1",
-          organization_id: currentUserOrganization?.id || currentUserOrganization || "",
+          organization_id:
+            currentUserOrganization?.id || currentUserOrganization || "",
           is_active: user.is_active !== undefined ? user.is_active : true,
           date_joined: user.date_joined || "",
           is_staff: user.is_staff === true,
@@ -95,7 +100,8 @@ export default function UserModal({
           username: "",
           password: "",
           level: "level_1",
-          organization_id: currentUserOrganization?.id || currentUserOrganization || "",
+          organization_id:
+            currentUserOrganization?.id || currentUserOrganization || "",
           is_active: true,
           date_joined: "",
           is_staff: false,
@@ -135,8 +141,9 @@ export default function UserModal({
 
     try {
       // Usar la organización del usuario logueado
-      const organizationId = currentUserOrganization?.id || currentUserOrganization || null;
-      
+      const organizationId =
+        currentUserOrganization?.id || currentUserOrganization || null;
+
       const dataToSave = {
         name: formData.name,
         email: formData.email,
@@ -147,7 +154,6 @@ export default function UserModal({
         tokenLimit: formData.tokenLimit,
         organization: organizationId,
       };
-      
 
       // Solo incluir password si es creación
       if (!user) {
@@ -221,23 +227,11 @@ export default function UserModal({
               }}
             >
               {/* Botón X para cerrar */}
-              <button
+              <ButtonClose
                 onClick={() => setShowDeleteModal(false)}
-                style={{
-                  position: "absolute",
-                  top: 12,
-                  right: 14,
-                  background: "none",
-                  border: "none",
-                  fontSize: 20,
-                  color: "#888",
-                  cursor: "pointer",
-                  zIndex: 2,
-                }}
-                aria-label="Cerrar advertencia"
-              >
-                <X size={22} />
-              </button>
+                ariaLabel="Cerrar advertencia"
+                style={{ position: "absolute", top: 12, right: 14, zIndex: 2 }}
+              />
               <div style={{ fontWeight: 600, fontSize: 18, marginBottom: 12 }}>
                 Delete user{" "}
                 <b>{formData.name || user?.name || user?.username}</b>?
@@ -249,77 +243,37 @@ export default function UserModal({
               <div
                 style={{ display: "flex", gap: 16, justifyContent: "center" }}
               >
-                <button
-                  className="button-save"
-                  style={{
-                    background: "#f3f4f6",
-                    color: "#222",
-                    border: "1px solid #ccc",
-                  }}
+                <ButtonCancel
                   onClick={() => setShowDeleteModal(false)}
                   disabled={isDeleting}
-                  aria-label="Cancel"
-                >
-                  Cancel
-                </button>
-                <button
-                  className="button-delete"
+                  ariaLabel="Cancel"
+                />
+                <ButtonDelete
                   onClick={handleConfirmDelete}
                   disabled={isDeleting}
-                  aria-label="Delete user"
+                  ariaLabel="Delete user"
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
-                </button>
+                </ButtonDelete>
               </div>
             </div>
           </div>
         )}
         {/* Modal Header */}
-        <div className="flex justify-between items-center mb-6 user-mgmt-modal-header">
-          {user && (
-            <div className="bg-gray-50 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <div
-                  className="user-avatar"
-                  style={{ backgroundColor: "hsl(262, 83%, 95%)" }}
-                >
-                  <span
-                    className="font-semibold"
-                    style={{ color: "var(--primary)" }}
-                  >
-                    {user.name?.charAt(0) || "U"}
-                  </span>
-                </div>
-                <div>
-                  <p
-                    className="owly-user-management-name"
-                    style={{ fontWeight: "bold", fontSize: "1rem" }}
-                  >
-                    {user.name}
-                  </p>
-                  <p
-                    className="owly-user-management-email"
-                    style={{ fontSize: "0.8rem", color: "rgb(28 28 28)" }}
-                  >
-                    {user.email}
-                  </p>
-                </div>
-              </div>
-            </div>
+        <div className="user-mgmt-modal-header">
+          <div className="user-mgmt-modal-title-section">
+            <UserIcon size={20} aria-hidden="true" stroke="var(--primary)" />
+            <h2 className="user-mgmt-modal-title">
+              {user ? "Edit user" : "Add new user"}
+            </h2>
+          </div>
+          {!showDeleteModal && (
+            <ButtonClose
+              onClick={onClose}
+              ariaLabel="Close"
+              disabled={isSubmitting || isDeleting}
+            />
           )}
-          <button
-            onClick={onClose}
-            style={{
-              background: "none",
-              border: "none",
-              fontSize: 28,
-              color: "#888",
-              zIndex: 200,
-            }}
-            disabled={isSubmitting || isDeleting}
-          >
-            <X size={24} />
-          </button>
         </div>
 
         {/* Modal Content */}
@@ -509,7 +463,9 @@ export default function UserModal({
                 style={{ border: "none", color: "#222", fontWeight: 600 }}
               >
                 {(() => {
-                  const val = tokenLimits?.[formData.level] ?? tokenLimits?.[String(formData.level)];
+                  const val =
+                    tokenLimits?.[formData.level] ??
+                    tokenLimits?.[String(formData.level)];
                   return val != null ? val : "0";
                 })()}
               </div>
@@ -551,41 +507,35 @@ export default function UserModal({
           </div>
 
           {/* Modal Footer */}
-          <div className="actions-footer">
-            <button
-              type="button"
-              onClick={onClose}
-              className="button-cancel"
-              disabled={isSubmitting || isDeleting}
-            >
-              Cancel
-            </button>
+          <div className="actions-footer-delete">
             {user && (
-              <button
-                type="button"
-                className="button-delete"
+              <ButtonDelete
                 onClick={handleDelete}
                 disabled={isSubmitting || isDeleting}
                 style={{ marginRight: 8 }}
               >
                 {isDeleting ? "Deleting..." : "Delete"}
-              </button>
+              </ButtonDelete>
             )}
-            <button
-              type="submit"
-              className="button-save"
-              disabled={
-                isSubmitting || isDeleting || !formData.name || !formData.email
-              }
-            >
-              <span>
-                {isSubmitting
-                  ? "Saving..."
-                  : user
-                  ? "Save Changes"
-                  : "Create User"}
-              </span>
-            </button>
+            <div className="actions-footer">
+              <ButtonCancel
+                onClick={onClose}
+                ariaLabel="Cancel"
+                disabled={isSubmitting || isDeleting}
+              />
+              <ButtonSave
+                type="submit"
+                ariaLabel="Save"
+                isEdit={!!user}
+                isLoading={isSubmitting}
+                disabled={
+                  isSubmitting ||
+                  isDeleting ||
+                  !formData.name ||
+                  !formData.email
+                }
+              />
+            </div>
           </div>
         </form>
       </div>

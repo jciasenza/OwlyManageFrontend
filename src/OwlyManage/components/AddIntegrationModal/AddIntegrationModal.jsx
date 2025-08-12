@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { X, ArrowRight, ArrowLeft, CheckCircle2, Search, Puzzle, Globe } from "lucide-react";
+import { ArrowRight, ArrowLeft, CheckCircle2, Search, Puzzle, Globe } from "lucide-react";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import "./AddIntegrationModal.css";
+import ButtonClose from "../ButtonClose/ButtonClose";
 
 // Utilities to enrich the integration cards with brand-like gradients
 const hashString = (s = "") => {
@@ -189,10 +190,8 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
     <div className="aimodal-overlay" role="dialog" aria-modal="true">
       <div className="aimodal">
         <div className="aimodal-header">
-          <div className="aimodal-title">Add Integration</div>
-          <button className="icon-btn" aria-label="Close" onClick={onClose}>
-            <X size={18} />
-          </button>
+          <div className="aimodal-title">New Integration</div>
+          <ButtonClose ariaLabel="Close" onClick={onClose} />
         </div>
 
         <div className="aimodal-steps">

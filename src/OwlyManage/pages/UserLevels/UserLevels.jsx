@@ -8,6 +8,7 @@ import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import "../../components/UserStatCard/UserStatCard.css";
 import { UserContext } from "../../../UserContext";
+import Button from "../../components/Button/Button";
 
 export default function UserLevels() {
   const [levels, setLevels] = useState([]);
@@ -158,16 +159,16 @@ export default function UserLevels() {
             Manage user levels and token limits
           </p>
         </div>
-        <button
-          className="user-levels-action-btn user-levels-action-btn-primary"
+        <Button
+          variant="primary"
           onClick={() => {
             setSelectedLevel(null);
             setIsLevelModalOpen(true);
           }}
+          leftIcon={<Plus size={16} />}
         >
-          <Plus size={16} />
-          <span>New Level</span>
-        </button>
+          New Level
+        </Button>
       </div>
 
       {/* Stats Cards */}

@@ -4,6 +4,7 @@ import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import { Search, ChevronLeft, ChevronRight, ArrowUpDown } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 import "./Usage.css";
+import Button from "../../components/Button/Button";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -254,14 +255,13 @@ export default function AllUsersTable({ onBack, agentId }) {
                   Showing {((page - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(page * ITEMS_PER_PAGE, pagination.count)} of {pagination.count} entries
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="user-mgmt-action-btn"
-                    style={{ opacity: page === 1 ? 0.5 : 1 }}
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
+                    leftIcon={<ChevronLeft size={16} />}
+                  />
                   <div style={{ 
                     display: 'flex', 
                     alignItems: 'center', 
@@ -271,14 +271,13 @@ export default function AllUsersTable({ onBack, agentId }) {
                   }}>
                     Page {page} of {totalPages}
                   </div>
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                     disabled={page === totalPages}
-                    className="user-mgmt-action-btn"
-                    style={{ opacity: page === totalPages ? 0.5 : 1 }}
-                  >
-                    <ChevronRight size={16} />
-                  </button>
+                    leftIcon={<ChevronRight size={16} />}
+                  />
                 </div>
               </div>
             )}

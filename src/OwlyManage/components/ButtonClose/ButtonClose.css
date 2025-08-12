@@ -1,0 +1,28 @@
+.user-modal-close-btn {
+  background: none;
+  border: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0; /* avoid extra height that can make icon look larger */
+}
+
+.user-modal-close-btn:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.user-modal-close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Ensure the icon renders as a single block without inline gaps */
+.user-modal-close-btn svg {
+  display: block;
+}

@@ -29,31 +29,6 @@
   line-height: 1.5;
 }
 
-.access-tools-action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 14px;
-  transition: all 0.2s ease;
-  border: none;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.access-tools-action-btn-primary {
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-}
-
-.access-tools-action-btn-primary:hover {
-  background-color: var(--primary);
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
 .access-tools-stats {
   margin-bottom: 32px;
 }

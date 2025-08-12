@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useContext } from "react";
-import { X, Save, Trash2, Star } from "lucide-react";
+import { X, Star } from "lucide-react";
 import "./UserLevelModal.css";
 import { UserContext } from "../../../UserContext";
+import ButtonDelete from "../ButtonDelete/ButtonDelete";
+import ButtonCancel from "../ButtonCancel/ButtonCancel";
+import ButtonSave from "../ButtonSave/ButtonSave";
 
 export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelete }) {
   const userCtx = useContext(UserContext);
@@ -241,36 +244,25 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
             )}
           </div>
 
-          <div className="user-level-modal-actions">
+          <div className={`user-level-modal-actions ${level ? "has-delete" : ""}`}>
             {level && (
-              <button
-                type="button"
+              <ButtonDelete
                 onClick={() => setShowDeleteConfirm(true)}
-                className="user-level-modal-btn user-level-modal-btn-danger"
                 disabled={isLoading}
+                ariaLabel="Delete user level"
               >
-                <Trash2 size={16} />
                 Delete
-              </button>
+              </ButtonDelete>
             )}
             
             <div className="user-level-modal-actions-right">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="user-level-modal-btn user-level-modal-btn-secondary"
-                disabled={isLoading}
-              >
-                Cancel
-              </button>
-              <button
+              <ButtonCancel onClick={handleClose} disabled={isLoading} />
+              <ButtonSave
                 type="submit"
-                className="user-level-modal-btn user-level-modal-btn-primary"
+                isEdit={!!level}
+                isLoading={isLoading}
                 disabled={isLoading}
-              >
-                <Save size={16} />
-                {isLoading ? "Saving..." : level ? "Update" : "Create"}
-              </button>
+              />
             </div>
           </div>
         </form>
@@ -285,20 +277,17 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
                 Users with this level may be affected.
               </p>
               <div className="user-level-confirm-actions">
-                <button
+                <ButtonCancel
                   onClick={() => setShowDeleteConfirm(false)}
-                  className="user-level-modal-btn user-level-modal-btn-secondary"
                   disabled={isLoading}
-                >
-                  Cancel
-                </button>
-                <button
+                />
+                <ButtonDelete
                   onClick={handleDelete}
-                  className="user-level-modal-btn user-level-modal-btn-danger"
                   disabled={isLoading}
+                  ariaLabel="Confirm delete user level"
                 >
                   {isLoading ? "Deleting..." : "Delete"}
-                </button>
+                </ButtonDelete>
               </div>
             </div>
           </div>

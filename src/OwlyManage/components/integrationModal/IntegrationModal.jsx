@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useContext } from "react";
-import { X } from "lucide-react";
 import "./IntegrationModal.css";
 import customFetch from "../../../helpers/axios";
 import { UserContext } from "../../../UserContext";
 import Combobox from "../Combobox/Combobox";
+import ButtonClose from "../ButtonClose/ButtonClose";
+import ButtonDelete from "../ButtonDelete/ButtonDelete";
+import ButtonCancel from "../ButtonCancel/ButtonCancel";
+import ButtonSave from "../ButtonSave/ButtonSave";
+import { Plug } from "lucide-react";
 
 export default function IntegrationModal({
   isOpen,
@@ -14,6 +18,8 @@ export default function IntegrationModal({
   configData = null,
   isSaving = false,
   existingIntegrations = [],
+  onDelete = null,
+  isDeleting = false,
 }) {
   const [formData, setFormData] = useState({
     is_active: true,
@@ -27,6 +33,7 @@ export default function IntegrationModal({
   const [fieldErrors, setFieldErrors] = useState({});
   const [platformList, setPlatformList] = useState([]); // options for combobox
   const [loadingPlatforms, setLoadingPlatforms] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const user = useContext(UserContext);
 
   // Obtener token del contexto o de la cookie
@@ -52,99 +59,61 @@ export default function IntegrationModal({
       return null;
     })();
 
-  // En modo add: cargar catálogo de integraciones y deshabilitar las ya integradas
+  // En modo add: cargar opciones del dropdown
   useEffect(() => {
-    if (!token) return;
+    if (!token || mode !== "add") return;
 
-    const fetchOptions = async () => {
+    const fetchDropdownOptions = async () => {
       setLoadingPlatforms(true);
       try {
-        // Helpers
-        const normalizeList = (data) =>
-          Array.isArray(data?.results)
-            ? data.results
-            : Array.isArray(data)
-            ? data
-            : [];
-
-        // 1) Catálogo completo de integraciones
-        const respAll = await customFetch.get(
-          "/api/integrations/integration/",
+        const response = await customFetch.get(
+          "/api/integrations/integration/dropdown/",
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        const allIntegrations = normalizeList(respAll.data);
-
-        // 2) Plataformas ya configuradas (para cruzar por id o nombre)
-        const respConfigured = await customFetch.get(
-          "/api/integrations/organization_platform/",
-          { headers: { Authorization: `Bearer ${token}` } }
+        
+        const integrations = response.data.results || response.data || [];
+        
+        // Crear sets de IDs y nombres de integraciones existentes
+        const existingArray = Array.isArray(existingIntegrations) ? existingIntegrations : [];
+        const existingIds = new Set(
+          existingArray
+            .map((i) => i.integration?.id || i.integration)
+            .filter((id) => id !== undefined && id !== null)
         );
-        const configured = normalizeList(respConfigured.data);
-        const configuredIds = new Set(
-          configured
-            .map((c) => c.integration || c.integration_id)
-            .filter((v) => v !== undefined && v !== null)
-            .map((v) => (typeof v === "object" && v.id ? v.id : v))
-        );
-
-        const existingArray = Array.isArray(existingIntegrations)
-          ? existingIntegrations
-          : [];
         const existingNames = new Set(
           existingArray
-            .map((i) => i.integration_name || i.name || i.display_name)
+            .map((i) => 
+              i.integration?.name || 
+              i.integration_name || 
+              i.name || 
+              i.display_name
+            )
             .filter(Boolean)
             .map((s) => String(s).trim().toLowerCase())
         );
-        const existingIds = new Set(
-          existingArray
-            .map((i) => i.id)
-            .filter((id) => id !== undefined && id !== null)
-        );
-
-        // 3) Construir opciones; deshabilitar si ya existe por id o por nombre
-        let options = allIntegrations.map((it) => {
-          const label =
-            it.display_name || it.name || it.integration_name || "Sin nombre";
-          const byId = configuredIds.has(it.id) || existingIds.has(it.id);
+        
+        // Construir opciones para el dropdown
+        const options = integrations.map((integration) => {
+          const label = integration.display_name || integration.name || "Sin nombre";
+          const byId = existingIds.has(integration.id);
           const byName = existingNames.has(String(label).trim().toLowerCase());
           return {
-            value: (it.id ?? it.value)?.toString(),
+            value: integration.id?.toString() || integration.name,
             label,
-            disabled: byId || byName,
+            disabled: byId || byName, // Deshabilitar si ya existe
           };
         });
-
-        // Fallback: si el catálogo vino vacío, usar organization_platform como fuente para mostrar opciones
-        if (!options.length) {
-          options = configured.map((c) => {
-            const label =
-              c.name ||
-              c.integration_name ||
-              (c.integration &&
-                (c.integration.display_name || c.integration.name)) ||
-              "Sin nombre";
-            const id = c.integration && (c.integration.id ?? c.integration);
-            const byId = id ? configuredIds.has(id) : false;
-            const byName = existingNames.has(String(label).toLowerCase());
-            return {
-              value: (id ?? c.id ?? label).toString(),
-              label,
-              disabled: byId || byName,
-            };
-          });
-        }
-
+        
         setPlatformList(options);
       } catch (error) {
-        console.error("Error cargando integraciones/plataformas:", error);
+        console.error("Error fetching integration dropdown:", error);
         setPlatformList([]);
       } finally {
         setLoadingPlatforms(false);
       }
     };
 
-    if (mode === "add") fetchOptions();
+    fetchDropdownOptions();
   }, [token, mode, existingIntegrations]);
 
   useEffect(() => {
@@ -171,10 +140,21 @@ export default function IntegrationModal({
         platform: configData.platform || "",
       }));
     }
+    
+    // Limpiar errores al abrir el modal
+    setFieldErrors({});
   }, [isOpen, mode, configData, integration, platformList]);
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    // Limpiar error del campo cuando el usuario empieza a escribir
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
   const validateConfigFields = () => {
@@ -190,24 +170,66 @@ export default function IntegrationModal({
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     // Validar campos config en ambos modos
     if (!validateConfigFields()) return;
-    if (mode === "add") {
-      onSave(formData);
-    } else {
-      // Solo pasar campos de config en configure
-      const configPayload = {
-        base_url: formData.base_url,
-        secret_key: formData.secret_key,
-        client_id: formData.client_id,
-        callback_url: formData.callback_url,
-        others_url: formData.others_url,
-      };
-      onSave(configPayload);
+    
+    // Función para manejar errores del backend
+    const handleBackendErrors = (errorData) => {
+      const backendErrors = {};
+      
+      // Si errorData es un objeto con campos de error
+      if (typeof errorData === 'object' && errorData !== null) {
+        Object.keys(errorData).forEach(field => {
+          if (field === 'non_field_errors') {
+            // Errores generales (restricciones de modelo, etc.)
+            if (Array.isArray(errorData[field]) && errorData[field].length > 0) {
+              backendErrors.general = [errorData[field][0]];
+            }
+          } else if (Array.isArray(errorData[field]) && errorData[field].length > 0) {
+            // Tomar solo el primer mensaje de error de campos específicos
+            backendErrors[field] = [errorData[field][0]];
+          } else if (typeof errorData[field] === 'string') {
+            backendErrors[field] = [errorData[field]];
+          }
+        });
+      }
+      
+      // Si no se pudieron procesar los errores del backend, mostrar error genérico
+      if (Object.keys(backendErrors).length === 0) {
+        backendErrors.general = ['An error occurred. Please try again.'];
+      }
+      
+      setFieldErrors(backendErrors);
+    };
+    
+    try {
+      if (mode === "add") {
+        await onSave(formData, handleBackendErrors);
+        onClose();
+      } else {
+        // Solo pasar campos de config en configure
+        const configPayload = {
+          base_url: formData.base_url,
+          secret_key: formData.secret_key,
+          client_id: formData.client_id,
+          callback_url: formData.callback_url,
+          others_url: formData.others_url,
+        };
+        await onSave(configPayload, handleBackendErrors);
+        onClose();
+      }
+    } catch (error) {
+      // Si onSave rechaza la promesa, no cerrar el modal
+      console.error('Error saving:', error);
     }
-    onClose();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!onDelete) return;
+    await onDelete(integration);
+    setShowDeleteConfirm(false);
   };
 
   if (!isOpen) return null;
@@ -216,23 +238,20 @@ export default function IntegrationModal({
     <div className="integration-modal-overlay">
       <div className="integration-modal">
         <div className="integration-modal-header">
-          <div className="integration-modal-title">
-            {mode === "add" ? "Add Integration" : `Configure Integration`}
+          <div className="integration-modal-title-section">
+            <Plug size={20} aria-hidden="true" stroke="var(--primary)" />
+            <div className="integration-modal-title">
+              {mode === "add" ? "Add Integration" : `Configure Integration`}
+            </div>
           </div>
-          <button
-            onClick={onClose}
-            className="integration-modal-close"
-            aria-label="Close"
-          >
-            <X size={22} />
-          </button>
+          <ButtonClose onClick={onClose} ariaLabel="Close"/>
         </div>
         <form onSubmit={handleSubmit} className="integration-modal-form">
           {/* Platform field en modo configure - en la parte superior */}
           {mode === "configure" && (
             <div className="integration-modal-field">
               <label style={{ fontWeight: "bold" }}>
-                Platform: {integration?.display_name || "Sin nombre"}
+                Integration: {configData?.integration?.name || "It doesn't have any integration"}
               </label>
             </div>
           )}
@@ -359,23 +378,43 @@ export default function IntegrationModal({
               style={{ fontFamily: "monospace", resize: "vertical" }}
             />
           </div>
-          <div className="integration-modal-actions">
-            <button
-              type="button"
-              onClick={onClose}
-              className="integration-modal-btn"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="integration-modal-btn integration-modal-btn-primary"
-              disabled={isSaving}
-            >
-              {isSaving ? "Saving..." : "Save"}
-            </button>
+          <div className={`integration-modal-actions ${mode === "configure" && onDelete ? "has-delete" : ""}`}>
+            {mode === "configure" && onDelete && (
+              <ButtonDelete
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={isSaving || isDeleting}
+                ariaLabel="Delete integration"
+              >
+                Delete
+              </ButtonDelete>
+            )}
+            <div className="integration-modal-actions-right">
+              <ButtonCancel onClick={onClose} disabled={isSaving || isDeleting} />
+              <ButtonSave
+                type="submit"
+                isEdit={mode === "configure"}
+                isLoading={isSaving}
+                disabled={isSaving || isDeleting}
+              />
+            </div>
           </div>
         </form>
+        {showDeleteConfirm && (
+          <div className="integration-delete-overlay" role="dialog" aria-modal="true">
+            <div className="integration-delete-dialog">
+              <h3 className="integration-delete-title">Delete integration</h3>
+              <p className="integration-delete-message">
+                Are you sure you want to delete this integration? This action cannot be undone.
+              </p>
+              <div className="integration-delete-actions">
+                <ButtonCancel onClick={() => setShowDeleteConfirm(false)} disabled={isDeleting} />
+                <ButtonDelete onClick={handleConfirmDelete} disabled={isDeleting}>
+                  {isDeleting ? "Deleting..." : "Delete"}
+                </ButtonDelete>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
