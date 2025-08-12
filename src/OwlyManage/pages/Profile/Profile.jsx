@@ -9,9 +9,13 @@ import {
   Repeat,
   Puzzle,
   Calendar,
+  Settings,
+  ExternalLink,
 } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 import UserModal from "../../components/userModal/UserModal";
+import AddIntegrationModal from "../../components/AddIntegrationModal/AddIntegrationModal";
+import EditIntegrationModal from "../../components/EditIntegrationModal/EditIntegrationModal";
 import "./Profile.css";
 import { UserContext } from "../../../UserContext";
 import customFetch from "../../../helpers/axios";
@@ -76,7 +80,12 @@ export default function Profile() {
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
+  const [userIntegrations, setUserIntegrations] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAddIntegrationOpen, setIsAddIntegrationOpen] = useState(false);
+  const [updatingIntegrationIds, setUpdatingIntegrationIds] = useState([]);
+  const [isEditIntegrationOpen, setIsEditIntegrationOpen] = useState(false);
+  const [integrationToEdit, setIntegrationToEdit] = useState(null);
 
   // Handler para guardar cambios de perfil
   const handleSaveProfile = async (dataToSave) => {
@@ -100,8 +109,43 @@ export default function Profile() {
       );
       setIsModalOpen(false);
     } catch (e) {
-      alert("Error al actualizar perfil");
-      console.error("Error PATCH perfil:", e?.response || e);
+      alert("Error updating profile");
+      console.error("Error PATCH profile:", e?.response || e);
+    }
+  };
+
+  const openEditIntegration = (integration) => {
+    setIntegrationToEdit(integration);
+    setIsEditIntegrationOpen(true);
+  };
+
+  // Confirm before toggling activation state using the status pill
+  const confirmToggle = async (integration) => {
+    const targetState = !integration.is_active;
+    const actionText = targetState ? 'activate' : 'deactivate';
+    const ok = window.confirm(`Are you sure you want to ${actionText} this integration?`);
+    if (!ok) return;
+    await toggleIntegrationActive(integration);
+  };
+
+  // Toggle active state of a user integration
+  const toggleIntegrationActive = async (integration) => {
+    try {
+      setUpdatingIntegrationIds((prev) => [...prev, integration.id]);
+      const headers = user && user.access
+        ? { headers: { Authorization: `Bearer ${user.access}` } }
+        : {};
+      await customFetch.patch(
+        `/api/user-integrations/${integration.id}/`,
+        { is_active: !integration.is_active },
+        headers
+      );
+      await reloadUserIntegrations();
+    } catch (e) {
+      console.error("Failed to update integration status:", e?.response || e);
+      alert("Failed to update integration status");
+    } finally {
+      setUpdatingIntegrationIds((prev) => prev.filter((id) => id !== integration.id));
     }
   };
 
@@ -146,9 +190,24 @@ export default function Profile() {
       }
     };
 
+    const fetchUserIntegrations = async () => {
+      try {
+        const headers = user && user.access
+          ? { headers: { Authorization: `Bearer ${user.access}` } }
+          : {};
+        const response = await customFetch.get("/api/user-integrations/", headers);
+        const normalized = normalizeApiResponse(response.data);
+        setUserIntegrations(normalized.results || []);
+      } catch (error) {
+        console.error("Failed to fetch user integrations:", error);
+        setUserIntegrations([]);
+      }
+    };
+
     if (user && user.access) {
       fetchUsers();
       fetchLevelsAndTokenLimits();
+      fetchUserIntegrations();
     }
   }, [user]);
 
@@ -167,6 +226,25 @@ export default function Profile() {
     // Hook para actualizar Account Activity desde backend cuando haya endpoint
     // const days = parseInt(val);
     // fetchAccountActivity(days);
+  };
+
+  // Abrir modal para agregar integración
+  const handleAddIntegration = () => {
+    setIsAddIntegrationOpen(true);
+  };
+
+  // Recargar integraciones del usuario (para usar luego de crear una nueva)
+  const reloadUserIntegrations = async () => {
+    try {
+      const headers = user && user.access
+        ? { headers: { Authorization: `Bearer ${user.access}` } }
+        : {};
+      const response = await customFetch.get("/api/user-integrations/", headers);
+      const normalized = normalizeApiResponse(response.data);
+      setUserIntegrations(normalized.results || []);
+    } catch (error) {
+      console.error("Failed to reload user integrations:", error);
+    }
   };
 
   // Integración real con backend para Account Activity
@@ -218,7 +296,7 @@ export default function Profile() {
               className="profile-avatar"
               role="button"
               tabIndex={0}
-              title="Editar perfil"
+              title="Edit profile"
               data-tooltip="Edit my profile"
               onClick={() => setIsModalOpen(true)}
               onKeyDown={(e) => {
@@ -233,7 +311,7 @@ export default function Profile() {
             </div>
             <div className="profile-info-main">
               <h2 style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                {currentUser.name || currentUser.username || "Usuario"}
+                {currentUser.name || currentUser.username || "User"}
                 {/* Badge de nivel: nombre y tokens */}
                 {currentUser.level &&
                   (() => {
@@ -270,22 +348,22 @@ export default function Profile() {
               {/* Campos extra */}
               <div className="profile-extra-info">
                 <span>
-                  <b>Creado:</b>{" "}
+                  <b>Created:</b>{" "}
                   {currentUser.date_joined
                     ? new Date(currentUser.date_joined).toLocaleString()
                     : "-"}
                 </span>
                 <span>
-                  <b>Activo:</b> {currentUser.is_active ? "Sí" : "No"}
+                  <b>Active:</b> {currentUser.is_active ? "Yes" : "No"}
                 </span>
                 <span>
-                  <b>Staff:</b> {currentUser.is_staff ? "Sí" : "No"}
+                  <b>Staff:</b> {currentUser.is_staff ? "Yes" : "No"}
                 </span>
                 <span>
-                  <b>Superuser:</b> {currentUser.is_superuser ? "Sí" : "No"}
+                  <b>Superuser:</b> {currentUser.is_superuser ? "Yes" : "No"}
                 </span>
                 <span>
-                  <b>Organización:</b>{" "}
+                  <b>Organization:</b>{" "}
                   {currentUser.organization_id.name
                     ? currentUser.organization_id.name
                     : "-"}
@@ -440,6 +518,134 @@ export default function Profile() {
             })()}
           </div>
         </div>
+
+        {/* Platform Integrations */}
+        <div className="platform-integrations">
+          <div className="platform-integrations-header">
+            <div className="platform-integrations-title">
+              <Settings size={18} /> <span>Platform Integrations</span>
+            </div>
+            <button className="add-integration-btn" onClick={handleAddIntegration}>
+              Add integration
+            </button>
+          </div>
+          {userIntegrations.length > 0 ? (
+            <div className="integrations-grid">
+              {userIntegrations.map((integration) => (
+                <div 
+                  key={integration.id} 
+                  className={`integration-card ${integration.is_active ? 'active' : 'inactive'}`}
+                >
+                  <div className="integration-header">
+                    <div
+                      className="integration-platform"
+                      onClick={() => openEditIntegration(integration)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openEditIntegration(integration);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      title="Edit username or tools"
+                      aria-label="Edit integration"
+                    >
+                      <ExternalLink size={16} />
+                      <span>{integration.integration?.name || 'Unknown Platform'}</span>
+                    </div>
+                    <button
+                      className={`integration-status ${integration.is_active ? 'active' : 'inactive'}`}
+                      onClick={() => confirmToggle(integration)}
+                      disabled={updatingIntegrationIds.includes(integration.id)}
+                      title={integration.is_active ? 'Click to deactivate' : 'Click to activate'}
+                      aria-pressed={integration.is_active}
+                    >
+                      {updatingIntegrationIds.includes(integration.id)
+                        ? 'Updating…'
+                        : integration.is_active
+                        ? 'Active'
+                        : 'Inactive'}
+                    </button>
+                  </div>
+                  <div className="integration-details">
+                    <div className="integration-username">
+                      <span className="label">Username in platform:</span>
+                      <span className="value">{integration.external_user_id}</span>
+                    </div>
+                    {/* Selected tools */}
+                    <div
+                      className="integration-tools-count clickable"
+                      onClick={() => openEditIntegration(integration)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openEditIntegration(integration);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      title="Edit selected tools"
+                      aria-label="Edit selected tools"
+                      style={{ marginTop: 6 }}
+                    >
+                      <div className="tools-pill" title="Number of selected tools">
+                        <Puzzle size={14} />
+                        <span>
+                          {Array.isArray(integration.tools_selected)
+                            ? integration.tools_selected.length
+                            : Array.isArray(integration.selected_tools)
+                            ? integration.selected_tools.length
+                            : 0} tools selected
+                        </span>
+                      </div>
+                    </div>
+                    {/* Available tools */}
+                    <div
+                      className="integration-tools-count clickable"
+                      onClick={() => openEditIntegration(integration)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openEditIntegration(integration);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      title="Edit available tools"
+                      aria-label="Edit available tools"
+                      style={{ marginTop: 6 }}
+                    >
+                      <div className="tools-pill" title="Number of available tools">
+                        <Puzzle size={14} />
+                        <span>
+                          {(integration.allowed_tools || []).length} tools available
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="no-integrations">
+              <p>No platform integrations configured yet.</p>
+            </div>
+          )}
+        </div>
+        <AddIntegrationModal
+          isOpen={isAddIntegrationOpen}
+          onClose={() => setIsAddIntegrationOpen(false)}
+          user={user}
+          onAdded={reloadUserIntegrations}
+        />
+        <EditIntegrationModal
+          isOpen={isEditIntegrationOpen}
+          onClose={() => setIsEditIntegrationOpen(false)}
+          user={user}
+          userIntegration={integrationToEdit}
+          onEdited={reloadUserIntegrations}
+        />
         <UserModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}

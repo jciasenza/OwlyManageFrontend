@@ -202,18 +202,18 @@ export default function UserLevels() {
       <div className="user-levels-table-section">
         <div className="user-levels-table-header">
           <div className="text-2xl font-semibold leading-none tracking-tight">
-            User Levels
+            Levels
           </div>
 
           <div className="user-levels-searchbar">
             <div className="user-levels-searchbar-input-wrapper">
-              <Search className="user-levels-searchbar-icon" size={16} />
+              <Search className="user-levels-searchbar-icon p-2" size={12} />
               <input
                 type="text"
                 placeholder="Search levels..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="user-levels-filter-select pl-10"
+                className="user-levels-filter-select px-10"
               />
             </div>
 

@@ -4,12 +4,13 @@
   min-height: 100vh;
   background: var(--background);
   width: 100%;
-  height: 100vh;
 }
 
 .owly-manage-main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* Permitir scroll vertical en el área principal */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
