@@ -202,7 +202,7 @@ export default function UserLevels() {
       <div className="user-levels-table-section">
         <div className="user-levels-table-header">
           <div className="text-2xl font-semibold leading-none tracking-tight">
-            User Levels
+            Levels
           </div>
 
           <div className="user-levels-searchbar">

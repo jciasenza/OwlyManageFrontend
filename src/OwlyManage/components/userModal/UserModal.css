@@ -98,7 +98,9 @@
   opacity: 0.5;
 }
 .button-save:hover {
-  opacity: 0.6;
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
 }
 .button-save svg {
   pointer-events: none;
@@ -191,4 +193,67 @@
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
+}
+
+/* --- Overrides and additions to align with UserLevelModal --- */
+/* Overlay */
+.user-mgmt-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+/* Modal container (override) */
+.user-mgmt-modal {
+  background-color: var(--card);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  animation: modal-slide-in 0.2s ease-out;
+}
+
+/* Keyframes */
+@keyframes modal-slide-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Actions layout similar to user-level modal */
+.actions-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .user-mgmt-modal-overlay {
+    padding: 10px;
+  }
+  .user-mgmt-modal {
+    max-height: 95vh;
+  }
+  .actions-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

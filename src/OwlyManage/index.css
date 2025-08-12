@@ -3,6 +3,7 @@
 :root {
   /* Violet color palette */
   --primary: hsl(262, 83%, 58%);
+  --primary-hover: hsl(262, 83%, 52%);
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(270, 20%, 95%);
   --secondary-foreground: hsl(262, 20%, 20%);

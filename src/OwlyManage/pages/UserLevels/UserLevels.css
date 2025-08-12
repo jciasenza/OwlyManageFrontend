@@ -1,22 +1,24 @@
 /* User Levels Styles */
 .user-levels-root {
-  padding: 24px;
+  padding: 2rem;
   background-color: var(--background);
   min-height: 100vh;
+  gap: 2rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .user-levels-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 32px;
+  align-items: center;
 }
 
 .user-levels-title {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 700;
+  margin: 0;
   color: var(--foreground);
-  margin: 0 0 8px 0;
 }
 
 .user-levels-subtitle {
@@ -49,7 +51,6 @@
 }
 
 .user-levels-stats {
-  margin-bottom: 32px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
@@ -144,7 +145,7 @@
   .user-levels-header {
     flex-direction: column;
     gap: 16px;
-    align-items: stretch;
+    align-items: center;
   }
 
   .user-levels-table-header {
