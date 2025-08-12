@@ -2,17 +2,16 @@ import React, { useState, useEffect, useContext } from "react";
 import { UserContext } from "../../../UserContext";
 import "./Integrations.css";
 import IntegrationModal from "../../components/integrationModal/IntegrationModal";
-import { Search, Database, GraduationCap } from "lucide-react";
+import { Search, Database, GraduationCap, Plus } from "lucide-react";
 import customFetch from "../../../helpers/axios";
+import Button from "../../components/Button/Button";
 
 export default function Integrations() {
   const [showConfigureModal, setShowConfigureModal] = useState(false);
   const [integrationToConfigure, setIntegrationToConfigure] = useState(null);
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [configData, setConfigData] = useState(null);
-
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [integrationToDelete, setIntegrationToDelete] = useState(null);
+  
   const [isDeletingIntegration, setIsDeletingIntegration] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -56,7 +55,9 @@ export default function Integrations() {
         console.log("Integrations data from API:", response.data);
         // Los datos están en response.data.results debido a la paginación
         const integrationsData = response.data.results || response.data;
-        setIntegrations(Array.isArray(integrationsData) ? integrationsData : []);
+        setIntegrations(
+          Array.isArray(integrationsData) ? integrationsData : []
+        );
         setLoading(false);
       } catch (err) {
         setLoading(false);
@@ -88,7 +89,7 @@ export default function Integrations() {
         });
         // Aquí puedes filtrar por organización si lo necesitas
         config = Array.isArray(response.data)
-          ? response.data.find(cfg => cfg.integration_id === integration.id)
+          ? response.data.find((cfg) => cfg.integration_id === integration.id)
           : response.data;
       }
       setConfigData(config || null);
@@ -130,9 +131,8 @@ export default function Integrations() {
         organization_id: platformFields.organization_id,
         users_count: integrationToConfigure.users_count || 0,
         created: configData && configData.created ? configData.created : now,
-        modified: now
+        modified: now,
       };
-
 
       // Si por error viene como objeto, fuerzalo a número:
       if (
@@ -218,11 +218,16 @@ export default function Integrations() {
   const filteredIntegrations = safeIntegrations.filter((integration) => {
     const matchesSearch =
       !searchTerm ||
-      (integration.display_name && integration.display_name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase())) ||
-      (integration.name && integration.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (integration.integration_name && integration.integration_name.toLowerCase().includes(searchTerm.toLowerCase()));
+      (integration.display_name &&
+        integration.display_name
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase())) ||
+      (integration.name &&
+        integration.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (integration.integration_name &&
+        integration.integration_name
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()));
 
     return matchesSearch;
   });
@@ -238,14 +243,15 @@ export default function Integrations() {
           </p>
         </div>
 
-        <button
-          className="integrations-add-btn"
+        <Button
+          variant="primary"
           onClick={() => {
             setIsModalOpen(true);
           }}
+          leftIcon={<Plus size={16} />}
         >
-          + Add Integration
-        </button>
+          New Integration
+        </Button>
       </div>
 
       {/* All Integrations in One Frame */}
@@ -298,7 +304,7 @@ export default function Integrations() {
                       integration
                     );
                   }}
-                  style={{ position: "absolute", top: "2rem", right: "1rem" }}
+                  style={{ position: "absolute", top: "2rem", right: "1.5rem" }}
                 >
                   {integration.is_active ? "Active" : "Inactive"}
                 </button>
@@ -308,10 +314,15 @@ export default function Integrations() {
                   </div>
                   <div>
                     <div className="integrations-integration-title">
-                      {integration.display_name || integration.name || integration.integration_name || 'Sin nombre'}
+                      {integration.display_name ||
+                        integration.name ||
+                        integration.integration_name ||
+                        "Sin nombre"}
                     </div>
                     <div className="integrations-integration-type">
-                      {integration.integration_name || integration.name || 'Tipo no especificado'}
+                      {integration.integration_name ||
+                        integration.name ||
+                        "Tipo no especificado"}
                     </div>
                   </div>
                   <div className="integrations-integration-desc">
@@ -327,30 +338,6 @@ export default function Integrations() {
                     className="integrations-integration-action-btn"
                   >
                     Configure
-                  </button>
-                  <button
-                    className="integrations-delete-btn integrations-delete-btn-abs"
-                    title="Delete integration"
-                    onClick={() => {
-                      setIntegrationToDelete(integration);
-                      setShowDeleteModal(true);
-                    }}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"
-                      />
-                    </svg>
                   </button>
                 </div>
               </div>
@@ -372,92 +359,7 @@ export default function Integrations() {
           )}
         </div>
 
-        {/* Modal de confirmación de borrado */}
-        {showDeleteModal && (
-          <div className="integration-modal-overlay" style={{ zIndex: 2000 }}>
-            <div
-              className="integration-modal"
-              style={{
-                minWidth: 300,
-                maxWidth: 380,
-                padding: "2rem 2rem 1.5rem 2rem",
-              }}
-            >
-              <button
-                className="integration-modal-close"
-                onClick={() => setShowDeleteModal(false)}
-                aria-label="Cerrar advertencia"
-                style={{
-                  position: "absolute",
-                  top: 14,
-                  right: 14,
-                  background: "none",
-                  border: "none",
-                  fontSize: 20,
-                  color: "#888",
-                  cursor: "pointer",
-                  zIndex: 2,
-                }}
-              >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#888"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-              <div style={{ fontWeight: 600, fontSize: 18, marginBottom: 12 }}>
-                Delete integration{" "}
-                <b>
-                  {integrationToDelete?.display_name ||
-                    integrationToDelete?.name}
-                </b>
-                ?
-              </div>
-              <div style={{ color: "#b91c1c", marginBottom: 18 }}>
-                This action cannot be undone. Are you sure you want to
-                permanently delete this integration?
-              </div>
-              <div
-                style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}
-              >
-                <button
-                  className="integration-modal-btn"
-                  type="button"
-                  onClick={() => setShowDeleteModal(false)}
-                  disabled={isDeletingIntegration}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="integration-modal-btn integration-modal-btn-primary"
-                  style={{ background: "#dc2626", color: "#fff" }}
-                  type="button"
-                  disabled={isDeletingIntegration}
-                  onClick={async () => {
-                    if (!integrationToDelete) return;
-                    setIsDeletingIntegration(true);
-                    await handleDeleteIntegration(integrationToDelete.id);
-                    setShowDeleteModal(false);
-                    setIntegrationToDelete(null);
-                    setIsDeletingIntegration(false);
-                  }}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Modal de configuración de integración */}
+        {/* Configure Integration Modal */}
         <IntegrationModal
           isOpen={showConfigureModal}
           onClose={() => {
@@ -470,26 +372,43 @@ export default function Integrations() {
           onSave={async (configPayload) => {
             await handleSaveConfigIntegration({
               integrationFields: {},
-              platformFields: { ...configPayload, organization_id: user?.organization_id },
+              platformFields: {
+                ...configPayload,
+                organization_id: user?.organization_id,
+              },
             });
           }}
           isSaving={isSavingConfig}
           mode="configure"
+          onDelete={async (integration) => {
+            if (!integration) return;
+            try {
+              setIsDeletingIntegration(true);
+              await handleDeleteIntegration(integration.id);
+              setShowConfigureModal(false);
+              setIntegrationToConfigure(null);
+              setConfigData(null);
+            } finally {
+              setIsDeletingIntegration(false);
+            }
+          }}
+          isDeleting={isDeletingIntegration}
+        />
+
+        {/* Add Integration Modal */}
+        <IntegrationModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          integration={null} // solo alta por ahora
+          onSave={async (data) => {
+            await handleSaveIntegration(data, null);
+            setIsModalOpen(false);
+          }}
+          existingIntegrations={integrations}
+          mode="add"
         />
       </div>
-
-      {/* Configuration Modal Placeholder */}
-      <IntegrationModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        integration={null} // solo alta por ahora
-        onSave={async (data) => {
-          await handleSaveIntegration(data, null);
-          setIsModalOpen(false);
-        }}
-        existingIntegrations={integrations}
-        mode="add"
-      />
+      
     </div>
   );
 }

@@ -144,14 +144,19 @@
 
 .user-level-modal-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   margin-top: 32px;
   gap: 12px;
 }
 
+.user-level-modal-actions.has-delete {
+  justify-content: space-between;
+}
+
 .user-level-modal-actions-right {
   display: flex;
+  align-items: center;
   gap: 12px;
 }
 

@@ -8,6 +8,7 @@ import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import { UserContext } from "../../../UserContext";
 import RoleToolPermissionModal from "../../components/roleToolPermissionModal/RoleToolPermissionModal";
+import Button from "../../components/Button/Button";
 
 export default function AccessToolsPermissions() {
   const [permissions, setPermissions] = useState([]);
@@ -193,16 +194,16 @@ export default function AccessToolsPermissions() {
             Gestiona permisos de herramientas por rol e integración
           </p>
         </div>
-        <button
-          className="access-tools-action-btn access-tools-action-btn-primary"
+        <Button
+          variant="primary"
           onClick={() => {
             setSelectedPermission(null);
             setIsRtpModalOpen(true);
           }}
+          leftIcon={<Plus size={16} />}
         >
-          <Plus size={16} />
-          <span>New Permission</span>
-        </button>
+          New Permission
+        </Button>
       </div>
 
       {/* Stats Cards */}

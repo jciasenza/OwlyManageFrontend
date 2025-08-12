@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useContext } from "react";
-import { X } from "lucide-react";
 import "./IntegrationModal.css";
 import customFetch from "../../../helpers/axios";
 import { UserContext } from "../../../UserContext";
 import Combobox from "../Combobox/Combobox";
+import ButtonClose from "../ButtonClose/ButtonClose";
+import ButtonDelete from "../ButtonDelete/ButtonDelete";
+import ButtonCancel from "../ButtonCancel/ButtonCancel";
+import ButtonSave from "../ButtonSave/ButtonSave";
+import { Plug } from "lucide-react";
 
 export default function IntegrationModal({
   isOpen,
@@ -14,6 +18,8 @@ export default function IntegrationModal({
   configData = null,
   isSaving = false,
   existingIntegrations = [],
+  onDelete = null,
+  isDeleting = false,
 }) {
   const [formData, setFormData] = useState({
     is_active: true,
@@ -27,6 +33,7 @@ export default function IntegrationModal({
   const [fieldErrors, setFieldErrors] = useState({});
   const [platformList, setPlatformList] = useState([]); // options for combobox
   const [loadingPlatforms, setLoadingPlatforms] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const user = useContext(UserContext);
 
   // Obtener token del contexto o de la cookie
@@ -210,22 +217,25 @@ export default function IntegrationModal({
     onClose();
   };
 
+  const handleConfirmDelete = async () => {
+    if (!onDelete) return;
+    await onDelete(integration);
+    setShowDeleteConfirm(false);
+  };
+
   if (!isOpen) return null;
 
   return (
     <div className="integration-modal-overlay">
       <div className="integration-modal">
         <div className="integration-modal-header">
-          <div className="integration-modal-title">
-            {mode === "add" ? "Add Integration" : `Configure Integration`}
+          <div className="integration-modal-title-section">
+            <Plug size={20} aria-hidden="true" stroke="var(--primary)" />
+            <div className="integration-modal-title">
+              {mode === "add" ? "Add Integration" : `Configure Integration`}
+            </div>
           </div>
-          <button
-            onClick={onClose}
-            className="integration-modal-close"
-            aria-label="Close"
-          >
-            <X size={22} />
-          </button>
+          <ButtonClose onClick={onClose} ariaLabel="Close"/>
         </div>
         <form onSubmit={handleSubmit} className="integration-modal-form">
           {/* Platform field en modo configure - en la parte superior */}
@@ -359,23 +369,43 @@ export default function IntegrationModal({
               style={{ fontFamily: "monospace", resize: "vertical" }}
             />
           </div>
-          <div className="integration-modal-actions">
-            <button
-              type="button"
-              onClick={onClose}
-              className="integration-modal-btn"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="integration-modal-btn integration-modal-btn-primary"
-              disabled={isSaving}
-            >
-              {isSaving ? "Saving..." : "Save"}
-            </button>
+          <div className={`integration-modal-actions ${mode === "configure" && onDelete ? "has-delete" : ""}`}>
+            {mode === "configure" && onDelete && (
+              <ButtonDelete
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={isSaving || isDeleting}
+                ariaLabel="Delete integration"
+              >
+                Delete
+              </ButtonDelete>
+            )}
+            <div className="integration-modal-actions-right">
+              <ButtonCancel onClick={onClose} disabled={isSaving || isDeleting} />
+              <ButtonSave
+                type="submit"
+                isEdit={mode === "configure"}
+                isLoading={isSaving}
+                disabled={isSaving || isDeleting}
+              />
+            </div>
           </div>
         </form>
+        {showDeleteConfirm && (
+          <div className="integration-delete-overlay" role="dialog" aria-modal="true">
+            <div className="integration-delete-dialog">
+              <h3 className="integration-delete-title">Delete integration</h3>
+              <p className="integration-delete-message">
+                Are you sure you want to delete this integration? This action cannot be undone.
+              </p>
+              <div className="integration-delete-actions">
+                <ButtonCancel onClick={() => setShowDeleteConfirm(false)} disabled={isDeleting} />
+                <ButtonDelete onClick={handleConfirmDelete} disabled={isDeleting}>
+                  {isDeleting ? "Deleting..." : "Delete"}
+                </ButtonDelete>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

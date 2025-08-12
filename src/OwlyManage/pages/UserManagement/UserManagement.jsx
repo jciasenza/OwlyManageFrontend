@@ -4,11 +4,12 @@ import UserModal from "../../components/userModal/UserModal";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import "./UserManagement.css";
-import { Search, Users, Shield, User } from "lucide-react";
+import { Search, Users, Shield, User, ChevronLeft, ChevronRight } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import "../../components/UserStatCard/UserStatCard.css";
 import { UserContext } from "../../../UserContext";
+import Button from "../../components/Button/Button";
 
 const roleConfig = {
   admin: { label: "Administrator", color: "hsl(262, 83%, 58%)", icon: Shield },
@@ -16,6 +17,7 @@ const roleConfig = {
 };
 
 export default function UserManagement() {
+  const ITEMS_PER_PAGE = 10;
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
@@ -76,6 +78,7 @@ export default function UserManagement() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+  const [page, setPage] = useState(1);
 
   // Cambia el estado activo/inactivo de un usuario
   const handleToggleActive = async (userId, currentActive) => {
@@ -112,6 +115,16 @@ export default function UserManagement() {
 
     return matchesSearch && matchesStaff && matchesStatus;
   });
+
+  // Reset to first page when filters/search change
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, staffFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
+  const startIndex = (page - 1) * ITEMS_PER_PAGE;
+  const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length);
+  const visibleUsers = filteredUsers.slice(startIndex, endIndex);
 
   const getRoleInfo = (role) => roleConfig[role] || roleConfig.student;
 
@@ -173,16 +186,16 @@ export default function UserManagement() {
             Manage users, roles, and token limits
           </p>
         </div>
-        <button
-          className="user-mgmt-action-btn user-mgmt-action-btn-primary"
+        <Button
+          variant="primary"
           onClick={() => {
             setSelectedUser(null);
             setIsUserModalOpen(true);
           }}
+          leftIcon={<Plus size={16} />}
         >
-          <Plus size={16} />
-          <span>New User</span>
-        </button>
+          New User
+        </Button>
       </div>
 
       {/* Stats Cards */}
@@ -278,7 +291,7 @@ export default function UserManagement() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredUsers.map((user, index) => {
+                  {visibleUsers.map((user, index) => {
                     const roleKey = user.is_staff ? "admin" : "student";
                     const roleInfo = getRoleInfo(roleKey);
                     const Icon = roleInfo.icon;
@@ -353,7 +366,7 @@ export default function UserManagement() {
                                 tokenLimits[user.level] ||
                                 tokenLimits[String(user.level)];
                               return tokenLimit?.toLocaleString() || 0;
-                            })()}{" "}
+                            })()} {" "}
                             / mes
                           </span>
                         </td>
@@ -402,6 +415,47 @@ export default function UserManagement() {
                   })}
                 </tbody>
               </table>
+
+              {/* Pagination */}
+              {filteredUsers.length > 0 && (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '1rem 0',
+                  marginTop: '1rem',
+                  borderTop: '1px solid var(--border)'
+                }}>
+                  <div style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                    Showing {filteredUsers.length === 0 ? 0 : startIndex + 1} to {endIndex} of {filteredUsers.length} entries
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setPage(p => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                      leftIcon={<ChevronLeft size={16} />}
+                    />
+                    <div style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      padding: '0 1rem',
+                      color: 'var(--foreground)',
+                      fontWeight: '500'
+                    }}>
+                      Page {page} of {totalPages}
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                      leftIcon={<ChevronRight size={16} />}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
