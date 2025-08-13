@@ -42,8 +42,10 @@ export default function App() {
   // Listener para logout desde plataforma del cliente
   useEffect(() => {
     const handleClientLogout = (event) => {
-      // Log todos los mensajes para debugging
-      console.log('[Owly Manage] Message received:', event.data);
+      // Log TODOS los mensajes para debugging completo
+      console.log('[Owly Manage] 📨 Message received from origin:', event.origin);
+      console.log('[Owly Manage] 📨 Message data:', event.data);
+      console.log('[Owly Manage] 📨 Message source:', event.source);
       
       // Verificar que el mensaje sea de logout del cliente
       if (event.data?.type === 'client-platform-logout' || 
@@ -53,13 +55,19 @@ export default function App() {
         
         // Ejecutar logout interno
         handleInternalLogout();
+      } else if (event.data?.type) {
+        console.log('[Owly Manage] ❌ Message ignored - not a logout event. Type:', event.data.type);
       } else {
-        console.log('[Owly Manage] ❌ Message ignored - not a logout event');
+        console.log('[Owly Manage] ❌ Message ignored - no type field');
       }
     };
     
     // Escuchar mensajes de logout del cliente
     console.log('[Owly Manage] 🎧 Setting up logout event listener...');
+    console.log('[Owly Manage] 🎧 Current window location:', window.location.href);
+    console.log('[Owly Manage] 🎧 Window parent same as window?', window.parent === window);
+    console.log('[Owly Manage] 🎧 Window top same as window?', window.top === window);
+    
     window.addEventListener('message', handleClientLogout);
     
     // Cleanup
