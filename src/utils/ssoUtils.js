@@ -180,6 +180,8 @@ export const handleSSOCallback = () => {
           username: 'SSO User',
           email: 'sso@user.com',
           name: 'SSO User',
+          level: null,
+          date_joined: null,
           is_staff: false,
           is_superuser: false,
           is_active: true
@@ -192,6 +194,8 @@ export const handleSSOCallback = () => {
         username: userInfo.username || 'SSO User',
         email: userInfo.email || 'sso@user.com',
         name: userInfo.name || userInfo.username || 'SSO User',
+        level: userInfo.level || null,
+        dateJoined: userInfo.date_joined || null,
         isStaff: userInfo.is_staff || false,
         isSuperuser: userInfo.is_superuser || false,
         isActive: userInfo.is_active !== false
