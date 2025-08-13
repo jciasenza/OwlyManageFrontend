@@ -33,6 +33,7 @@ export default function LoginForm({
         // Crear objeto de usuario con los tokens SSO y datos reales del backend
         const userInfo = ssoCallback.userInfo || {};
         const organizationInfo = ssoCallback.organization || {};
+        const date_joined = userInfo.dateJoined || userInfo.date_joined || null;
         const userObj = {
           // Tokens en el nivel raíz (como espera el sistema)
           access: ssoCallback.accessToken,
@@ -46,6 +47,8 @@ export default function LoginForm({
           is_staff: userInfo.isStaff || false,
           is_superuser: userInfo.isSuperuser || false,
           is_active: userInfo.isActive !== false,
+          level: userInfo.level ?? null,
+          date_joined,
           
           // Información de organización
           organization: organizationInfo || {
@@ -68,7 +71,15 @@ export default function LoginForm({
             name: userInfo.name || userInfo.username || 'SSO User',
             is_staff: userInfo.isStaff || false,
             is_superuser: userInfo.isSuperuser || false,
-            is_active: userInfo.isActive !== false
+            is_active: userInfo.isActive !== false,
+            level: userInfo.level ?? null,
+            date_joined,
+            organization: organizationInfo || {
+              id: null,
+              name: 'Unknown Organization',
+              slug: 'unknown'
+            },
+            organization_id: organizationInfo?.id || null,
           }
         };
         

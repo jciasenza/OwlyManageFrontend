@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useMemo } from "react";
 import {
   User,
   Mail,
@@ -74,8 +74,15 @@ const mockAccountActivity = {
 
 export default function Profile() {
   const userContext = useContext(UserContext);
-  const user = userContext.user || userContext;
   const setUser = userContext.setUser || (() => {});
+  
+  // Fusionar userContext.user con userContext para asegurar que access esté presente
+  // Usar useMemo para evitar bucles infinitos en useEffect
+  const user = useMemo(() => {
+    return userContext.user 
+      ? { ...userContext, ...userContext.user } 
+      : userContext;
+  }, [userContext]);
   const [accountActivity, setAccountActivity] = useState(mockAccountActivity);
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
@@ -305,10 +312,6 @@ export default function Profile() {
       : `${n}`;
   const toPrettyDate = (iso) =>
     iso ? new Date(iso).toLocaleDateString() : "-";
-
-  console.log("currentUser", currentUser);
-  console.log("setUser", setUser);
-  console.log("user", user);
 
   return (
     <div>
