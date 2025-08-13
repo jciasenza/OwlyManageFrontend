@@ -19,7 +19,12 @@ export default function LoginForm({
 
   // Verificar callback SSO al cargar el componente
   useEffect(() => {
+    console.log('[DEBUG] LoginForm - Checking for SSO callback...');
+    console.log('[DEBUG] LoginForm - Current URL:', window.location.href);
+    console.log('[DEBUG] LoginForm - Fragment:', window.location.hash);
+    
     const ssoCallback = handleSSOCallback();
+    console.log('[DEBUG] LoginForm - SSO Callback result:', ssoCallback);
     
     if (ssoCallback) {
       if (ssoCallback.success) {
@@ -27,20 +32,43 @@ export default function LoginForm({
         
         // Crear objeto de usuario con los tokens SSO y datos reales del backend
         const userInfo = ssoCallback.userInfo || {};
+        const organizationInfo = ssoCallback.organization || {};
         const userObj = {
+          // Tokens en el nivel raíz (como espera el sistema)
           access: ssoCallback.accessToken,
           refresh: ssoCallback.refreshToken,
+          
+          // Datos de usuario en el nivel raíz (compatibilidad con sistema existente)
+          id: userInfo.userId,
           username: userInfo.username || 'SSO User',
           email: userInfo.email || 'sso@user.com',
           name: userInfo.name || userInfo.username || 'SSO User',
           is_staff: userInfo.isStaff || false,
           is_superuser: userInfo.isSuperuser || false,
-          is_active: userInfo.isActive !== false, // default true
-          user_id: userInfo.userId,
-          organization_id: 1, // Por ahora hardcodeado, se puede mejorar
-          organization: { 
-            id: 1,
-            name: 'Aulasneo' 
+          is_active: userInfo.isActive !== false,
+          
+          // Información de organización
+          organization: organizationInfo || {
+            id: null,
+            name: 'Unknown Organization',
+            slug: 'unknown'
+          },
+          organization_id: organizationInfo?.id || null,
+          
+          // Metadatos SSO
+          provider: ssoCallback.provider || 'openedx',
+          message: ssoCallback.message || 'Login successful.',
+          timestamp: ssoCallback.timestamp || new Date().toISOString(),
+          
+          // Mantener estructura anidada para compatibilidad futura
+          user: {
+            id: userInfo.userId,
+            username: userInfo.username || 'SSO User',
+            email: userInfo.email || 'sso@user.com',
+            name: userInfo.name || userInfo.username || 'SSO User',
+            is_staff: userInfo.isStaff || false,
+            is_superuser: userInfo.isSuperuser || false,
+            is_active: userInfo.isActive !== false
           }
         };
         
@@ -51,7 +79,16 @@ export default function LoginForm({
         setUser(userObj);
         
         // Completar autenticación y redirigir
-        onAuthenticated(userObj);
+        if (onAuthenticated && typeof onAuthenticated === 'function') {
+          try {
+            onAuthenticated(userObj);
+            console.log('[DEBUG] LoginForm - onAuthenticated callback executed successfully');
+          } catch (err) {
+            console.error('[ERROR] LoginForm - Error in onAuthenticated callback:', err);
+          }
+        }
+        
+        // Redirigir al dashboard
         navigate("/app", { replace: true });
         
         // Limpiar parámetros de URL

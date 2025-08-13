@@ -132,9 +132,9 @@ export const handleSSOCallback = () => {
     const urlParams = new URLSearchParams(window.location.search);
     const fragment = new URLSearchParams(window.location.hash.substring(1));
     
-    // Buscar tokens en query params o fragment
-    const accessToken = urlParams.get('access_token') || fragment.get('access_token');
-    const refreshToken = urlParams.get('refresh_token') || fragment.get('refresh_token');
+    // Buscar tokens en query params o fragment (nombres correctos del backend)
+    const accessToken = urlParams.get('access') || fragment.get('access') || urlParams.get('access_token') || fragment.get('access_token');
+    const refreshToken = urlParams.get('refresh') || fragment.get('refresh') || urlParams.get('refresh_token') || fragment.get('refresh_token');
     const error = urlParams.get('error') || fragment.get('error');
     const ssoError = urlParams.get('sso_error');
     const provider = urlParams.get('provider') || fragment.get('provider');
@@ -148,30 +148,67 @@ export const handleSSOCallback = () => {
     }
     
     if (accessToken) {
-      // Usar los datos del usuario que vienen directamente del backend en el fragment
-      // El backend ya envía todos los datos necesarios, no necesitamos decodificar JWT
-      const userInfo = {
-        userId: fragment.get('user_id'),
-        username: fragment.get('username') || 'SSO User',
-        email: fragment.get('email') || 'sso@user.com',
-        name: fragment.get('name') || fragment.get('username') || 'SSO User',
-        isStaff: fragment.get('is_staff') === 'true',
-        isSuperuser: fragment.get('is_superuser') === 'true',
-        isActive: fragment.get('is_active') === 'true',
-        tokenType: fragment.get('token_type') || 'Bearer',
-        expiresIn: fragment.get('expires_in') || '3600',
-        timestamp: fragment.get('timestamp')
+      console.log('[DEBUG] handleSSOCallback - Access token found, parsing user data...');
+      
+      // Parsear datos JSON del usuario y organización del backend
+      let userInfo = {};
+      let organizationInfo = {};
+      
+      try {
+        const userJsonString = fragment.get('user');
+        const orgJsonString = fragment.get('organization');
+        
+        console.log('[DEBUG] handleSSOCallback - User JSON string:', userJsonString);
+        console.log('[DEBUG] handleSSOCallback - Organization JSON string:', orgJsonString);
+        
+        if (userJsonString) {
+          const decodedUserJson = decodeURIComponent(userJsonString);
+          userInfo = JSON.parse(decodedUserJson);
+          console.log('[DEBUG] handleSSOCallback - Parsed user info:', userInfo);
+        }
+        
+        if (orgJsonString) {
+          const decodedOrgJson = decodeURIComponent(orgJsonString);
+          organizationInfo = JSON.parse(decodedOrgJson);
+          console.log('[DEBUG] handleSSOCallback - Parsed organization info:', organizationInfo);
+        }
+      } catch (parseError) {
+        console.error('[ERROR] handleSSOCallback - Error parsing JSON data:', parseError);
+        // Fallback a datos por defecto si hay error de parsing
+        userInfo = {
+          id: null,
+          username: 'SSO User',
+          email: 'sso@user.com',
+          name: 'SSO User',
+          is_staff: false,
+          is_superuser: false,
+          is_active: true
+        };
+      }
+      
+      // Convertir estructura para compatibilidad con LoginForm
+      const finalUserInfo = {
+        userId: userInfo.id,
+        username: userInfo.username || 'SSO User',
+        email: userInfo.email || 'sso@user.com',
+        name: userInfo.name || userInfo.username || 'SSO User',
+        isStaff: userInfo.is_staff || false,
+        isSuperuser: userInfo.is_superuser || false,
+        isActive: userInfo.is_active !== false
       };
       
-
+      console.log('[DEBUG] handleSSOCallback - Final user info:', finalUserInfo);
+      console.log('[DEBUG] handleSSOCallback - Organization info:', organizationInfo);
       
       return {
         success: true,
         accessToken,
         refreshToken,
         provider: provider || 'openedx',
-        // Información del usuario directamente del backend
-        userInfo
+        userInfo: finalUserInfo,
+        organization: organizationInfo,
+        message: fragment.get('message') || 'Login successful.',
+        timestamp: fragment.get('timestamp') || new Date().toISOString()
       };
     }
     
