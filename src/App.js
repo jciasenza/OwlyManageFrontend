@@ -34,6 +34,26 @@ export default function App() {
     return null;
   });
 
+  // Helpers SSE
+  const getBackendBase = () => {
+    const host = window.location.hostname;
+    const isLocal = host === 'localhost' || host === '127.0.0.1';
+    return isLocal ? 'http://localhost:3002' : 'https://backend.owly.aulasneo.com';
+    // Si en el futuro hay ENV vars, reemplazar por process.env.REACT_APP_BACKEND_URL
+  };
+
+  const getAccessTokenFromCookie = () => {
+    try {
+      const cookie = getCookie('autenticator_user');
+      if (!cookie) return null;
+      const parsed = JSON.parse(decodeURIComponent(cookie));
+      // Compatibilidad: algunos flujos guardan "access"; otros podrían usar "access_token"
+      return parsed?.access || parsed?.access_token || null;
+    } catch {
+      return null;
+    }
+  };
+
   // Listener para logout desde plataforma del cliente
   useEffect(() => {
     const handleClientLogout = (event) => {
@@ -167,6 +187,67 @@ export default function App() {
     // Ejecutar al cargar la página
     handleSSOCallback();
   }, []);
+
+  // Suscripción SSE (sin polling): escucha eventos de logout desde el backend
+  useEffect(() => {
+    let es = null;
+    let stopped = false;
+    let retry = 0;
+
+    const start = () => {
+      const token = getAccessTokenFromCookie();
+      if (!token) {
+        // No hay token, no iniciamos SSE
+        return;
+      }
+      const base = getBackendBase();
+      const url = `${base}/api/auth/session/stream/?token=${encodeURIComponent(token)}`;
+      console.log('[Owly Manage][SSE] Connecting to', url);
+      es = new EventSource(url, { withCredentials: false });
+
+      es.addEventListener('logout', (e) => {
+        try {
+          const payload = JSON.parse(e.data);
+          console.log('[Owly Manage][SSE] 🔴 Logout event received:', payload);
+        } catch {}
+        handleInternalLogout();
+      });
+
+      es.onmessage = (e) => {
+        // Eventos genéricos si el backend los emite como default
+        // No acción por ahora
+      };
+
+      es.onerror = (e) => {
+        console.warn('[Owly Manage][SSE] Error, will reconnect with backoff:', e);
+        if (es) {
+          es.close();
+          es = null;
+        }
+        if (!stopped) {
+          retry = Math.min(retry + 1, 6);
+          const delay = Math.pow(2, retry) * 1000; // 1s,2s,4s,8s,16s,32s
+          setTimeout(start, delay);
+        }
+      };
+
+      es.onopen = () => {
+        console.log('[Owly Manage][SSE] Connected');
+        retry = 0;
+      };
+    };
+
+    // Inicia SSE cuando haya usuario (o token en cookie)
+    start();
+
+    return () => {
+      stopped = true;
+      if (es) {
+        try { es.close(); } catch {}
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userAutenticate]);
 
   useEffect(() => {
     // Si no hay usuario tras 500ms, pide el usuario a la app principal
