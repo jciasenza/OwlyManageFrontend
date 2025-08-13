@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
+// SSO utilities for dynamic organization detection and URL building
 import { handleSSOCallback, getOrganizationName, buildSSOUrl } from '../../utils/ssoUtils';
 
 export default function LoginForm({
@@ -73,14 +74,18 @@ export default function LoginForm({
       const newUrl = window.location.pathname;
       window.history.replaceState(null, null, newUrl);
     }
-  }, []);
+  }, [navigate, onAuthenticated, setUser]);
 
   // Función para manejar el login con SSO
   const handleSSOLogin = (provider = 'openedx') => {
     try {
-      const ssoUrl = useProd
-      ? process.env.REACT_APP_SSO_REDIRECT_URI_PROD
-      : process.env.REACT_APP_SSO_REDIRECT_URI_DEV;
+      // Obtener organization_name dinámicamente usando utilidades SSO
+      const organizationName = getOrganizationName();
+      
+      // Construir URL SSO dinámicamente
+      const ssoUrl = buildSSOUrl(organizationName, useProd);
+      
+      // Redirigir al SSO
       window.location.href = ssoUrl;
     } catch (err) {
       setError("Error iniciando SSO");
