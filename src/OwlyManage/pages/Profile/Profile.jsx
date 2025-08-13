@@ -305,7 +305,7 @@ export default function Profile() {
       : `${n}`;
   const toPrettyDate = (iso) =>
     iso ? new Date(iso).toLocaleDateString() : "-";
-  console.log(currentUser);
+  console.log(currentUser, user);
   return (
     <div>
       <div className="profile-container">

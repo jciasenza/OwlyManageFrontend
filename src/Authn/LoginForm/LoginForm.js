@@ -30,52 +30,80 @@ export default function LoginForm({
       if (ssoCallback.success) {
         // SSO exitoso - completar login automáticamente
         
+        // Helper de normalización para organization/organization_id
+        const normalizeUserShape = (u) => {
+          if (!u || typeof u !== 'object') return u;
+          const out = { ...u };
+          if (out.organization_id && typeof out.organization_id === 'object') {
+            out.organization = out.organization_id;
+            out.organization_id = out.organization?.id ?? out.organization_id?.id ?? out.organization_id;
+          }
+          if (out.organization && typeof out.organization === 'object') {
+            out.organization_id = out.organization?.id ?? out.organization_id;
+          }
+          return out;
+        };
+
         // Crear objeto de usuario con los tokens SSO y datos reales del backend
         const userInfo = ssoCallback.userInfo || {};
-        const organizationInfo = ssoCallback.organization || {};
-        const userObj = {
+        const orgInfo = ssoCallback.organization;
+
+        let organization = undefined;
+        let organization_id = undefined;
+        if (orgInfo && typeof orgInfo === 'object') {
+          organization = {
+            id: orgInfo.id ?? null,
+            name: orgInfo.name ?? orgInfo.organization ?? orgInfo.slug ?? 'Unknown Organization',
+            slug: orgInfo.slug ?? undefined,
+          };
+          organization_id = orgInfo.id ?? null;
+        } else if (typeof orgInfo === 'number') {
+          organization_id = orgInfo;
+        } else if (typeof orgInfo === 'string') {
+          organization = { name: orgInfo };
+        }
+
+        let userObj = {
           // Tokens en el nivel raíz (como espera el sistema)
           access: ssoCallback.accessToken,
           refresh: ssoCallback.refreshToken,
-          
+
           // Datos de usuario en el nivel raíz (compatibilidad con sistema existente)
-          id: userInfo.userId,
+          id: userInfo.userId ?? userInfo.id,
           username: userInfo.username || 'SSO User',
           email: userInfo.email || 'sso@user.com',
-          name: userInfo.name || userInfo.username || 'SSO User',
-          is_staff: userInfo.isStaff || false,
-          is_superuser: userInfo.isSuperuser || false,
+          name: userInfo.name || userInfo.full_name || userInfo.username || 'SSO User',
+          is_staff: !!(userInfo.isStaff ?? userInfo.is_staff),
+          is_superuser: !!(userInfo.isSuperuser ?? userInfo.is_superuser),
           is_active: userInfo.isActive !== false,
-          
-          // Información de organización
-          organization: organizationInfo || {
-            id: null,
-            name: 'Unknown Organization',
-            slug: 'unknown'
-          },
-          organization_id: organizationInfo?.id || null,
-          
-          // Metadatos SSO
+          level: userInfo.level,
+          date_joined: userInfo.date_joined,
+
+          // Organización
+          organization,
+          organization_id,
+
+          // Metadatos SSO y payload crudo para depuración
           provider: ssoCallback.provider || 'openedx',
           message: ssoCallback.message || 'Login successful.',
           timestamp: ssoCallback.timestamp || new Date().toISOString(),
-          
+          sso_raw: ssoCallback,
+
           // Mantener estructura anidada para compatibilidad futura
           user: {
-            id: userInfo.userId,
+            id: userInfo.userId ?? userInfo.id,
             username: userInfo.username || 'SSO User',
             email: userInfo.email || 'sso@user.com',
-            name: userInfo.name || userInfo.username || 'SSO User',
-            is_staff: userInfo.isStaff || false,
-            is_superuser: userInfo.isSuperuser || false,
-            is_active: userInfo.isActive !== false
-          }
+            name: userInfo.name || userInfo.full_name || userInfo.username || 'SSO User',
+            is_staff: !!(userInfo.isStaff ?? userInfo.is_staff),
+            is_superuser: !!(userInfo.isSuperuser ?? userInfo.is_superuser),
+            is_active: userInfo.isActive !== false,
+          },
         };
-        
-        // Guardar tokens en cookies
+
+        // Normalizar y guardar
+        userObj = normalizeUserShape(userObj);
         setUserCookie(userObj);
-        
-        // Actualizar estado del usuario
         setUser(userObj);
         
         // Completar autenticación y redirigir
