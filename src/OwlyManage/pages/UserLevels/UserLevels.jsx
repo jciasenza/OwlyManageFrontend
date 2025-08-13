@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Plus, Search, Star, Users, TrendingUp, Settings } from "lucide-react";
-import UserLevelModal from "../../components/userLevelModal/UserLevelModal";
+import UserLevelModal from "./UserLevelModal/UserLevelModal";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import "./UserLevels.css";

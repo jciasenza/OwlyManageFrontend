@@ -13,7 +13,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
-import UserModal from "../../components/userModal/UserModal";
+import UserModal from "../UserManagement/UserModal/UserModal";
 import AddIntegrationModal from "../../components/AddIntegrationModal/AddIntegrationModal";
 import EditIntegrationModal from "../../components/EditIntegrationModal/EditIntegrationModal";
 import "./Profile.css";
@@ -364,8 +364,8 @@ export default function Profile() {
                 </span>
                 <span>
                   <b>Organization:</b>{" "}
-                  {currentUser.organization_id.name
-                    ? currentUser.organization_id.name
+                  {user.organization.name
+                    ? user.organization.name
                     : "-"}
                 </span>
               </div>

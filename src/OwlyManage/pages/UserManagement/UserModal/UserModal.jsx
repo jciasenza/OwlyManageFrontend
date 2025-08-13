@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Eye, EyeOff, User as UserIcon } from "lucide-react";
 import "./UserModal.css";
-import Combobox from "../Combobox/Combobox";
-import { UserContext } from "../../../UserContext";
-import ButtonClose from "../ButtonClose/ButtonClose";
-import ButtonDelete from "../ButtonDelete/ButtonDelete";
-import ButtonSave from "../ButtonSave/ButtonSave";
-import ButtonCancel from "../ButtonCancel/ButtonCancel";
+import Combobox from "../../../components/Combobox/Combobox";
+import { UserContext } from "../../../../UserContext";
+import ButtonClose from "../../../components/ButtonClose/ButtonClose";
+import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
+import ButtonSave from "../../../components/ButtonSave/ButtonSave";
+import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
 
 export default function UserModal({
   isOpen,
@@ -278,7 +278,7 @@ export default function UserModal({
 
         {/* Modal Content */}
         <form onSubmit={handleSubmit}>
-          <div className="p-6 space-y-6">
+          <div className="form-custom-user">
             {/* Name Field */}
             <div className="item-custom">
               <label className="label-custom">Full Name</label>
@@ -420,11 +420,13 @@ export default function UserModal({
 
             {/* Fecha de alta (solo edición) */}
             {user && (
-              <div className="item-custom">
-                <label className="label-custom">Fecha de alta</label>
+              <div className="item-custom item-inline">
+                <label className="label-custom" style={{ marginBottom: 0, width: "70%", padding: 0 }}>
+                  Fecha de alta:
+                </label>
                 <div
                   className="user-mgmt-filter-select"
-                  style={{ padding: "0.5rem 1rem", border: "none" }}
+                  style={{ border: "none", color: "#222", fontWeight: 600, textAlign: "left" }}
                 >
                   {formData.date_joined
                     ? new Date(formData.date_joined).toLocaleString()
@@ -452,15 +454,26 @@ export default function UserModal({
                 options={levelOptions}
                 onChange={(val) => handleFormChange("level", val)}
                 label="Nivel"
+                className="combobox-full"
               />
             </div>
 
             {/* Token Limit Field (solo lectura) */}
-            <div className="item-custom">
-              <label className="label-custom">Token Limit (per month): </label>
+            <div className="item-custom item-inline">
+              <label
+                className="label-custom"
+                style={{ marginBottom: 0, width: "70%", padding: 0 }}
+              >
+                Token Limit (per month):{" "}
+              </label>
               <div
                 className="user-mgmt-filter-select"
-                style={{ border: "none", color: "#222", fontWeight: 600 }}
+                style={{
+                  border: "none",
+                  color: "#222",
+                  fontWeight: 600,
+                  textAlign: "left",
+                }}
               >
                 {(() => {
                   const val =
@@ -485,6 +498,7 @@ export default function UserModal({
                 }
                 label="Role"
                 disabled={isSubmitting || isDeleting}
+                className="combobox-full"
               />
             </div>
 
@@ -502,6 +516,7 @@ export default function UserModal({
                 }
                 label="State"
                 disabled={isSubmitting || isDeleting}
+                className="combobox-full"
               />
             </div>
           </div>

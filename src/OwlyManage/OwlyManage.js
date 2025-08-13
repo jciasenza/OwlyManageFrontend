@@ -48,7 +48,7 @@ function OwlyManage() {
             <Routes>
               {/* Solo staff puede ver estas rutas */}
               <Route path="/" element={
-                <PrivateRoute user={user} allowedForStaffOnly={true}>
+                <PrivateRoute user={user} allowedForStaffOnly={false}>
                   <Dashboard />
                 </PrivateRoute>
               } />

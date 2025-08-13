@@ -3,6 +3,16 @@
   display: inline-block;
   min-width: 8rem;
 }
+
+/* Full-width variant */
+.combobox-full {
+  display: block;
+  width: 100%;
+}
+.combobox-full .combobox-btn {
+  width: 100%;
+  min-width: 0;
+}
 .combobox-btn {
   display: flex;
   align-items: center;

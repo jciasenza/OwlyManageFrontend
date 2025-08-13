@@ -169,7 +169,7 @@
   color: #6b7280;
   text-transform: capitalize;
 }
-
+/* 
 .integrations-integration-status {
   padding: 0.25rem 0.75rem;
   border-radius: 0.5rem;
@@ -198,18 +198,6 @@
   color: #ff0000;
 }
 
-.integrations-integration-desc {
-  font-size: 0.98rem;
-  color: #6b7280;
-  margin-top: 0.5rem;
-}
-
-.integrations-integration-actions {
-  display: flex;
-  position: relative;
-  justify-content: flex-end;
-}
-
 .integrations-integration-status {
   padding: 0.25rem 0.75rem;
   border-radius: 0.5rem;
@@ -221,6 +209,19 @@
   right: 1.7rem;
   z-index: 2;
   border: none;
+}
+ */
+
+.integrations-integration-desc {
+  font-size: 0.98rem;
+  color: #6b7280;
+  margin-top: 0.5rem;
+}
+
+.integrations-integration-actions {
+  display: flex;
+  position: relative;
+  justify-content: flex-end;
 }
 
 .integrations-integration-action-btn {

@@ -7,7 +7,7 @@ import "./AccessToolsPermissions.css";
 import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import { UserContext } from "../../../UserContext";
-import RoleToolPermissionModal from "../../components/roleToolPermissionModal/RoleToolPermissionModal";
+import RoleToolPermissionModal from "./RoleToolPermissionModal/RoleToolPermissionModal";
 import Button from "../../components/Button/Button";
 
 export default function AccessToolsPermissions() {
@@ -149,7 +149,7 @@ export default function AccessToolsPermissions() {
 
   // Generar opciones del dropdown de integración usando todas las integraciones disponibles
   const integrationOptions = [
-    { value: "all", label: "Todas las integraciones" },
+    { value: "all", label: "All Integrations" },
     ...integrations.map((integration) => ({
       value: integration.id ?? integration.value ?? integration.pk ?? integration.name,
       label: integration.display_name || integration.name || String(integration.id)
@@ -191,7 +191,7 @@ export default function AccessToolsPermissions() {
         <div>
           <h1 className="access-tools-title">Access Tools Permissions</h1>
           <p className="access-tools-subtitle">
-            Gestiona permisos de herramientas por rol e integración
+            Manage permissions for tools by role and integration
           </p>
         </div>
         <Button
@@ -263,12 +263,12 @@ export default function AccessToolsPermissions() {
               <table className="access-tools-table">
                 <thead className="table-horizontal-lines">
                   <tr>
-                    <th>Nombre</th>
-                    <th>Nombre para mostrar</th>
-                    <th>Integración</th>
-                    <th>Herramientas</th>
-                    <th>Fecha de creación</th>
-                    <th>Acciones</th>
+                    <th>Name</th>
+                    <th>Display Name</th>
+                    <th>Integration</th>
+                    <th>Tools</th>
+                    <th>Creation Date</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -303,7 +303,7 @@ export default function AccessToolsPermissions() {
                         <div className="flex items-center space-x-2">
                           <Wrench size={14} className="text-gray-500" />
                           <span className="access-tools-tools-count">
-                            {permission.tools_count || 0} herramientas
+                            {permission.tools_count || 0} tools
                           </span>
                         </div>
                       </td>
