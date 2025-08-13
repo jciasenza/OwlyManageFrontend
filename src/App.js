@@ -37,22 +37,29 @@ export default function App() {
   // Listener para logout desde plataforma del cliente
   useEffect(() => {
     const handleClientLogout = (event) => {
+      // Log todos los mensajes para debugging
+      console.log('[Owly Manage] Message received:', event.data);
+      
       // Verificar que el mensaje sea de logout del cliente
       if (event.data?.type === 'client-platform-logout' || 
           event.data?.type === 'owly-client-logout' ||
           event.data?.action === 'logout') {
-        console.log('[Owly Manage] Client platform logout detected:', event.data);
+        console.log('[Owly Manage] ✅ Client platform logout detected:', event.data);
         
         // Ejecutar logout interno
         handleInternalLogout();
+      } else {
+        console.log('[Owly Manage] ❌ Message ignored - not a logout event');
       }
     };
     
     // Escuchar mensajes de logout del cliente
+    console.log('[Owly Manage] 🎧 Setting up logout event listener...');
     window.addEventListener('message', handleClientLogout);
     
     // Cleanup
     return () => {
+      console.log('[Owly Manage] 🔇 Removing logout event listener...');
       window.removeEventListener('message', handleClientLogout);
     };
   }, []);
