@@ -34,6 +34,61 @@ export default function App() {
     return null;
   });
 
+  // Listener para logout desde plataforma del cliente
+  useEffect(() => {
+    const handleClientLogout = (event) => {
+      // Verificar que el mensaje sea de logout del cliente
+      if (event.data?.type === 'client-platform-logout' || 
+          event.data?.type === 'owly-client-logout' ||
+          event.data?.action === 'logout') {
+        console.log('[Owly Manage] Client platform logout detected:', event.data);
+        
+        // Ejecutar logout interno
+        handleInternalLogout();
+      }
+    };
+    
+    // Escuchar mensajes de logout del cliente
+    window.addEventListener('message', handleClientLogout);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('message', handleClientLogout);
+    };
+  }, []);
+  
+  // Función para ejecutar logout interno
+  const handleInternalLogout = () => {
+    console.log('[Owly Manage] Executing internal logout...');
+    
+    try {
+      // Limpiar cookie de usuario
+      const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+      document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+      
+      // Limpiar estado del usuario
+      setUserAutenticate(null);
+      
+      // Limpiar localStorage si hay datos relacionados
+      try {
+        localStorage.removeItem('owly_user');
+        localStorage.removeItem('sso_user_data');
+        sessionStorage.removeItem('owly_session');
+      } catch (e) {
+        console.warn('[Owly Manage] Error clearing storage:', e);
+      }
+      
+      console.log('[Owly Manage] Internal logout completed successfully');
+      
+      // Opcional: redirigir a login o mostrar mensaje
+      // window.location.reload(); // Si quieres recargar la página
+      
+    } catch (error) {
+      console.error('[Owly Manage] Error during internal logout:', error);
+    }
+  };
+
   // Función para manejar los datos SSO del fragment de la URL
   useEffect(() => {
     const handleSSOCallback = () => {
