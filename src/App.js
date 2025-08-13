@@ -34,24 +34,9 @@ export default function App() {
     return null;
   });
 
-  // Helpers SSE
-  const getBackendBase = () => {
-    const host = window.location.hostname;
-    const isLocal = host === 'localhost' || host === '127.0.0.1';
-    return isLocal ? 'http://localhost:3002' : 'https://backend.owly.aulasneo.com';
-    // Si en el futuro hay ENV vars, reemplazar por process.env.REACT_APP_BACKEND_URL
-  };
-
-  const getAccessTokenFromCookie = () => {
-    try {
-      const cookie = getCookie('autenticator_user');
-      if (!cookie) return null;
-      const parsed = JSON.parse(decodeURIComponent(cookie));
-      // Compatibilidad: algunos flujos guardan "access"; otros podrían usar "access_token"
-      return parsed?.access || parsed?.access_token || null;
-    } catch {
-      return null;
-    }
+  // Helpers para debugging de postMessage
+  const logPostMessageDebug = (message, data) => {
+    console.log(`[Owly Manage][PostMessage] ${message}`, data);
   };
 
   // Listener para logout desde plataforma del cliente
@@ -188,66 +173,68 @@ export default function App() {
     handleSSOCallback();
   }, []);
 
-  // Suscripción SSE (sin polling): escucha eventos de logout desde el backend
+  // Listener adicional para BroadcastChannel (comunicación cross-tab)
   useEffect(() => {
-    let es = null;
-    let stopped = false;
-    let retry = 0;
-
-    const start = () => {
-      const token = getAccessTokenFromCookie();
-      if (!token) {
-        // No hay token, no iniciamos SSE
-        return;
-      }
-      const base = getBackendBase();
-      const url = `${base}/api/auth/session/stream/?token=${encodeURIComponent(token)}`;
-      console.log('[Owly Manage][SSE] Connecting to', url);
-      es = new EventSource(url, { withCredentials: false });
-
-      es.addEventListener('logout', (e) => {
-        try {
-          const payload = JSON.parse(e.data);
-          console.log('[Owly Manage][SSE] 🔴 Logout event received:', payload);
-        } catch {}
-        handleInternalLogout();
+    let channel = null;
+    
+    try {
+      // BroadcastChannel para comunicación entre pestañas del mismo origen
+      channel = new BroadcastChannel('owly-logout-channel');
+      
+      channel.addEventListener('message', (event) => {
+        logPostMessageDebug('BroadcastChannel message received:', event.data);
+        
+        if (event.data?.type === 'client-platform-logout' || 
+            event.data?.type === 'owly-client-logout' ||
+            event.data?.action === 'logout') {
+          console.log('[Owly Manage] ✅ BroadcastChannel logout detected:', event.data);
+          handleInternalLogout();
+        }
       });
-
-      es.onmessage = (e) => {
-        // Eventos genéricos si el backend los emite como default
-        // No acción por ahora
-      };
-
-      es.onerror = (e) => {
-        console.warn('[Owly Manage][SSE] Error, will reconnect with backoff:', e);
-        if (es) {
-          es.close();
-          es = null;
-        }
-        if (!stopped) {
-          retry = Math.min(retry + 1, 6);
-          const delay = Math.pow(2, retry) * 1000; // 1s,2s,4s,8s,16s,32s
-          setTimeout(start, delay);
-        }
-      };
-
-      es.onopen = () => {
-        console.log('[Owly Manage][SSE] Connected');
-        retry = 0;
-      };
-    };
-
-    // Inicia SSE cuando haya usuario (o token en cookie)
-    start();
-
+      
+      logPostMessageDebug('BroadcastChannel listener setup complete', null);
+    } catch (error) {
+      console.warn('[Owly Manage] BroadcastChannel not supported:', error);
+    }
+    
     return () => {
-      stopped = true;
-      if (es) {
-        try { es.close(); } catch {}
+      if (channel) {
+        try {
+          channel.close();
+        } catch (error) {
+          console.warn('[Owly Manage] Error closing BroadcastChannel:', error);
+        }
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userAutenticate]);
+  }, []);
+
+  // Listener para localStorage events (fallback adicional)
+  useEffect(() => {
+    const handleStorageEvent = (event) => {
+      if (event.key === 'owly-logout-event' && event.newValue) {
+        try {
+          const logoutData = JSON.parse(event.newValue);
+          logPostMessageDebug('localStorage logout event received:', logoutData);
+          
+          if (logoutData?.type === 'client-platform-logout' || 
+              logoutData?.type === 'owly-client-logout' ||
+              logoutData?.action === 'logout') {
+            console.log('[Owly Manage] ✅ localStorage logout detected:', logoutData);
+            handleInternalLogout();
+          }
+        } catch (error) {
+          console.warn('[Owly Manage] Error parsing localStorage logout event:', error);
+        }
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageEvent);
+    logPostMessageDebug('localStorage listener setup complete', null);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageEvent);
+    };
+  }, []);
 
   useEffect(() => {
     // Si no hay usuario tras 500ms, pide el usuario a la app principal
