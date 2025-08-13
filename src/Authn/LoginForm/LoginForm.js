@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
+// SSO utilities for dynamic organization detection and URL building
+import { handleSSOCallback, getOrganizationName, buildSSOUrl } from '../../utils/ssoUtils';
 
 export default function LoginForm({
   setUser,
@@ -15,8 +17,53 @@ export default function LoginForm({
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  // Verificar errores de SSO al cargar el componente
+  // Verificar callback SSO al cargar el componente
   useEffect(() => {
+    const ssoCallback = handleSSOCallback();
+    
+    if (ssoCallback) {
+      if (ssoCallback.success) {
+        // SSO exitoso - completar login automáticamente
+        
+        // Crear objeto de usuario con los tokens SSO y datos reales del backend
+        const userInfo = ssoCallback.userInfo || {};
+        const userObj = {
+          access: ssoCallback.accessToken,
+          refresh: ssoCallback.refreshToken,
+          username: userInfo.username || 'SSO User',
+          email: userInfo.email || 'sso@user.com',
+          name: userInfo.name || userInfo.username || 'SSO User',
+          is_staff: userInfo.isStaff || false,
+          is_superuser: userInfo.isSuperuser || false,
+          is_active: userInfo.isActive !== false, // default true
+          user_id: userInfo.userId,
+          organization_id: 1, // Por ahora hardcodeado, se puede mejorar
+          organization: { 
+            id: 1,
+            name: 'Aulasneo' 
+          }
+        };
+        
+        // Guardar tokens en cookies
+        setUserCookie(userObj);
+        
+        // Actualizar estado del usuario
+        setUser(userObj);
+        
+        // Completar autenticación y redirigir
+        onAuthenticated(userObj);
+        navigate("/app", { replace: true });
+        
+        // Limpiar parámetros de URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+        return;
+      } else {
+        // Error en SSO
+        setError(`Error SSO: ${ssoCallback.error}`);
+      }
+    }
+    
+    // Verificar errores de SSO en query params
     const urlParams = new URLSearchParams(window.location.search);
     const ssoError = urlParams.get('sso_error');
     const provider = urlParams.get('provider');
@@ -27,14 +74,18 @@ export default function LoginForm({
       const newUrl = window.location.pathname;
       window.history.replaceState(null, null, newUrl);
     }
-  }, []);
+  }, [navigate, onAuthenticated, setUser]);
 
   // Función para manejar el login con SSO
   const handleSSOLogin = (provider = 'openedx') => {
     try {
-      const ssoUrl = useProd
-      ? process.env.REACT_APP_SSO_REDIRECT_URI_PROD
-      : process.env.REACT_APP_SSO_REDIRECT_URI_DEV;
+      // Obtener organization_name dinámicamente usando utilidades SSO
+      const organizationName = getOrganizationName();
+      
+      // Construir URL SSO dinámicamente
+      const ssoUrl = buildSSOUrl(organizationName, useProd);
+      
+      // Redirigir al SSO
       window.location.href = ssoUrl;
     } catch (err) {
       setError("Error iniciando SSO");
