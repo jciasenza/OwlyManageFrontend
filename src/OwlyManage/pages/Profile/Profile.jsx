@@ -87,6 +87,22 @@ export default function Profile() {
   const [isEditIntegrationOpen, setIsEditIntegrationOpen] = useState(false);
   const [integrationToEdit, setIntegrationToEdit] = useState(null);
 
+  // Normaliza la forma del usuario para unificar organization/organization_id
+  const normalizeUserShape = (u) => {
+    if (!u || typeof u !== 'object') return u;
+    const out = { ...u };
+    // Si organization_id viene como objeto, úsalo como organization y guarda el id numérico
+    if (out.organization_id && typeof out.organization_id === 'object') {
+      out.organization = out.organization_id;
+      out.organization_id = out.organization?.id ?? out.organization_id?.id ?? out.organization_id;
+    }
+    // Si organization es objeto, asegura organization_id sea el id
+    if (out.organization && typeof out.organization === 'object') {
+      out.organization_id = out.organization?.id ?? out.organization_id;
+    }
+    return out;
+  };
+
   // Handler para guardar cambios de perfil
   const handleSaveProfile = async (dataToSave) => {
     try {
@@ -101,12 +117,10 @@ export default function Profile() {
         headers
       );
       const normalized = normalizeApiResponse(patchResponse.data);
-      const updatedUser = normalized.results[0];
+      const updatedUser = normalizeUserShape(normalized.results[0]);
 
       setUser(updatedUser);
-      setUsers((prev) =>
-        prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-      );
+      setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
       setIsModalOpen(false);
     } catch (e) {
       alert("Error updating profile");
@@ -155,7 +169,10 @@ export default function Profile() {
         const response = await customFetch.get("/api/users/");
 
         const normalized = normalizeApiResponse(response.data);
-        setUsers(normalized.results);
+        const items = Array.isArray(normalized.results)
+          ? normalized.results.map((u) => normalizeUserShape(u))
+          : [];
+        setUsers(items);
       } catch (error) {
         console.error("Failed to fetch users:", error);
         setUsers([]);
@@ -273,8 +290,10 @@ export default function Profile() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, dateRange]);
 
-  // Buscar el usuario logueado en el array de users usando el email (campo común)
-  const currentUser = users.find((u) => u.email === user.email) || user;
+  // Buscar el usuario logueado en el array de users usando el email (campo común) y normalizar su forma
+  const currentUser = normalizeUserShape(
+    (Array.isArray(users) && users.find((u) => u.email === user.email)) || user
+  );
 
   // Helpers de formato
   const fmt = new Intl.NumberFormat();
@@ -286,7 +305,7 @@ export default function Profile() {
       : `${n}`;
   const toPrettyDate = (iso) =>
     iso ? new Date(iso).toLocaleDateString() : "-";
-
+  console.log(currentUser);
   return (
     <div>
       <div className="profile-container">
@@ -364,14 +383,11 @@ export default function Profile() {
                 </span>
                 <span>
                   <b>Organization:</b>{" "}
-                  {user.organization.name
-                    ? user.organization.name
-                    : "-"}
+                  {currentUser?.organization?.name || "-"}
                 </span>
               </div>
             </div>
           </div>
-          {/* Removed explicit edit button; click avatar to edit */}
         </div>
 
         <div className="profile-activity">

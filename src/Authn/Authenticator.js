@@ -14,7 +14,7 @@ export default function Authenticator({ setUser, onAuthenticated }) {
   const navigate = useNavigate();
   const params = useParams();
   const user = useContext(UserContext);
-  console.log("User:", user);
+
   // Redirige a /app si el usuario está logueado y es staff
   useEffect(() => {
     if (user && user.is_staff === true) {

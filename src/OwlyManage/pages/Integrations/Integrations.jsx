@@ -52,7 +52,6 @@ export default function Integrations() {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        console.log("Organization platform data from API:", response.data);
         const integrationsData = response.data.results || response.data;
         setIntegrations(
           Array.isArray(integrationsData) ? integrationsData : []
