@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Plus } from "lucide-react";
-import UserModal from "../../components/userModal/UserModal";
+import UserModal from "./UserModal/UserModal";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import "./UserManagement.css";

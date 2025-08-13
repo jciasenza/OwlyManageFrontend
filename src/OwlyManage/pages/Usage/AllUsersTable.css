@@ -1,0 +1,257 @@
+/* Styles specific to AllUsersTable */
+
+.usage-users-table-wrapper {
+  margin-top: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.usage-users-table-wrapper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 900px; /* ensure horizontal scroll when columns overflow */
+}
+
+/* Card container for the table */
+.usage-users-table-card {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1.5rem;
+}
+
+.usage-users-table-wrapper th,
+.usage-users-table-wrapper td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap; /* prevent wrapping so horizontal scroll works */
+}
+
+.usage-users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.usage-users-thead-row {
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.usage-th-index {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.usage-sortable-th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.usage-sortable-th.align-right {
+  text-align: right;
+}
+
+.usage-sortable-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.usage-sortable-header.justify-end {
+  justify-content: flex-end;
+}
+
+.usage-sort-icon {
+  opacity: 0.5;
+  color: #E5E7EB;
+}
+
+.usage-sort-icon.active {
+  opacity: 1;
+}
+
+.usage-sort-icon.desc {
+  transform: rotate(180deg);
+}
+
+.usage-row {
+  transition: all 0.2s ease;
+  background: white;
+}
+
+.usage-td {
+  padding: 1rem;
+}
+
+.usage-td-right {
+  text-align: right;
+}
+
+.usage-td-strong {
+  font-weight: 500;
+}
+
+.usage-td-muted {
+  color: var(--muted-foreground);
+}
+
+/* Loading and Error states */
+.usage-loading,
+.usage-error {
+  text-align: center;
+  border-radius: 12px;
+}
+
+.usage-loading {
+  padding: 3rem;
+  background: var(--card);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.usage-error {
+  padding: 2rem;
+  background: var(--destructive);
+  color: white;
+  box-shadow: 0 4px 6px rgba(220, 38, 38, 0.1);
+}
+
+/* Pagination (scoped copy to avoid dependency on Usage.css) */
+.usage-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+  margin-top: 1rem;
+}
+
+.usage-pagination-info {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.usage-pagination-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.usage-page-label {
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Back button styling */
+.user-mgmt-back-btn {
+  background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.user-mgmt-back-btn:hover {
+  filter: brightness(1.05);
+}
+
+.usage-users-table-wrapper thead th {
+  background: #6366f1;
+  font-weight: 600;
+  text-align: left;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.usage-users-table-wrapper thead th:hover {
+  background: #4f46e5;
+}
+
+.usage-users-table-wrapper tbody tr:hover {
+  background: var(--accent-hover);
+}
+
+/* Responsive table tweaks */
+@media (max-width: 1024px) {
+  .usage-users-table-wrapper th,
+  .usage-users-table-wrapper td {
+    padding: 0.75rem;
+    font-size: 0.875rem;
+  }
+  .usage-users-table-wrapper table {
+    min-width: 700px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Allow wrapping for Name and Email */
+  .usage-users-table-wrapper th:nth-child(2),
+  .usage-users-table-wrapper td:nth-child(2),
+  .usage-users-table-wrapper th:nth-child(3),
+  .usage-users-table-wrapper td:nth-child(3) {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* Hide Iterations (6), Tool Calls (7), Prompts (8), Agent (10) */
+  .usage-users-table-wrapper thead th:nth-child(6),
+  .usage-users-table-wrapper tbody td:nth-child(6),
+  .usage-users-table-wrapper thead th:nth-child(7),
+  .usage-users-table-wrapper tbody td:nth-child(7),
+  .usage-users-table-wrapper thead th:nth-child(8),
+  .usage-users-table-wrapper tbody td:nth-child(8),
+  .usage-users-table-wrapper thead th:nth-child(10),
+  .usage-users-table-wrapper tbody td:nth-child(10) {
+    display: none;
+  }
+
+  .usage-users-table-wrapper th,
+  .usage-users-table-wrapper td {
+    padding: 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .usage-users-table-wrapper table {
+    min-width: 600px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Further reduce to essentials: hide Index (#1), Tokens (4), Messages (5) */
+  .usage-users-table-wrapper thead th:nth-child(1),
+  .usage-users-table-wrapper tbody td:nth-child(1),
+  .usage-users-table-wrapper thead th:nth-child(4),
+  .usage-users-table-wrapper tbody td:nth-child(4),
+  .usage-users-table-wrapper thead th:nth-child(5),
+  .usage-users-table-wrapper tbody td:nth-child(5) {
+    display: none;
+  }
+
+  .usage-users-table-wrapper th,
+  .usage-users-table-wrapper td {
+    padding: 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .usage-users-table-wrapper table {
+    min-width: 480px;
+  }
+}

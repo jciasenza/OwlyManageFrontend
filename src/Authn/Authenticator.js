@@ -8,70 +8,13 @@ import Register from "./Register/Register";
 import ResetPassword from "./ResetPassword/ResetPassword";
 import owlyLogo from "../OwlyManage/assets/owly-logo.png";
 import { UserContext } from "../UserContext";
-import { getUserCookie, clearAllAuthData } from "../context/cookieUtils";
-
-export async function logoutUser(setUser, useProd = true) {
-  const user = getUserCookie();
-  // Manejo defensivo: intenta obtener el token de varias formas
-  let token = null;
-  if (user) {
-    if (user.access) {
-      token = user.access;
-    } else if (user.token) {
-      token = user.token;
-    } else if (user?.tokens?.access) {
-      token = user.tokens.access;
-    }
-  }
-
-  try {
-    const logoutUrl = process.env.NODE_ENV === "production"
-        ? process.env.REACT_APP_BASE_URL_PROD + "/api/auth/logout/"
-        : process.env.REACT_APP_BASE_URL_DEV + "/api/auth/logout/";
-    await fetch(logoutUrl, {
-      method: "POST",
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-  } catch (error) {
-    console.warn('Error during logout API call:', error);
-  }
-  
-  // Limpiar completamente todos los datos de autenticación
-  clearAllAuthData();
-  
-  // Notificar logout a todas las aplicaciones conectadas (como el chat)
-  try {
-    // Notificar a ventanas/iframes hijos
-    if (window.frames && window.frames.length > 0) {
-      for (let i = 0; i < window.frames.length; i++) {
-        window.frames[i].postMessage({ 
-          type: "SSO_LOGOUT" 
-        }, "*");
-      }
-    }
-    
-    // Notificar a la ventana padre (si estamos en iframe)
-    if (window.parent !== window) {
-      window.parent.postMessage({ 
-        type: "SSO_LOGOUT" 
-      }, "*");
-    }
-    
-    // Notificar a otras pestañas/ventanas del mismo dominio usando localStorage
-    localStorage.setItem('logout-event', Date.now().toString());
-    localStorage.removeItem('logout-event');
-  } catch (error) {
-    console.warn('Error notifying logout to connected applications:', error);
-  }
-  
-  if (setUser) setUser(null);
-}
+import { clearAllAuthData } from "../context/cookieUtils";
 
 export default function Authenticator({ setUser, onAuthenticated }) {
   const navigate = useNavigate();
   const params = useParams();
   const user = useContext(UserContext);
-
+  console.log("User:", user);
   // Redirige a /app si el usuario está logueado y es staff
   useEffect(() => {
     if (user && user.is_staff === true) {
@@ -147,7 +90,50 @@ export default function Authenticator({ setUser, onAuthenticated }) {
       </div>
     );
   }
-
   // fallback
   return null;
+}
+
+export async function logoutUser({ setUser, token } = {}) {
+  try {
+    const logoutUrl = process.env.NODE_ENV === "production"
+      ? process.env.REACT_APP_BASE_URL_PROD + "/api/auth/logout/"
+      : process.env.REACT_APP_BASE_URL_DEV + "/api/auth/logout/";
+    const res = await fetch(logoutUrl, {
+      method: "POST",
+      credentials: "include",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    // 401/403 son aceptables si el token ya expiró o no hay sesión
+    if (!res.ok && res.status !== 401 && res.status !== 403) {
+      console.warn("Logout API returned status:", res.status);
+    }
+  } catch (error) {
+    // No bloquear logout local por errores de red/CORS
+    console.warn("Error during logout API call:", error);
+  }
+
+  // Limpiar completamente todos los datos de autenticación
+  clearAllAuthData();
+
+  // Notificar logout a otras partes de la app (SSO simple)
+  try {
+    // Hijos (iframes)
+    if (window.frames && window.frames.length > 0) {
+      for (let i = 0; i < window.frames.length; i++) {
+        window.frames[i].postMessage({ type: "SSO_LOGOUT" }, "*");
+      }
+    }
+    // Padre (si estamos embebidos)
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "SSO_LOGOUT" }, "*");
+    }
+    // Otras pestañas del mismo origen
+    localStorage.setItem("logout-event", Date.now().toString());
+    localStorage.removeItem("logout-event");
+  } catch (error) {
+    console.warn("Error notifying logout to connected applications:", error);
+  }
+
+  if (setUser) setUser(null);
 }

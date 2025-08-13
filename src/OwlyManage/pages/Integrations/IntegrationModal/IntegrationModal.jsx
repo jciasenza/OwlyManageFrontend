@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useContext } from "react";
 import "./IntegrationModal.css";
-import customFetch from "../../../helpers/axios";
-import { UserContext } from "../../../UserContext";
-import Combobox from "../Combobox/Combobox";
-import ButtonClose from "../ButtonClose/ButtonClose";
-import ButtonDelete from "../ButtonDelete/ButtonDelete";
-import ButtonCancel from "../ButtonCancel/ButtonCancel";
-import ButtonSave from "../ButtonSave/ButtonSave";
+import customFetch from "../../../../helpers/axios";
+import { UserContext } from "../../../../UserContext";
+import Combobox from "../../../components/Combobox/Combobox";
+import ButtonClose from "../../../components/ButtonClose/ButtonClose";
+import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
+import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
+import ButtonSave from "../../../components/ButtonSave/ButtonSave";
 import { Plug } from "lucide-react";
 
 export default function IntegrationModal({
@@ -271,11 +271,10 @@ export default function IntegrationModal({
                     onChange={(value) => handleChange("platform", value)}
                     options={platformList}
                     label="Seleccionar plataforma"
-                    className={
-                      fieldErrors.platform
-                        ? "integration-modal-input-error"
-                        : ""
-                    }
+                    className={[
+                      "combobox-full",
+                      fieldErrors.platform ? "integration-modal-input-error" : ""
+                    ].join(" ").trim()}
                     buttonClass="integration-modal-input"
                   />
                 )}
@@ -285,7 +284,7 @@ export default function IntegrationModal({
                   </div>
                 )}
               </div>
-              <div className="integration-modal-field">
+              {/* <div className="integration-modal-field">
                 <label>
                   <input
                     type="checkbox"
@@ -296,7 +295,7 @@ export default function IntegrationModal({
                   />{" "}
                   Active
                 </label>
-              </div>
+              </div> */}
             </>
           )}
 

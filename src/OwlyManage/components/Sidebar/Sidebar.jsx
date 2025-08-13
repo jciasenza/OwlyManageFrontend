@@ -14,18 +14,41 @@ export default function Sidebar({ isOpen, onClose }) {
 
   // Puedes ajustar esto según tu implementación real de UserContext
   async function handleLogout() {
-    if (window.localStorage) {
-      localStorage.removeItem("token");
+    // Clear storages
+    try {
+      if (typeof window !== "undefined") {
+        if (window.localStorage) {
+          localStorage.clear();
+        }
+        if (window.sessionStorage) {
+          sessionStorage.clear();
+        }
+        // Clear all cookies for current path
+        if (document && document.cookie) {
+          const cookies = document.cookie.split(";");
+          for (const c of cookies) {
+            const eqPos = c.indexOf("=");
+            const name = eqPos > -1 ? c.substr(0, eqPos).trim() : c.trim();
+            // Expire cookie for common paths
+            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${window.location.pathname}`;
+          }
+        }
+      }
+    } catch (e) {
+      // no-op, proceed with logout
+      console.warn("Storage/cookie clear failed", e);
     }
-    if (window.sessionStorage) {
-      sessionStorage.removeItem("token");
-    }
-    await logoutUser(user && user.setUser ? user.setUser : null);
+    const setUser = user && user.setUser ? user.setUser : null;
+    const token = user && (user.access || user.token || (user.tokens && user.tokens.access))
+      ? (user.access || user.token || (user.tokens && user.tokens.access))
+      : undefined;
+    await logoutUser({ setUser, token });
     navigate("/");
   }
 
   // Ítems permitidos para estudiantes
-  const studentAllowed = ["My Profile", "Chat with Owly", "Logout"];
+  const studentAllowed = ["Dashboard", "My Profile", "Chat with Owly", "Logout"];
   let filteredNavigation = navigation;
   if (user && user.is_staff !== true) {
     filteredNavigation = navigation.filter(item => studentAllowed.includes(item.name));

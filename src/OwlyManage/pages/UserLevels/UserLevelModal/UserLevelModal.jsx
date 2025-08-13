@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useContext } from "react";
 import { X, Star } from "lucide-react";
 import "./UserLevelModal.css";
-import { UserContext } from "../../../UserContext";
-import ButtonDelete from "../ButtonDelete/ButtonDelete";
-import ButtonCancel from "../ButtonCancel/ButtonCancel";
-import ButtonSave from "../ButtonSave/ButtonSave";
+import { UserContext } from "../../../../UserContext";
+import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
+import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
+import ButtonSave from "../../../components/ButtonSave/ButtonSave";
 
 export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelete }) {
   const userCtx = useContext(UserContext);

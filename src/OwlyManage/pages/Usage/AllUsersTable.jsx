@@ -3,7 +3,7 @@ import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import { Search, ChevronLeft, ChevronRight, ArrowUpDown } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
-import "./Usage.css";
+import "./AllUsersTable.css";
 import Button from "../../components/Button/Button";
 
 const ITEMS_PER_PAGE = 10;
@@ -68,29 +68,14 @@ export default function AllUsersTable({ onBack, agentId }) {
 
   const renderSortableHeader = (column, label, align = 'left') => (
     <th 
-      style={{ 
-        padding: '1rem', 
-        textAlign: align, 
-        fontWeight: '500', 
-        cursor: 'pointer',
-        fontSize: '0.875rem'
-      }}
+      className={`usage-sortable-th ${align === 'right' ? 'align-right' : ''}`}
       onClick={() => handleSort(column)}
     >
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        gap: '0.5rem',
-        justifyContent: align === 'right' ? 'flex-end' : 'flex-start' 
-      }}>
+      <div className={`usage-sortable-header ${align === 'right' ? 'justify-end' : ''}`}>
         {label}
         <ArrowUpDown 
-          size={14} 
-          style={{ 
-            opacity: sortColumn === column ? 1 : 0.5,
-            transform: sortColumn === column && sortDirection === 'desc' ? 'rotate(180deg)' : 'none',
-            color: '#E5E7EB'
-          }} 
+          size={14}
+          className={`usage-sort-icon ${sortColumn === column ? 'active' : ''} ${sortColumn === column && sortDirection === 'desc' ? 'desc' : ''}`}
         />
       </div>
     </th>
@@ -134,20 +119,7 @@ export default function AllUsersTable({ onBack, agentId }) {
 
             <button 
               onClick={onBack}
-              style={{
-                background: "linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)",
-                color: "white",
-                border: "none",
-                borderRadius: "8px",
-                padding: "0.6rem 1.2rem",
-                fontSize: "0.875rem",
-                fontWeight: "500",
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem"
-              }}
+              className="user-mgmt-back-btn"
             >
               ← Back
             </button>
@@ -155,49 +127,23 @@ export default function AllUsersTable({ onBack, agentId }) {
         </div>
 
         {loading && (
-          <div style={{ 
-            textAlign: 'center', 
-            padding: '3rem', 
-            background: 'var(--card)',
-            borderRadius: '12px',
-            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.05)'
-          }}>
-            <p style={{ color: 'var(--muted-foreground)' }}>Loading users...</p>
+          <div className="usage-loading">
+            <p className="usage-pagination-info">Loading users...</p>
           </div>
         )}
         
         {error && (
-          <div style={{ 
-            textAlign: 'center', 
-            padding: '2rem',
-            background: 'var(--destructive)',
-            color: 'white',
-            borderRadius: '12px',
-            boxShadow: '0 4px 6px rgba(220, 38, 38, 0.1)'
-          }}>
+          <div className="usage-error">
             <p>Error: {error.message}</p>
           </div>
         )}
         
         {!loading && !error && (
-          <div className="usage-users-table-wrapper" style={{
-            background: 'var(--card)',
-            borderRadius: '12px',
-            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.05)',
-            overflowX: 'auto',
-            overflowY: 'hidden',
-            padding: '1.5rem'
-          }}>
-            <table style={{
-              width: '100%',
-              borderCollapse: 'collapse',
-              fontSize: '0.875rem'
-            }}>
+          <div className="usage-users-table-wrapper usage-users-table-card">
+            <table className="usage-users-table">
               <thead>
-                <tr style={{
-                  borderBottom: '1px solid #E5E7EB'
-                }}>
-                  <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', color: '#ffffff' }}>#</th>
+                <tr className="usage-users-thead-row">
+                  <th className="usage-th-index">#</th>
                   {renderSortableHeader('name', 'Name')}
                   {renderSortableHeader('email', 'Email')}
                   {renderSortableHeader('tokens_consumed', 'Tokens', 'right')}
@@ -213,28 +159,18 @@ export default function AllUsersTable({ onBack, agentId }) {
                 {users.map((u, idx) => (
                   <tr 
                     key={u.id}
-                    style={{
-                      borderBottom: '1px solid var(--border)',
-                      transition: 'all 0.2s ease',
-                      background: 'white',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = '#f8fafc';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'white';
-                    }}
+                    className="usage-row"
                   >
-                    <td style={{ padding: '1rem' }}>{((page - 1) * ITEMS_PER_PAGE) + idx + 1}</td>
-                    <td style={{ padding: '1rem', fontWeight: '500' }}>{u.user?.name || '-'}</td>
-                    <td style={{ padding: '1rem', color: 'var(--muted-foreground)' }}>{u.user?.email || '-'}</td>
-                    <td style={{ padding: '1rem', textAlign: 'right', fontWeight: '500' }}>{u.tokens_consumed?.toLocaleString() || '-'}</td>
-                    <td style={{ padding: '1rem', textAlign: 'right' }}>{u.final_responses || '-'}</td>
-                    <td style={{ padding: '1rem', textAlign: 'right' }}>{u.iterations || '-'}</td>
-                    <td style={{ padding: '1rem', textAlign: 'right' }}>{u.tool_calls || '-'}</td>
-                    <td style={{ padding: '1rem', textAlign: 'right' }}>{u.prompts || '-'}</td>
-                    <td style={{ padding: '1rem' }}>{u.usage_date ? new Date(u.usage_date).toLocaleDateString() : '-'}</td>
-                    <td style={{ padding: '1rem', fontWeight: '500' }}>{u.llm_model_name || '-'}</td>
+                    <td className="usage-td">{((page - 1) * ITEMS_PER_PAGE) + idx + 1}</td>
+                    <td className="usage-td usage-td-strong">{u.user?.name || '-'}</td>
+                    <td className="usage-td usage-td-muted">{u.user?.email || '-'}</td>
+                    <td className="usage-td usage-td-right usage-td-strong">{u.tokens_consumed?.toLocaleString() || '-'}</td>
+                    <td className="usage-td usage-td-right">{u.final_responses || '-'}</td>
+                    <td className="usage-td usage-td-right">{u.iterations || '-'}</td>
+                    <td className="usage-td usage-td-right">{u.tool_calls || '-'}</td>
+                    <td className="usage-td usage-td-right">{u.prompts || '-'}</td>
+                    <td className="usage-td">{u.usage_date ? new Date(u.usage_date).toLocaleDateString() : '-'}</td>
+                    <td className="usage-td usage-td-strong">{u.llm_model_name || '-'}</td>
 
                   </tr>
                 ))}
@@ -243,18 +179,11 @@ export default function AllUsersTable({ onBack, agentId }) {
 
             {/* Pagination */}
             {pagination.count > 0 && (
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '1rem 0',
-                marginTop: '1rem',
-                borderTop: '1px solid var(--border)'
-              }}>
-                <div style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+              <div className="usage-pagination">
+                <div className="usage-pagination-info">
                   Showing {((page - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(page * ITEMS_PER_PAGE, pagination.count)} of {pagination.count} entries
                 </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div className="usage-pagination-controls">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -262,13 +191,7 @@ export default function AllUsersTable({ onBack, agentId }) {
                     disabled={page === 1}
                     leftIcon={<ChevronLeft size={16} />}
                   />
-                  <div style={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    padding: '0 1rem',
-                    color: 'var(--foreground)',
-                    fontWeight: '500'
-                  }}>
+                  <div className="usage-page-label">
                     Page {page} of {totalPages}
                   </div>
                   <Button

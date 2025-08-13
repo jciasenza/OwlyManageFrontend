@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { UserContext } from "../../../UserContext";
 import "./Integrations.css";
-import IntegrationModal from "../../components/integrationModal/IntegrationModal";
+import IntegrationModal from "./IntegrationModal/IntegrationModal";
 import { Search, Database, GraduationCap, Plus } from "lucide-react";
 import customFetch from "../../../helpers/axios";
 import Button from "../../components/Button/Button";
@@ -259,7 +259,7 @@ export default function Integrations() {
                 className={`integrations-integration-card`}
                 style={{ position: "relative" }}
               >
-                <button
+                {/* <button
                   className={`integrations-integration-status ${
                     (integration?.is_active ?? integration?.integration?.is_active ?? false)
                       ? "active"
@@ -297,7 +297,7 @@ export default function Integrations() {
                   {(integration?.is_active ?? integration?.integration?.is_active ?? false)
                     ? "Active"
                     : "Inactive"}
-                </button>
+                </button> */}
                 <div
                   className="integrations-integration-card-content"
                   onClick={() => handleConfigureIntegration(integration)}

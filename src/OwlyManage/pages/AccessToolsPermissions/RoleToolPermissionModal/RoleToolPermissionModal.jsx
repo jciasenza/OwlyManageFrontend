@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useContext, useCallback } from "react";
 import { X, Save, Trash2, Shield, Wrench } from "lucide-react";
 import "./RoleToolPermissionModal.css";
-import customFetch from "../../../helpers/axios";
-import { normalizeApiResponse } from "../../../helpers/apiUtils";
-import { UserContext } from "../../../UserContext";
-import Combobox from "../Combobox/Combobox";
+import customFetch from "../../../../helpers/axios";
+import { normalizeApiResponse } from "../../../../helpers/apiUtils";
+import { UserContext } from "../../../../UserContext";
+import Combobox from "../../../components/Combobox/Combobox";
 
 export default function RoleToolPermissionModal({
   isOpen,
@@ -367,6 +367,7 @@ export default function RoleToolPermissionModal({
           <div className="rtp-field">
             <label htmlFor="integration" className="rtp-label">Integration *</label>
             <Combobox
+            className="combobox-full"
               value={formData.integration}
               options={[
                 { value: "", label: "Select integration" },

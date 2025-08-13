@@ -41,6 +41,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .user-mgmt-searchbar-icon {
@@ -75,7 +76,7 @@
 }
 
 .user-mgmt-filter-select {
-  width: 15rem;
+  width: 100%;
   min-width: 7rem;
   height: 2.25rem;
   border-radius: 0.5rem;
@@ -242,8 +243,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.user-mgmt-searchbar-input-wrapper,
-.user-mgmt-filter-select {
+.user-mgmt-searchbar-input-wrapper{
   min-width: 120px;
   flex: 1 1 140px;
   width: auto;
