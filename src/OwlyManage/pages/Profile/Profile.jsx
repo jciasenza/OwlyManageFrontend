@@ -7,6 +7,7 @@ import {
   Activity,
   MessageSquare,
   Repeat,
+  Plus,
   Puzzle,
   Calendar,
   Settings,
@@ -14,9 +15,11 @@ import {
 } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 import UserModal from "../UserManagement/UserModal/UserModal";
-import AddIntegrationModal from "../../components/AddIntegrationModal/AddIntegrationModal";
-import EditIntegrationModal from "../../components/EditIntegrationModal/EditIntegrationModal";
+import AddIntegrationModal from "./AddIntegrationModal/AddIntegrationModal";
+import EditIntegrationModal from "./EditIntegrationModal/EditIntegrationModal";
+import Button from "../../components/Button/Button";
 import "./Profile.css";
+import "../UserManagement/UserManagement.css";
 import { UserContext } from "../../../UserContext";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
@@ -75,12 +78,12 @@ const mockAccountActivity = {
 export default function Profile() {
   const userContext = useContext(UserContext);
   const setUser = userContext.setUser || (() => {});
-  
+
   // Fusionar userContext.user con userContext para asegurar que access esté presente
   // Usar useMemo para evitar bucles infinitos en useEffect
   const user = useMemo(() => {
-    return userContext.user 
-      ? { ...userContext, ...userContext.user } 
+    return userContext.user
+      ? { ...userContext, ...userContext.user }
       : userContext;
   }, [userContext]);
   const [accountActivity, setAccountActivity] = useState(mockAccountActivity);
@@ -96,15 +99,16 @@ export default function Profile() {
 
   // Normaliza la forma del usuario para unificar organization/organization_id
   const normalizeUserShape = (u) => {
-    if (!u || typeof u !== 'object') return u;
+    if (!u || typeof u !== "object") return u;
     const out = { ...u };
     // Si organization_id viene como objeto, úsalo como organization y guarda el id numérico
-    if (out.organization_id && typeof out.organization_id === 'object') {
+    if (out.organization_id && typeof out.organization_id === "object") {
       out.organization = out.organization_id;
-      out.organization_id = out.organization?.id ?? out.organization_id?.id ?? out.organization_id;
+      out.organization_id =
+        out.organization?.id ?? out.organization_id?.id ?? out.organization_id;
     }
     // Si organization es objeto, asegura organization_id sea el id
-    if (out.organization && typeof out.organization === 'object') {
+    if (out.organization && typeof out.organization === "object") {
       out.organization_id = out.organization?.id ?? out.organization_id;
     }
     return out;
@@ -127,7 +131,9 @@ export default function Profile() {
       const updatedUser = normalizeUserShape(normalized.results[0]);
 
       setUser(updatedUser);
-      setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+      setUsers((prev) =>
+        prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+      );
       setIsModalOpen(false);
     } catch (e) {
       alert("Error updating profile");
@@ -143,8 +149,10 @@ export default function Profile() {
   // Confirm before toggling activation state using the status pill
   const confirmToggle = async (integration) => {
     const targetState = !integration.is_active;
-    const actionText = targetState ? 'activate' : 'deactivate';
-    const ok = window.confirm(`Are you sure you want to ${actionText} this integration?`);
+    const actionText = targetState ? "activate" : "deactivate";
+    const ok = window.confirm(
+      `Are you sure you want to ${actionText} this integration?`
+    );
     if (!ok) return;
     await toggleIntegrationActive(integration);
   };
@@ -153,9 +161,10 @@ export default function Profile() {
   const toggleIntegrationActive = async (integration) => {
     try {
       setUpdatingIntegrationIds((prev) => [...prev, integration.id]);
-      const headers = user && user.access
-        ? { headers: { Authorization: `Bearer ${user.access}` } }
-        : {};
+      const headers =
+        user && user.access
+          ? { headers: { Authorization: `Bearer ${user.access}` } }
+          : {};
       await customFetch.patch(
         `/api/user-integrations/${integration.id}/`,
         { is_active: !integration.is_active },
@@ -166,7 +175,9 @@ export default function Profile() {
       console.error("Failed to update integration status:", e?.response || e);
       alert("Failed to update integration status");
     } finally {
-      setUpdatingIntegrationIds((prev) => prev.filter((id) => id !== integration.id));
+      setUpdatingIntegrationIds((prev) =>
+        prev.filter((id) => id !== integration.id)
+      );
     }
   };
 
@@ -216,10 +227,14 @@ export default function Profile() {
 
     const fetchUserIntegrations = async () => {
       try {
-        const headers = user && user.access
-          ? { headers: { Authorization: `Bearer ${user.access}` } }
-          : {};
-        const response = await customFetch.get("/api/user-integrations/", headers);
+        const headers =
+          user && user.access
+            ? { headers: { Authorization: `Bearer ${user.access}` } }
+            : {};
+        const response = await customFetch.get(
+          "/api/user-integrations/",
+          headers
+        );
         const normalized = normalizeApiResponse(response.data);
         setUserIntegrations(normalized.results || []);
       } catch (error) {
@@ -260,10 +275,14 @@ export default function Profile() {
   // Recargar integraciones del usuario (para usar luego de crear una nueva)
   const reloadUserIntegrations = async () => {
     try {
-      const headers = user && user.access
-        ? { headers: { Authorization: `Bearer ${user.access}` } }
-        : {};
-      const response = await customFetch.get("/api/user-integrations/", headers);
+      const headers =
+        user && user.access
+          ? { headers: { Authorization: `Bearer ${user.access}` } }
+          : {};
+      const response = await customFetch.get(
+        "/api/user-integrations/",
+        headers
+      );
       const normalized = normalizeApiResponse(response.data);
       setUserIntegrations(normalized.results || []);
     } catch (error) {
@@ -388,8 +407,7 @@ export default function Profile() {
                   <b>Superuser:</b> {currentUser.is_superuser ? "Yes" : "No"}
                 </span>
                 <span>
-                  <b>Organization:</b>{" "}
-                  {currentUser?.organization?.name || "-"}
+                  <b>Organization:</b> {currentUser?.organization?.name || "-"}
                 </span>
               </div>
             </div>
@@ -547,23 +565,30 @@ export default function Profile() {
             <div className="platform-integrations-title">
               <Settings size={18} /> <span>Platform Integrations</span>
             </div>
-            <button className="add-integration-btn" onClick={handleAddIntegration}>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={handleAddIntegration}
+              leftIcon={<Plus size={16} />}
+            >
               Add integration
-            </button>
+            </Button>
           </div>
           {userIntegrations.length > 0 ? (
             <div className="integrations-grid">
               {userIntegrations.map((integration) => (
-                <div 
-                  key={integration.id} 
-                  className={`integration-card ${integration.is_active ? 'active' : 'inactive'}`}
+                <div
+                  key={integration.id}
+                  className={`integration-card ${
+                    integration.is_active ? "active" : "inactive"
+                  }`}
                 >
                   <div className="integration-header">
                     <div
                       className="integration-platform"
                       onClick={() => openEditIntegration(integration)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
                           openEditIntegration(integration);
                         }
@@ -574,33 +599,43 @@ export default function Profile() {
                       aria-label="Edit integration"
                     >
                       <ExternalLink size={16} />
-                      <span>{integration.integration?.name || 'Unknown Platform'}</span>
+                      <span>
+                        {integration.integration?.name || "Unknown Platform"}
+                      </span>
                     </div>
                     <button
-                      className={`integration-status ${integration.is_active ? 'active' : 'inactive'}`}
+                      className={`user-mgmt-table-status ${
+                        integration.is_active ? "active" : "inactive"
+                      }`}
                       onClick={() => confirmToggle(integration)}
                       disabled={updatingIntegrationIds.includes(integration.id)}
-                      title={integration.is_active ? 'Click to deactivate' : 'Click to activate'}
+                      title={
+                        integration.is_active
+                          ? "Click to deactivate"
+                          : "Click to activate"
+                      }
                       aria-pressed={integration.is_active}
                     >
                       {updatingIntegrationIds.includes(integration.id)
-                        ? 'Updating…'
+                        ? "Updating…"
                         : integration.is_active
-                        ? 'Active'
-                        : 'Inactive'}
+                        ? "Active"
+                        : "Inactive"}
                     </button>
                   </div>
                   <div className="integration-details">
                     <div className="integration-username">
                       <span className="label">Username in platform:</span>
-                      <span className="value">{integration.external_user_id}</span>
+                      <span className="value">
+                        {integration.external_user_id}
+                      </span>
                     </div>
                     {/* Selected tools */}
                     <div
                       className="integration-tools-count clickable"
                       onClick={() => openEditIntegration(integration)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
                           openEditIntegration(integration);
                         }
@@ -611,14 +646,18 @@ export default function Profile() {
                       aria-label="Edit selected tools"
                       style={{ marginTop: 6 }}
                     >
-                      <div className="tools-pill" title="Number of selected tools">
+                      <div
+                        className="tools-pill"
+                        title="Number of selected tools"
+                      >
                         <Puzzle size={14} />
                         <span>
                           {Array.isArray(integration.tools_selected)
                             ? integration.tools_selected.length
                             : Array.isArray(integration.selected_tools)
                             ? integration.selected_tools.length
-                            : 0} tools selected
+                            : 0}{" "}
+                          tools selected
                         </span>
                       </div>
                     </div>
@@ -627,7 +666,7 @@ export default function Profile() {
                       className="integration-tools-count clickable"
                       onClick={() => openEditIntegration(integration)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
                           openEditIntegration(integration);
                         }
@@ -638,10 +677,14 @@ export default function Profile() {
                       aria-label="Edit available tools"
                       style={{ marginTop: 6 }}
                     >
-                      <div className="tools-pill" title="Number of available tools">
+                      <div
+                        className="tools-pill"
+                        title="Number of available tools"
+                      >
                         <Puzzle size={14} />
                         <span>
-                          {(integration.allowed_tools || []).length} tools available
+                          {(integration.allowed_tools || []).length} tools
+                          available
                         </span>
                       </div>
                     </div>

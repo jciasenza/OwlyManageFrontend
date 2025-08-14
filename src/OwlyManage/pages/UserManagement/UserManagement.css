@@ -275,6 +275,9 @@
     box-sizing: border-box;
     flex: auto;
   }
+  .user-mgmt-table-section {
+    padding: 1rem;
+  }
 }
 
 /* Título */

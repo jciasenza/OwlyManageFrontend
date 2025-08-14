@@ -63,6 +63,18 @@
   background-color: var(--muted);
 }
 
+/* Success */
+.owly-btn--success {
+  background-color: #10b981; /* emerald-500 */
+  color: white;
+  border-color: #10b981;
+}
+.owly-btn--success:hover:not(:disabled) {
+  background-color: #059669; /* emerald-600 */
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
 /* Block */
 .owly-btn--block { width: 100%; }
 

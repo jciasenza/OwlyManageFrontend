@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { X, Search, Puzzle } from "lucide-react";
-import customFetch from "../../../helpers/axios";
-import { normalizeApiResponse } from "../../../helpers/apiUtils";
+import { Search, Puzzle } from "lucide-react";
+import customFetch from "../../../../helpers/axios";
+import { normalizeApiResponse } from "../../../../helpers/apiUtils";
 // Reuse the same modal styles
 import "../AddIntegrationModal/AddIntegrationModal.css";
+// Component-specific styles
+import "./EditIntegrationModal.css";
+import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
+import ButtonClose from "../../../components/ButtonClose/ButtonClose";
+import ButtonSave from "../../../components/ButtonSave/ButtonSave";
 
 export default function EditIntegrationModal({
   isOpen,
@@ -22,9 +27,7 @@ export default function EditIntegrationModal({
 
   const [externalUserId, setExternalUserId] = useState("");
 
-  // Track initial values to send only changed fields
-  const [initialUserId, setInitialUserId] = useState("");
-  const [initialToolIds, setInitialToolIds] = useState([]);
+  // (removed unused initial state tracking)
 
   const authHeaders = useMemo(
     () => (user && user.access ? { headers: { Authorization: `Bearer ${user.access}` } } : {}),
@@ -52,7 +55,6 @@ export default function EditIntegrationModal({
 
         const currentUserId = detail?.external_user_id || "";
         setExternalUserId(currentUserId);
-        setInitialUserId(currentUserId);
 
         // Preselect tools from detail
         let preselected = [];
@@ -70,7 +72,6 @@ export default function EditIntegrationModal({
             .filter((v) => v != null);
         }
         setSelectedToolIds(preselected);
-        setInitialToolIds(preselected);
 
         const integrationPlatformId = detail?.integration?.id;
         if (!integrationPlatformId) return;
@@ -170,40 +171,17 @@ export default function EditIntegrationModal({
 
   return (
     <div className="aimodal-overlay" role="dialog" aria-modal="true">
-      <div className="aimodal" style={{ position: "relative" }}>
+      <div className="aimodal aimodal-relative">
         {(loadingFetch || saving) && (
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              background: "rgba(255,255,255,0.6)",
-              zIndex: 50,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backdropFilter: "blur(1px)",
-            }}
-            aria-label={saving ? "Saving" : "Loading"}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                background: "#fff",
-                border: "1px solid #e5e7eb",
-                borderRadius: 10,
-                padding: "10px 14px",
-                boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
-              }}
-            >
+          <div className="aimodal-loading-overlay" aria-label={saving ? "Saving" : "Loading"}>
+            <div className="aimodal-loading-box">
               <svg width="20" height="20" viewBox="0 0 50 50" aria-hidden="true">
                 <circle cx="25" cy="25" r="20" stroke="#4f46e5" strokeWidth="5" fill="none" strokeLinecap="round" />
                 <circle cx="25" cy="25" r="20" stroke="#c7d2fe" strokeWidth="5" fill="none" strokeDasharray="100" strokeDashoffset="60">
                   <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.9s" repeatCount="indefinite" />
                 </circle>
               </svg>
-              <span style={{ fontWeight: 700, color: "#1f2937" }}>
+              <span className="aimodal-loading-text">
                 {saving ? "Saving…" : "Loading…"}
               </span>
             </div>
@@ -211,16 +189,14 @@ export default function EditIntegrationModal({
         )}
         <div className="aimodal-header">
           <div className="aimodal-title">Edit Integration</div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
-            <X size={16} />
-          </button>
+          <ButtonClose ariaLabel="Close" onClick={onClose} />
         </div>
 
         {error ? <div className="aimodal-error">{error}</div> : null}
 
         <div className="step-panel">
           {/* Username */}
-          <div className="form-grid" style={{ marginBottom: 12 }}>
+          <div className="form-grid mb-12">
             <div className="form-field">
               <label className="label">Username in platform</label>
               <input
@@ -278,16 +254,14 @@ export default function EditIntegrationModal({
         </div>
 
         <div className="aimodal-footer">
-          <button className="btn secondary" onClick={onClose} disabled={saving}>
-            Cancel
-          </button>
-          <button
+          <ButtonCancel onClick={onClose} disabled={saving}>Cancel</ButtonCancel>
+          <ButtonSave
             className="btn primary"
             onClick={handleSave}
             disabled={saving}
           >
             Save changes
-          </button>
+          </ButtonSave>
         </div>
       </div>
     </div>

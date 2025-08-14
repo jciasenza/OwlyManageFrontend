@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowLeft, CheckCircle2, Search, Puzzle, Globe } from "lucide-react";
-import customFetch from "../../../helpers/axios";
-import { normalizeApiResponse } from "../../../helpers/apiUtils";
+import { ArrowRight, ArrowLeft, CheckCircle2, Search, Plus, Puzzle, Globe } from "lucide-react";
+import customFetch from "../../../../helpers/axios";
+import { normalizeApiResponse } from "../../../../helpers/apiUtils";
 import "./AddIntegrationModal.css";
-import ButtonClose from "../ButtonClose/ButtonClose";
+import Button from "../../../components/Button/Button";
+import ButtonClose from "../../../components/ButtonClose/ButtonClose";
+import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
 
 // Utilities to enrich the integration cards with brand-like gradients
 const hashString = (s = "") => {
@@ -323,37 +325,47 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
 
         <div className="aimodal-footer">
           {step > 1 ? (
-            <button className="btn secondary" onClick={goBack} disabled={loading}>
-              <ArrowLeft size={16} /> Back
-            </button>
+            <Button
+              variant="secondary"
+              onClick={goBack}
+              disabled={loading}
+              leftIcon={<ArrowLeft size={16} />}
+            >
+              Back
+            </Button>
           ) : (
-            <button className="btn secondary" onClick={onClose}>
-              Cancel
-            </button>
+            <ButtonCancel onClick={onClose}>Cancel</ButtonCancel>
           )}
 
           {step === 1 && (
-            <button className="btn primary" onClick={goNext} disabled={!selectedIntegration || loading}>
-              Next <ArrowRight size={16} />
-            </button>
+            <Button
+              variant="primary"
+              onClick={goNext}
+              disabled={!selectedIntegration || loading}
+              rightIcon={<ArrowRight size={16} />}
+            >
+              Next
+            </Button>
           )}
           {step === 2 && (
-            <button
-              className="btn primary"
+            <Button
+              variant="primary"
               onClick={goNext}
               disabled={loading}
+              rightIcon={<ArrowRight size={16} />}
             >
-              Next <ArrowRight size={16} />
-            </button>
+              Next
+            </Button>
           )}
           {step === 3 && (
-            <button
-              className="btn success"
+            <Button
+              variant="success"
               onClick={handleCreate}
               disabled={loading || !externalUserId.trim()}
+              leftIcon={<Plus size={16} />}
             >
               Add
-            </button>
+            </Button>
           )}
         </div>
       </div>

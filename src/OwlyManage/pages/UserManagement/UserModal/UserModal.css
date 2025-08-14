@@ -14,7 +14,7 @@
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
-  max-height: 95vh;
+  max-height: calc(100vh - 140px);
   overflow-y: auto;
   padding: 24px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
@@ -130,10 +130,12 @@
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
-  align-items: center;
+  /* On small screens, place modal below fixed header */
+  align-items: flex-start;
   justify-content: center;
-  z-index: 1000;
+  z-index: 1100; /* above header/sidebar */
   padding: 20px;
+  padding-top: 110px; /* header clearance */
 }
 
 .user-mgmt-filter-select {
@@ -160,9 +162,10 @@
 @media (max-width: 640px) {
   .user-mgmt-modal-overlay {
     padding: 10px;
+    padding-top: 100px; /* slightly less on very small screens */
   }
   .user-mgmt-modal {
-    max-height: 95vh;
+    max-height: calc(100vh - 120px);
   }
   .actions-footer {
     flex-direction: column;
