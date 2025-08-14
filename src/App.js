@@ -12,6 +12,82 @@ function getCookie(name) {
   return null;
 }
 
+// === Dynamic cross-domain cookie deletion helpers ===
+// Build parent domain candidates from current hostname.
+// Example: apps.campus.example.co -> [".campus.example.co", ".example.co"]
+function getDomainCandidates() {
+  const host = window.location.hostname || "";
+  const parts = host.split(".");
+  const parents = [];
+  for (let i = 1; i < parts.length; i++) {
+    const parent = parts.slice(i).join(".");
+    // Skip pure TLDs like "com"
+    if (parent.split(".").length > 1) parents.push(parent);
+  }
+  // Return both dotted and non-dotted variants for robustness
+  const variants = [];
+  parents.forEach(p => {
+    if (p && p.includes('.')) {
+      variants.push('.' + p);
+      variants.push(p);
+    }
+  });
+  // Also include the exact current host as last resort
+  if (host) variants.push(host);
+  return Array.from(new Set(variants));
+}
+
+function deleteCookieDynamic(name) {
+  const expires = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  const sameSiteSecure = "; SameSite=None; secure";
+  const domainCandidates = getDomainCandidates();
+  const pathSegments = (window.location.pathname || '/').split('/').filter(Boolean);
+  const dynamicPaths = ['/', ...pathSegments.map((_, i, arr) => '/' + arr.slice(0, i + 1).join('/'))];
+  const pathCandidates = Array.from(new Set(["/", "/app", "/dashboard", "/lms", "/courses", ...dynamicPaths]));
+
+  // Host-only attempts
+  document.cookie = `${name}=; ${expires}; path=/`;
+  pathCandidates.forEach((p) => {
+    document.cookie = `${name}=; ${expires}; path=${p}`;
+    // Also try Max-Age
+    document.cookie = `${name}=; Max-Age=0; path=${p}`;
+  });
+
+  // Domain-based attempts
+  domainCandidates.forEach((domain) => {
+    document.cookie = `${name}=; ${expires}; path=/; domain=${domain}${sameSiteSecure}`;
+    document.cookie = `${name}=; ${expires}; path=/; domain=${domain}`; // without SameSite/Secure
+    document.cookie = `${name}=; Max-Age=0; path=/; domain=${domain}`;
+    pathCandidates.forEach((p) => {
+      document.cookie = `${name}=; ${expires}; path=${p}; domain=${domain}${sameSiteSecure}`;
+      document.cookie = `${name}=; ${expires}; path=${p}; domain=${domain}`;
+      document.cookie = `${name}=; Max-Age=0; path=${p}; domain=${domain}`;
+    });
+  });
+
+  if (typeof window !== 'undefined' && window.owlyManageDebug) {
+    console.log(`[Owly Manage] Attempted to delete cookie "${name}" with`, {
+      domainCandidates,
+      pathCandidates,
+    });
+  }
+}
+
+function deleteClientCookies(list) {
+  const cookies = list && list.length ? list : ["autenticator_user"];
+  console.log("[Owly Manage] Deleting client cookies (dynamic domains):", cookies);
+  cookies.forEach(deleteCookieDynamic);
+}
+
+// Expose debug helpers for manual validation in browser console
+if (typeof window !== 'undefined') {
+  window.owlyManageDebug = Object.assign({}, window.owlyManageDebug || {}, {
+    deleteCookieDynamic,
+    deleteClientCookies,
+    getDomainCandidates,
+  });
+}
+
 export default function App() {
   const [userAutenticate, setUserAutenticate] = useState(() => {
     // Al iniciar, intenta leer el usuario de la cookie
@@ -26,13 +102,93 @@ export default function App() {
       }
     } catch (error) {
       console.warn('Error parsing user cookie, clearing it:', error);
-      // Si hay error en el parsing, limpiar la cookie corrupta
-      const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-      const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-      document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+      // Si hay error en el parsing, limpiar la cookie corrupta (dinámico)
+      deleteCookieDynamic('autenticator_user');
     }
     return null;
   });
+
+  // Helpers para debugging de postMessage
+  const logPostMessageDebug = (message, data) => {
+    console.log(`[Owly Manage][PostMessage] ${message}`, data);
+  };
+
+  // Listener para logout desde plataforma del cliente
+  useEffect(() => {
+    const handleClientLogout = (event) => {
+      // Log TODOS los mensajes para debugging completo
+      console.log('[Owly Manage] 📨 Message received from origin:', event.origin);
+      console.log('[Owly Manage] 📨 Message data:', event.data);
+      console.log('[Owly Manage] 📨 Message source:', event.source);
+      
+      // 1) Petición explícita de limpieza de cookies desde el chat
+      if (event.data?.type === 'owly-clear-client-cookies') {
+        deleteClientCookies(event.data?.cookies);
+        // No retornamos: también podemos proceder con logout interno si aplica
+      }
+
+      // 2) Verificar que el mensaje sea de logout del cliente
+      if (event.data?.type === 'client-platform-logout' || 
+          event.data?.type === 'owly-client-logout' ||
+          event.data?.type === 'owly-logout' ||
+          event.data?.action === 'logout') {
+        console.log('[Owly Manage] ✅ Client platform logout detected:', event.data);
+        // Borrar cookies del cliente de forma dinámica
+        deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
+        
+        // Ejecutar logout interno
+        handleInternalLogout();
+      } else if (event.data?.type) {
+        console.log('[Owly Manage] ❌ Message ignored - not a logout event. Type:', event.data.type);
+      } else {
+        console.log('[Owly Manage] ❌ Message ignored - no type field');
+      }
+    };
+    
+    // Escuchar mensajes de logout del cliente
+    console.log('[Owly Manage] 🎧 Setting up logout event listener...');
+    console.log('[Owly Manage] 🎧 Current window location:', window.location.href);
+    console.log('[Owly Manage] 🎧 Window parent same as window?', window.parent === window);
+    console.log('[Owly Manage] 🎧 Window top same as window?', window.top === window);
+    
+    window.addEventListener('message', handleClientLogout);
+    
+    // Cleanup
+    return () => {
+      console.log('[Owly Manage] 🔇 Removing logout event listener...');
+      window.removeEventListener('message', handleClientLogout);
+    };
+  }, []);
+  
+  // Función para ejecutar logout interno
+  const handleInternalLogout = () => {
+    console.log('[Owly Manage] Executing internal logout...');
+    
+    try {
+      // Limpiar cookie(s) de usuario de forma dinámica
+      deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
+      
+      // Limpiar estado del usuario
+      setUserAutenticate(null);
+      
+      // Limpiar localStorage si hay datos relacionados
+      try {
+        localStorage.removeItem('owly_user');
+        localStorage.removeItem('sso_user_data');
+        sessionStorage.removeItem('owly_session');
+      } catch (e) {
+        console.warn('[Owly Manage] Error clearing storage:', e);
+      }
+      
+      console.log('[Owly Manage] Internal logout completed successfully');
+      
+      // Opcional: redirigir a login o mostrar mensaje
+      // window.location.reload(); // Si quieres recargar la página
+      
+    } catch (error) {
+      console.error('[Owly Manage] Error during internal logout:', error);
+    }
+  };
 
   // Función para manejar los datos SSO del fragment de la URL
   useEffect(() => {
@@ -106,6 +262,73 @@ export default function App() {
     handleSSOCallback();
   }, []);
 
+  // Listener adicional para BroadcastChannel (comunicación cross-tab)
+  useEffect(() => {
+    let channel = null;
+    
+    try {
+      // BroadcastChannel para comunicación entre pestañas del mismo origen
+      channel = new BroadcastChannel('owly-logout-channel');
+      
+      channel.addEventListener('message', (event) => {
+        logPostMessageDebug('BroadcastChannel message received:', event.data);
+        
+        if (event.data?.type === 'client-platform-logout' || 
+            event.data?.type === 'owly-client-logout' ||
+            event.data?.type === 'owly-logout' ||
+            event.data?.action === 'logout') {
+          console.log('[Owly Manage] ✅ BroadcastChannel logout detected:', event.data);
+          deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
+          handleInternalLogout();
+        }
+      });
+      
+      logPostMessageDebug('BroadcastChannel listener setup complete', null);
+    } catch (error) {
+      console.warn('[Owly Manage] BroadcastChannel not supported:', error);
+    }
+    
+    return () => {
+      if (channel) {
+        try {
+          channel.close();
+        } catch (error) {
+          console.warn('[Owly Manage] Error closing BroadcastChannel:', error);
+        }
+      }
+    };
+  }, []);
+
+  // Listener para localStorage events (fallback adicional)
+  useEffect(() => {
+    const handleStorageEvent = (event) => {
+      if (event.key === 'owly-logout-event' && event.newValue) {
+        try {
+          const logoutData = JSON.parse(event.newValue);
+          logPostMessageDebug('localStorage logout event received:', logoutData);
+          
+          if (logoutData?.type === 'client-platform-logout' || 
+              logoutData?.type === 'owly-client-logout' ||
+              logoutData?.type === 'owly-logout' ||
+              logoutData?.action === 'logout') {
+            console.log('[Owly Manage] ✅ localStorage logout detected:', logoutData);
+            deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
+            handleInternalLogout();
+          }
+        } catch (error) {
+          console.warn('[Owly Manage] Error parsing localStorage logout event:', error);
+        }
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageEvent);
+    logPostMessageDebug('localStorage listener setup complete', null);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageEvent);
+    };
+  }, []);
+
   useEffect(() => {
     // Si no hay usuario tras 500ms, pide el usuario a la app principal
     setTimeout(() => {
@@ -126,9 +349,7 @@ export default function App() {
         // Validar integridad de los datos
         if (parsed && typeof parsed === 'object' && !(parsed.email || parsed.username)) {
           console.warn('Invalid user data detected, clearing cookie');
-          const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-          const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-          document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+          deleteCookieDynamic('autenticator_user');
           setUserAutenticate(null);
           return;
         }
@@ -141,10 +362,8 @@ export default function App() {
         });
       } catch (error) {
         console.warn('Error parsing cookie during sync:', error);
-        // Limpiar cookie corrupta
-        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-        const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-        document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+        // Limpiar cookie corrupta (dinámico)
+        deleteCookieDynamic('autenticator_user');
         setUserAutenticate(null);
       }
     }, 2000);
