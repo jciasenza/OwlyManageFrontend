@@ -54,6 +54,15 @@ function deleteClientCookies(list) {
   cookies.forEach(deleteCookieDynamic);
 }
 
+// Expose debug helpers for manual validation in browser console
+if (typeof window !== 'undefined') {
+  window.owlyManageDebug = Object.assign({}, window.owlyManageDebug || {}, {
+    deleteCookieDynamic,
+    deleteClientCookies,
+    getDomainCandidates,
+  });
+}
+
 export default function App() {
   const [userAutenticate, setUserAutenticate] = useState(() => {
     // Al iniciar, intenta leer el usuario de la cookie
