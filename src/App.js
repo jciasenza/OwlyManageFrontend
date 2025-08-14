@@ -18,34 +18,59 @@ function getCookie(name) {
 function getDomainCandidates() {
   const host = window.location.hostname || "";
   const parts = host.split(".");
-  const candidates = [];
+  const parents = [];
   for (let i = 1; i < parts.length; i++) {
-    const candidate = "." + parts.slice(i).join(".");
-    // Skip pure TLDs like ".com"
-    if (candidate.split(".").length > 2) candidates.push(candidate);
+    const parent = parts.slice(i).join(".");
+    // Skip pure TLDs like "com"
+    if (parent.split(".").length > 1) parents.push(parent);
   }
-  return candidates;
+  // Return both dotted and non-dotted variants for robustness
+  const variants = [];
+  parents.forEach(p => {
+    if (p && p.includes('.')) {
+      variants.push('.' + p);
+      variants.push(p);
+    }
+  });
+  // Also include the exact current host as last resort
+  if (host) variants.push(host);
+  return Array.from(new Set(variants));
 }
 
 function deleteCookieDynamic(name) {
   const expires = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
   const sameSiteSecure = "; SameSite=None; secure";
   const domainCandidates = getDomainCandidates();
-  const pathCandidates = ["/", "/app", "/dashboard", "/lms", "/courses"]; // common paths
+  const pathSegments = (window.location.pathname || '/').split('/').filter(Boolean);
+  const dynamicPaths = ['/', ...pathSegments.map((_, i, arr) => '/' + arr.slice(0, i + 1).join('/'))];
+  const pathCandidates = Array.from(new Set(["/", "/app", "/dashboard", "/lms", "/courses", ...dynamicPaths]));
 
   // Host-only attempts
   document.cookie = `${name}=; ${expires}; path=/`;
   pathCandidates.forEach((p) => {
     document.cookie = `${name}=; ${expires}; path=${p}`;
+    // Also try Max-Age
+    document.cookie = `${name}=; Max-Age=0; path=${p}`;
   });
 
   // Domain-based attempts
   domainCandidates.forEach((domain) => {
     document.cookie = `${name}=; ${expires}; path=/; domain=${domain}${sameSiteSecure}`;
+    document.cookie = `${name}=; ${expires}; path=/; domain=${domain}`; // without SameSite/Secure
+    document.cookie = `${name}=; Max-Age=0; path=/; domain=${domain}`;
     pathCandidates.forEach((p) => {
       document.cookie = `${name}=; ${expires}; path=${p}; domain=${domain}${sameSiteSecure}`;
+      document.cookie = `${name}=; ${expires}; path=${p}; domain=${domain}`;
+      document.cookie = `${name}=; Max-Age=0; path=${p}; domain=${domain}`;
     });
   });
+
+  if (typeof window !== 'undefined' && window.owlyManageDebug) {
+    console.log(`[Owly Manage] Attempted to delete cookie "${name}" with`, {
+      domainCandidates,
+      pathCandidates,
+    });
+  }
 }
 
 function deleteClientCookies(list) {
