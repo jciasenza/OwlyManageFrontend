@@ -12,6 +12,48 @@ function getCookie(name) {
   return null;
 }
 
+// === Dynamic cross-domain cookie deletion helpers ===
+// Build parent domain candidates from current hostname.
+// Example: apps.campus.example.co -> [".campus.example.co", ".example.co"]
+function getDomainCandidates() {
+  const host = window.location.hostname || "";
+  const parts = host.split(".");
+  const candidates = [];
+  for (let i = 1; i < parts.length; i++) {
+    const candidate = "." + parts.slice(i).join(".");
+    // Skip pure TLDs like ".com"
+    if (candidate.split(".").length > 2) candidates.push(candidate);
+  }
+  return candidates;
+}
+
+function deleteCookieDynamic(name) {
+  const expires = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  const sameSiteSecure = "; SameSite=None; secure";
+  const domainCandidates = getDomainCandidates();
+  const pathCandidates = ["/", "/app", "/dashboard", "/lms", "/courses"]; // common paths
+
+  // Host-only attempts
+  document.cookie = `${name}=; ${expires}; path=/`;
+  pathCandidates.forEach((p) => {
+    document.cookie = `${name}=; ${expires}; path=${p}`;
+  });
+
+  // Domain-based attempts
+  domainCandidates.forEach((domain) => {
+    document.cookie = `${name}=; ${expires}; path=/; domain=${domain}${sameSiteSecure}`;
+    pathCandidates.forEach((p) => {
+      document.cookie = `${name}=; ${expires}; path=${p}; domain=${domain}${sameSiteSecure}`;
+    });
+  });
+}
+
+function deleteClientCookies(list) {
+  const cookies = list && list.length ? list : ["autenticator_user"];
+  console.log("[Owly Manage] Deleting client cookies (dynamic domains):", cookies);
+  cookies.forEach(deleteCookieDynamic);
+}
+
 export default function App() {
   const [userAutenticate, setUserAutenticate] = useState(() => {
     // Al iniciar, intenta leer el usuario de la cookie
@@ -26,10 +68,8 @@ export default function App() {
       }
     } catch (error) {
       console.warn('Error parsing user cookie, clearing it:', error);
-      // Si hay error en el parsing, limpiar la cookie corrupta
-      const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-      const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-      document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+      // Si hay error en el parsing, limpiar la cookie corrupta (dinámico)
+      deleteCookieDynamic('autenticator_user');
     }
     return null;
   });
@@ -47,11 +87,20 @@ export default function App() {
       console.log('[Owly Manage] 📨 Message data:', event.data);
       console.log('[Owly Manage] 📨 Message source:', event.source);
       
-      // Verificar que el mensaje sea de logout del cliente
+      // 1) Petición explícita de limpieza de cookies desde el chat
+      if (event.data?.type === 'owly-clear-client-cookies') {
+        deleteClientCookies(event.data?.cookies);
+        // No retornamos: también podemos proceder con logout interno si aplica
+      }
+
+      // 2) Verificar que el mensaje sea de logout del cliente
       if (event.data?.type === 'client-platform-logout' || 
           event.data?.type === 'owly-client-logout' ||
+          event.data?.type === 'owly-logout' ||
           event.data?.action === 'logout') {
         console.log('[Owly Manage] ✅ Client platform logout detected:', event.data);
+        // Borrar cookies del cliente de forma dinámica
+        deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
         
         // Ejecutar logout interno
         handleInternalLogout();
@@ -82,10 +131,8 @@ export default function App() {
     console.log('[Owly Manage] Executing internal logout...');
     
     try {
-      // Limpiar cookie de usuario
-      const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-      const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-      document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+      // Limpiar cookie(s) de usuario de forma dinámica
+      deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
       
       // Limpiar estado del usuario
       setUserAutenticate(null);
@@ -194,8 +241,10 @@ export default function App() {
         
         if (event.data?.type === 'client-platform-logout' || 
             event.data?.type === 'owly-client-logout' ||
+            event.data?.type === 'owly-logout' ||
             event.data?.action === 'logout') {
           console.log('[Owly Manage] ✅ BroadcastChannel logout detected:', event.data);
+          deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
           handleInternalLogout();
         }
       });
@@ -226,8 +275,10 @@ export default function App() {
           
           if (logoutData?.type === 'client-platform-logout' || 
               logoutData?.type === 'owly-client-logout' ||
+              logoutData?.type === 'owly-logout' ||
               logoutData?.action === 'logout') {
             console.log('[Owly Manage] ✅ localStorage logout detected:', logoutData);
+            deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
             handleInternalLogout();
           }
         } catch (error) {
@@ -264,9 +315,7 @@ export default function App() {
         // Validar integridad de los datos
         if (parsed && typeof parsed === 'object' && !(parsed.email || parsed.username)) {
           console.warn('Invalid user data detected, clearing cookie');
-          const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-          const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-          document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+          deleteCookieDynamic('autenticator_user');
           setUserAutenticate(null);
           return;
         }
@@ -279,10 +328,8 @@ export default function App() {
         });
       } catch (error) {
         console.warn('Error parsing cookie during sync:', error);
-        // Limpiar cookie corrupta
-        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-        const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-        document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
+        // Limpiar cookie corrupta (dinámico)
+        deleteCookieDynamic('autenticator_user');
         setUserAutenticate(null);
       }
     }, 2000);
