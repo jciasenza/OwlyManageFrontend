@@ -18,12 +18,14 @@
   transform: translateX(0);
 }
 
+/* Desktop: keep sidebar fixed and visible */
 @media (min-width: 1024px) {
   .owly-sidebar {
-    position: static;
+    position: fixed;
+    left: 0;
+    top: 0;
     transform: none;
-    z-index: 50;
-    height: 100vh;
+    z-index: 100;
   }
 }
 

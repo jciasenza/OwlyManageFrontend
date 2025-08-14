@@ -5,6 +5,21 @@
   padding: 16px 24px;
   border-bottom: 1px solid var(--border);
   background-color: var(--card);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 95;
+  /* prevent layout shift when fixed */
+  width: 100%;
+}
+
+/* Desktop: header offset to the right of fixed sidebar (260px) */
+@media (min-width: 1024px) {
+  .owly-header {
+    left: 260px;
+    width: calc(100% - 260px);
+  }
 }
 
 .owly-header-left {
@@ -45,6 +60,29 @@
   font-size: 0.95rem;
   color: var(--muted-foreground);
   margin: 0;
+}
+
+/* Very small screens: keep header compact */
+@media (max-width: 410px) {
+  .owly-header {
+    padding: 30px 14px;
+  }
+  .owly-header-title {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 70vw;
+  }
+  /* Hide subtitle on extra-small screens to keep header height small */
+  .owly-header-desc {
+    display: none;
+  }
+  .owly-header-left {
+    gap: 8px;
+  }
 }
 
 .user-avatar {

@@ -72,7 +72,7 @@
 .user-mgmt-table-section {
   background: #fff;
   border-radius: 0.75rem;
-  padding: 1.5rem;
+  padding: 2rem;
 }
 
 .user-mgmt-filter-select {
@@ -255,10 +255,8 @@
   .user-mgmt-table-header {
     flex-direction: column;
     gap: 1rem;
-    padding: 1rem 0 !important;
-  }
-  .user-mgmt-table-section {
-    padding: 0.5rem !important;
+    padding: 0;
+    align-items: normal;
   }
   .user-table {
     font-size: 0.95rem;
@@ -275,6 +273,7 @@
     min-width: 0 !important;
     font-size: 1rem;
     box-sizing: border-box;
+    flex: auto;
   }
 }
 
@@ -470,4 +469,38 @@
 .table-horizontal-lines th,
 .table-horizontal-lines td {
   border-bottom: 1px solid var(--border, #e5e7eb) !important;
+}
+
+/* Muted row border color to match previous inline style */
+.row-border-muted th,
+.row-border-muted td {
+  border-color: var(--muted, #e5e7eb) !important;
+}
+
+/* Pagination styles moved from inline */
+.user-mgmt-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.user-mgmt-pagination-summary {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.user-mgmt-pagination-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.user-mgmt-pagination-status {
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  color: var(--foreground);
+  font-weight: 500;
 }

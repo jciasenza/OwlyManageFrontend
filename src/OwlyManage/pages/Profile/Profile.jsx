@@ -317,7 +317,7 @@ export default function Profile() {
     <div>
       <div className="profile-container">
         <div className="profile-header">
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div className="profile-info-header">
             <div
               className="profile-avatar"
               role="button"
@@ -336,7 +336,7 @@ export default function Profile() {
               <User size={44} />
             </div>
             <div className="profile-info-main">
-              <h2 style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <h2>
                 {currentUser.name || currentUser.username || "User"}
                 {/* Badge de nivel: nombre y tokens */}
                 {currentUser.level &&
@@ -355,7 +355,6 @@ export default function Profile() {
                       <>
                         <span
                           className={`user-badge filter-${currentUser.level}`}
-                          style={{ marginLeft: 8 }}
                         >
                           {lvlName}
                         </span>
@@ -399,7 +398,7 @@ export default function Profile() {
 
         <div className="profile-activity">
           <span>
-            <b>Account Activity</b>
+            <h1 className="profile-activity-title">Account Activity</h1>
             <div className="profile-activity-date">
               <Calendar size={14} />
               <span style={{ marginLeft: 6 }}>

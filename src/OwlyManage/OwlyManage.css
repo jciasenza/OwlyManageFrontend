@@ -13,4 +13,14 @@
   /* Permitir scroll vertical en el área principal */
   overflow-y: auto;
   overflow-x: hidden;
+  /* leave space for fixed header */
+  padding-top: 98px; /* header height */
+  background: inherit;
+}
+
+/* Desktop: leave space for fixed sidebar (260px) */
+@media (min-width: 1024px) {
+  .owly-manage-main {
+    margin-left: 260px;
+  }
 }

@@ -221,11 +221,6 @@
 
 /* Responsive design */
 @media (max-width: 768px) {
-  .access-tools-header {
-    flex-direction: column;
-    gap: 16px;
-    align-items: stretch;
-  }
   
   .access-tools-table-header {
     flex-direction: column;
@@ -236,6 +231,7 @@
   .access-tools-searchbar {
     flex-direction: column;
     gap: 8px;
+    align-items: stretch;
   }
   
   .access-tools-searchbar-input-wrapper {
@@ -259,15 +255,12 @@
 }
 
 @media (max-width: 480px) {
-  .access-tools-root {
-    padding: 16px;
-  }
-  
+    
   .access-tools-title {
     font-size: 1.5rem;
   }
   
   .access-tools-table-section {
-    padding: 16px;
+    padding: 0.5rem !important;
   }
 }

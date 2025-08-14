@@ -101,7 +101,6 @@
   transition: border-color 0.2s ease;
 }
 
-
 .user-levels-filter-select:focus {
   outline: none;
   border-color: var(--primary);
@@ -115,27 +114,40 @@
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  .user-levels-root {
-    padding: 16px;
-  }
-
-  .user-levels-header {
-    flex-direction: column;
-    gap: 16px;
-    align-items: center;
-  }
-
   .user-levels-table-header {
     flex-direction: column;
-    align-items: stretch;
+    gap: 1rem;
+    padding: 0 !important;
+    align-items: normal;
+  }
+
+  .user-levels-table-section {
+    padding: 0.5rem !important;
   }
 
   .user-levels-searchbar {
     flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  /* Make each control span full width */
+  .user-levels-searchbar > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
   }
 
   .user-levels-searchbar-input-wrapper {
-    min-width: auto;
+    min-width: 0;
+    width: 100% !important;
+  }
+
+  .user-levels-filter-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
   }
 
   /* Stack stats cards on mobile for better readability */

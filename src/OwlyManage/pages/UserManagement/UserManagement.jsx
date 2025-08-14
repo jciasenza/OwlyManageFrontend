@@ -301,10 +301,7 @@ export default function UserManagement() {
                     return (
                       <tr
                         key={user.id}
-                        className="table-horizontal-lines"
-                        style={{
-                          borderColor: "var(--muted)",
-                        }}
+                        className="table-horizontal-lines row-border-muted"
                       >
                         <td>
                           <div className="flex items-center space-x-3">
@@ -342,17 +339,16 @@ export default function UserManagement() {
                         <td className="user-mgmt-table-level">
                           <span
                             className={`badge ${
-                              user.level === 1 || user.level === "1"
+                              (user.level === 1 || user.level === "1")
                                 ? "filter-blue"
-                                : user.level === 2 || user.level === "2"
+                                : (user.level === 2 || user.level === "2")
                                 ? "filter-green"
-                                : user.level === 3 || user.level === "3"
+                                : (user.level === 3 || user.level === "3")
                                 ? "filter-yellow"
-                                : user.level === 4 || user.level === "4"
+                                : (user.level === 4 || user.level === "4")
                                 ? "filter-purple"
                                 : "filter-blue"
                             }`}
-                            style={{ fontWeight: 600 }}
                           >
                             {levelName}
                           </span>
@@ -380,7 +376,6 @@ export default function UserManagement() {
                             onClick={() =>
                               handleToggleActive(user.id, user.is_active)
                             }
-                            style={{ position: "relative" }}
                           >
                             {user.is_active ? "Active" : "Inactive"}
                           </button>
@@ -418,18 +413,11 @@ export default function UserManagement() {
 
               {/* Pagination */}
               {filteredUsers.length > 0 && (
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '1rem 0',
-                  marginTop: '1rem',
-                  borderTop: '1px solid var(--border)'
-                }}>
-                  <div style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>
+                <div className="user-mgmt-pagination">
+                  <div className="user-mgmt-pagination-summary">
                     Showing {filteredUsers.length === 0 ? 0 : startIndex + 1} to {endIndex} of {filteredUsers.length} entries
                   </div>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <div className="user-mgmt-pagination-controls">
                     <Button
                       variant="secondary"
                       size="sm"
@@ -437,13 +425,7 @@ export default function UserManagement() {
                       disabled={page === 1}
                       leftIcon={<ChevronLeft size={16} />}
                     />
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      padding: '0 1rem',
-                      color: 'var(--foreground)',
-                      fontWeight: '500'
-                    }}>
+                    <div className="user-mgmt-pagination-status">
                       Page {page} of {totalPages}
                     </div>
                     <Button

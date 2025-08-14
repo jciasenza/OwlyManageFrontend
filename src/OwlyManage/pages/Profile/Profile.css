@@ -18,11 +18,33 @@
   margin-bottom: 1.5rem;
 }
 
+.profile-info-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+@media (max-width: 840px) {
+  .profile-info-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+}
+
 .profile-activity {
   display: flex;
   justify-content: space-between;
   margin-bottom: 2rem;
   align-items: flex-end;
+}
+
+.profile-activity-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+  padding-bottom: 1rem;
 }
 
 .profile-activity-date {
@@ -102,6 +124,9 @@
   font-size: 1.6rem;
   font-weight: 700;
   color: #2e2e4d;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .profile-email {
@@ -170,7 +195,7 @@
 .user-badge {
   font-size: 14px;
   font-weight: 600;
-  padding: 0 10px;
+  padding: 5px 10px;
   border-radius: 8px;
   display: inline-block;
 }
@@ -190,7 +215,7 @@
 
 .profile-tokens-badge {
   color: #888;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   margin-left: 6px;
   background: none;
@@ -203,7 +228,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  font-size: 13px;
+  font-size: 14px;
   color: #666;
   margin-top: 12px;
 }
@@ -602,7 +627,21 @@
     margin-bottom: 2rem;
     flex-direction: column;
     gap: 1rem;
-    align-items: center;
+    align-items: flex-start;
+  }
+
+  .profile-activity .usage-date-range {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+    font-size: 1rem;
+    height: 2.75rem;
+  }
+
+  /* Make the internal Combobox button fill the width */
+  .profile-activity .usage-date-range .combobox-btn {
+    width: 100% !important;
+    min-width: 0 !important;
   }
 
   .integrations-grid {

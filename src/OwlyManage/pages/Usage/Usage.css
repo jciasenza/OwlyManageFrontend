@@ -1,8 +1,33 @@
+/* Prevent horizontal scroll globally for the page */
+.usage-root {
+  width: 100%;
+  overflow-x: hidden;
+}
 /* Modular CSS for Usage page */
 .usage-root {
   padding: 2rem;
   background: #f8fafc;
   min-height: 100vh;
+}
+
+/* Extra-small screens: tighten spacing further */
+@media (max-width: 480px) {
+  .usage-charts {
+    gap: 0.75rem;
+  }
+  .usage-chart-card,
+  .usage-top-users-card {
+    padding: 0.75rem;
+  }
+  .usage-chart-title {
+    font-size: 0.95rem;
+  }
+  .usage-header {
+    gap: 0.5rem;
+  }
+  .usage-filters {
+    gap: 0.5rem;
+  }
 }
 
 .usage-header {
@@ -78,6 +103,42 @@
   gap: 2rem;
   margin-bottom: 2.5rem;
   width: 100%;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* Grid placement for charts left and top users right */
+.usage-left-col {
+  display: flex
+  ;
+      flex-direction: column;
+      gap: 1rem;
+      grid-column: 1;
+      justify-content: space-between;
+}
+
+.usage-top-users-card {
+  grid-column: 2;
+  align-self: start;
+}
+
+/* Keep Top Users title fixed at top and list fills remaining height */
+.usage-top-users-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.usage-top-users-card .usage-table-title {
+  flex: 0 0 auto;
+  margin-bottom: 0.75rem;
+}
+.usage-top-users-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* distribute items evenly */
+  gap: 0.5rem;
+  min-height: 0; /* allow flex child to shrink inside card */
 }
 
 /* Search and filters */
@@ -121,13 +182,56 @@
 }
 
 @media (max-width: 800px) {
+
+  .usage-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  
   .usage-charts {
     grid-template-columns: 1fr;
     gap: 1rem;
+    overflow-x: hidden;
+  }
+
+  /* Reset grid placement on mobile */
+  .usage-left-col,
+  .usage-top-users-card {
+    grid-column: auto;
+    width: 100%;
   }
   
+  /* Reduce paddings to fit content */
+  .usage-table-section,
+  .usage-top-users-card,
+  .usage-chart-card {
+    padding: 1rem;
+    box-sizing: border-box;
+  }
+
+  /* Ensure all children can shrink and wrap to avoid overflow */
+  .usage-top-users-card *,
+  .usage-chart-card * {
+    min-width: 0;
+  }
+
   .usage-filters {
     flex-direction: column;
+    width: 100%;
+  }
+
+  /* Ensure child controls fill width */
+  .usage-filters > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* Combobox internal button full width */
+  .usage-filters .combobox-btn {
+    width: 100% !important;
+    min-width: 0 !important;
   }
   
   .usage-pagination {
@@ -139,6 +243,8 @@
   .usage-pagination-info,
   .usage-pagination-controls {
     text-align: center;
+    justify-content: center;
+    align-items: center;
   }
 }
 
@@ -150,6 +256,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  box-sizing: border-box;
 }
 
 .usage-chart-title {
@@ -164,7 +271,10 @@
   border-radius: 0.75rem;
   box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
   padding: 1.5rem;
-  margin-bottom: 2rem;
+  height: -webkit-fill-available;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
 }
 
 .usage-table-title {
@@ -207,6 +317,8 @@
 .usage-table-dept {
   color: #6366f1;
   font-size: 0.97rem;
+  min-width: 0;
+  word-break: break-word;
 }
 
 .usage-table-tokens {
