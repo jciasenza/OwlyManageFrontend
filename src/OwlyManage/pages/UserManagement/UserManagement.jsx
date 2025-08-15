@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useCallback } from "react";
 import { Plus } from "lucide-react";
 import UserModal from "./UserModal/UserModal";
 import customFetch from "../../../helpers/axios";
@@ -17,68 +17,138 @@ const roleConfig = {
 };
 
 export default function UserManagement() {
-  const ITEMS_PER_PAGE = 10;
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
   const user = useContext(UserContext);
-console.log(users);
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const response = await customFetch.get("/api/users/");
-        const normalized = normalizeApiResponse(response.data);
-        setUsers(normalized.results);
-      } catch (error) {
-        console.error("Failed to fetch users:", error);
-        setUsers([]);
-      }
-    };
-
-    const fetchLevelsAndTokenLimits = async () => {
-      try {
-        const res = await customFetch.get(
-          "/api/levels/",
-          user && user.access
-            ? { headers: { Authorization: `Bearer ${user.access}` } }
-            : {}
-        );
-        const normalized = normalizeApiResponse(res.data);
-        const data = normalized.results || [];
-
-        const levels = data.map((level) => ({
-          value: level.id,
-          label: level.name,
-        }));
-        setLevelOptions(levels);
-
-        const limits = {};
-        data.forEach((level) => {
-          limits[level.id] = level.token_limit;
-        });
-        setTokenLimits(limits);
-      } catch (error) {
-        setLevelOptions([]);
-        setTokenLimits({});
-      }
-    };
-
-    const initializeData = async () => {
-      if (user && user.access) {
-        await fetchUsers();
-        await fetchLevelsAndTokenLimits();
-      }
-    };
-
-    initializeData();
-  }, [user]);
-
+  const [pagination, setPagination] = useState({ count: 0, next: null, previous: null });
+  const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [staffFilter, setStaffFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
-  const [page, setPage] = useState(1);
+  const [canonicalPageSize, setCanonicalPageSize] = useState(0);
+  const [maxSeenPageSize, setMaxSeenPageSize] = useState(0);
+  const [statsCounts, setStatsCounts] = useState({
+    total: 0,
+    active: 0,
+    inactive: 0,
+    admin: 0,
+    student: 0,
+  });
+  // Fetch helpers defined at component scope so they can be used in handlers and effects
+  const fetchUsers = useCallback(async (url) => {
+    try {
+      let targetUrl = url;
+      if (!targetUrl) {
+        const base = "/api/users/";
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        if (searchTerm) params.set("search", searchTerm);
+        if (staffFilter !== "all") params.set("is_staff", staffFilter === "admin" ? "true" : "false");
+        if (statusFilter !== "all") params.set("is_active", statusFilter === "active" ? "true" : "false");
+        const qs = params.toString();
+        targetUrl = qs ? `${base}?${qs}` : base;
+      }
+      const response = await customFetch.get(targetUrl);
+      const normalized = normalizeApiResponse(response.data);
+      setUsers(normalized.results);
+      setPagination({
+        count: normalized.count || 0,
+        next: normalized.next || null,
+        previous: normalized.previous || null,
+      });
+      // Capture canonical and max seen page sizes
+      const len = normalized.results?.length || 0;
+      if (len > 0) {
+        if (normalized.next && canonicalPageSize !== len) {
+          setCanonicalPageSize(len);
+        } else if (!normalized.previous && canonicalPageSize === 0 && len > 0) {
+          setCanonicalPageSize(len);
+        }
+        if (len > maxSeenPageSize) setMaxSeenPageSize(len);
+      }
+    } catch (error) {
+      console.error("Failed to fetch users:", error);
+      setUsers([]);
+      setPagination({ count: 0, next: null, previous: null });
+    }
+  }, [page, searchTerm, staffFilter, statusFilter, canonicalPageSize, maxSeenPageSize]);
+
+  const fetchLevelsAndTokenLimits = useCallback(async () => {
+    try {
+      const res = await customFetch.get(
+        "/api/levels/",
+        user && user.access
+          ? { headers: { Authorization: `Bearer ${user.access}` } }
+          : {}
+      );
+      const normalized = normalizeApiResponse(res.data);
+      const data = normalized.results || [];
+
+      const levels = data.map((level) => ({
+        value: level.id,
+        label: level.name,
+      }));
+      setLevelOptions(levels);
+
+      const limits = {};
+      data.forEach((level) => {
+        limits[level.id] = level.token_limit;
+      });
+      setTokenLimits(limits);
+    } catch (error) {
+      setLevelOptions([]);
+      setTokenLimits({});
+    }
+  }, [user]);
+
+  // Fetch global counts across ALL pages (no filters)
+  const fetchUserStatsCounts = useCallback(async () => {
+    try {
+      const [allRes, activeRes, inactiveRes, adminRes, studentRes] = await Promise.all([
+        customFetch.get(`/api/users/`),
+        customFetch.get(`/api/users/?is_active=true`),
+        customFetch.get(`/api/users/?is_active=false`),
+        customFetch.get(`/api/users/?is_staff=true`),
+        customFetch.get(`/api/users/?is_staff=false`),
+      ]);
+      const all = normalizeApiResponse(allRes.data);
+      const act = normalizeApiResponse(activeRes.data);
+      const inact = normalizeApiResponse(inactiveRes.data);
+      const adm = normalizeApiResponse(adminRes.data);
+      const stud = normalizeApiResponse(studentRes.data);
+      setStatsCounts({
+        total: all.count || (all.results?.length || 0),
+        active: act.count || (act.results?.filter(u => u.is_active).length || 0),
+        inactive: inact.count || (inact.results?.filter(u => !u.is_active).length || 0),
+        admin: adm.count || (adm.results?.filter(u => u.is_staff).length || 0),
+        student: stud.count || (stud.results?.filter(u => !u.is_staff).length || 0),
+      });
+    } catch (e) {
+      // Keep zeros on error
+      console.error('Failed to fetch user stats counts', e);
+    }
+  }, []);
+
+  useEffect(() => {
+    const initializeData = async () => {
+      if (user && user.access) {
+        await fetchLevelsAndTokenLimits();
+        await fetchUsers();
+        fetchUserStatsCounts();
+      }
+    };
+    initializeData();
+  }, [user, fetchLevelsAndTokenLimits, fetchUsers, fetchUserStatsCounts]);
+
+  // Refetch when filters or page change (server-side filtering across ALL users)
+  useEffect(() => {
+    if (user && user.access) {
+      fetchUsers();
+    }
+  }, [fetchUsers, user]);
 
   // Cambia el estado activo/inactivo de un usuario
   const handleToggleActive = async (userId, currentActive) => {
@@ -96,35 +166,31 @@ console.log(users);
     }
   };
 
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch =
-      !searchTerm ||
-      (user.name &&
-        user.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (user.email &&
-        user.email.toLowerCase().includes(searchTerm.toLowerCase()));
-
-    const matchesStaff =
-      staffFilter === "all" ||
-      (staffFilter === "admin" && user.is_staff) ||
-      (staffFilter === "student" && !user.is_staff);
-    const matchesStatus =
-      statusFilter === "all" ||
-      (statusFilter === "active" && user.is_active) ||
-      (statusFilter === "inactive" && !user.is_active);
-
-    return matchesSearch && matchesStaff && matchesStatus;
-  });
+  // Server-side filtering is applied via query params; no client-side filtering here
 
   // Reset to first page when filters/search change
   useEffect(() => {
     setPage(1);
+    setCanonicalPageSize(0);
+    setMaxSeenPageSize(0);
   }, [searchTerm, staffFilter, statusFilter]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
-  const startIndex = (page - 1) * ITEMS_PER_PAGE;
-  const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length);
-  const visibleUsers = filteredUsers.slice(startIndex, endIndex);
+  // Server-side pagination: compute indices without relying on a global pageSize
+  let startIndex = 0;
+  let endIndex = 0;
+  if (users.length > 0) {
+    if (pagination.next) {
+      // Not last page: assume consistent size with current page
+      startIndex = (page - 1) * users.length + 1;
+    } else {
+      // Last page: derive from total count and current page length
+      startIndex = (pagination.count || 0) - users.length + 1;
+    }
+    endIndex = startIndex + users.length - 1;
+  }
+  const divisor = canonicalPageSize || maxSeenPageSize || (users.length || 1);
+  const totalPages = Math.max(1, Math.ceil((pagination.count || 0) / divisor));
+  const visibleUsers = users;
 
   const getRoleInfo = (role) => roleConfig[role] || roleConfig.student;
 
@@ -145,6 +211,8 @@ console.log(users);
             u.id === selectedUser.id ? normalized.results[0] : u
           )
         );
+        // refresh global counters
+        fetchUserStatsCounts();
       } catch (error) {
         console.error("Error actualizando usuario:", error);
         console.error("Error details:", error.response?.data);
@@ -156,6 +224,8 @@ console.log(users);
         const response = await customFetch.post("/api/users/", userData);
         const normalized = normalizeApiResponse(response.data);
         setUsers((prev) => [...prev, normalized.results[0]]);
+        // refresh global counters
+        fetchUserStatsCounts();
       } catch (error) {
         console.error("Error creando usuario:", error);
         console.error("Error details:", error.response?.data);
@@ -171,6 +241,8 @@ console.log(users);
       const url = `/api/users/${userId}/`;
       await customFetch.delete(url);
       setUsers((prev) => prev.filter((u) => u.id !== userId));
+      // refresh global counters
+      fetchUserStatsCounts();
     } catch (error) {
       console.error("Error eliminando usuario:", error);
     }
@@ -202,31 +274,31 @@ console.log(users);
       <div className="user-mgmt-stats grid grid-cols-1 md:grid-cols-4 gap-4">
         <UserStatCard
           label="Total Users"
-          value={users.length}
+          value={statsCounts.total}
           Icon={Users}
           iconColor="#039bff"
         />
         <UserStatCard
           label="Active Users"
-          value={users.filter((u) => u.is_active).length}
+          value={statsCounts.active}
           Icon={Users}
           iconColor="#15803d"
         />
         <UserStatCard
           label="Inactive Users"
-          value={users.filter((u) => !u.is_active).length}
+          value={statsCounts.inactive}
           Icon={Users}
           iconColor="#b91c1c"
         />
         <UserStatCard
           label="Administrators"
-          value={users.filter((u) => u.is_staff).length}
+          value={statsCounts.admin}
           Icon={Shield}
           iconColor="#6366f1"
         />
         <UserStatCard
           label="Students"
-          value={users.filter((u) => !u.is_staff).length}
+          value={statsCounts.student}
           Icon={User}
           iconColor="#f59e42"
         />
@@ -412,17 +484,22 @@ console.log(users);
               </table>
 
               {/* Pagination */}
-              {filteredUsers.length > 0 && (
+              {visibleUsers.length > 0 && (
                 <div className="user-mgmt-pagination">
                   <div className="user-mgmt-pagination-summary">
-                    Showing {filteredUsers.length === 0 ? 0 : startIndex + 1} to {endIndex} of {filteredUsers.length} entries
+                    Showing {visibleUsers.length === 0 ? 0 : startIndex} to {endIndex} of {pagination.count || visibleUsers.length} entries
                   </div>
                   <div className="user-mgmt-pagination-controls">
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => setPage(p => Math.max(1, p - 1))}
-                      disabled={page === 1}
+                      onClick={async () => {
+                        if (pagination.previous) {
+                          await fetchUsers(pagination.previous);
+                          setPage(p => Math.max(1, p - 1));
+                        }
+                      }}
+                      disabled={page === 1 || !pagination.previous}
                       leftIcon={<ChevronLeft size={16} />}
                     />
                     <div className="user-mgmt-pagination-status">
@@ -431,8 +508,13 @@ console.log(users);
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                      disabled={page === totalPages}
+                      onClick={async () => {
+                        if (pagination.next) {
+                          await fetchUsers(pagination.next);
+                          setPage(p => Math.min(totalPages, p + 1));
+                        }
+                      }}
+                      disabled={page === totalPages || !pagination.next}
                       leftIcon={<ChevronRight size={16} />}
                     />
                   </div>
@@ -443,7 +525,7 @@ console.log(users);
         </div>
       </div>
 
-      {filteredUsers.length === 0 && (
+      {visibleUsers.length === 0 && (
         <div className="text-center py-8">
           <Users size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">

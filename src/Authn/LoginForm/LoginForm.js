@@ -9,7 +9,7 @@ export default function LoginForm({
   setUser,
   onAuthenticated,
   onRegisterLink,
-  useProd = false
+  useProd = true
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
@@ -19,12 +19,12 @@ export default function LoginForm({
 
   // Verificar callback SSO al cargar el componente
   useEffect(() => {
-    console.log('[DEBUG] LoginForm - Checking for SSO callback...');
-    console.log('[DEBUG] LoginForm - Current URL:', window.location.href);
-    console.log('[DEBUG] LoginForm - Fragment:', window.location.hash);
+    // console.log('[DEBUG] LoginForm - Checking for SSO callback...');
+    // console.log('[DEBUG] LoginForm - Current URL:', window.location.href);
+    // console.log('[DEBUG] LoginForm - Fragment:', window.location.hash);
     
     const ssoCallback = handleSSOCallback();
-    console.log('[DEBUG] LoginForm - SSO Callback result:', ssoCallback);
+    // console.log('[DEBUG] LoginForm - SSO Callback result:', ssoCallback);
     
     if (ssoCallback) {
       if (ssoCallback.success) {
@@ -93,7 +93,7 @@ export default function LoginForm({
         if (onAuthenticated && typeof onAuthenticated === 'function') {
           try {
             onAuthenticated(userObj);
-            console.log('[DEBUG] LoginForm - onAuthenticated callback executed successfully');
+            // console.log('[DEBUG] LoginForm - onAuthenticated callback executed successfully');
           } catch (err) {
             console.error('[ERROR] LoginForm - Error in onAuthenticated callback:', err);
           }
