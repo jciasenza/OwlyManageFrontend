@@ -6,11 +6,25 @@
 // Ya no se necesita detectar organization_name; el backend normaliza por origin.
 
 /**
- * Construye la URL SSO dinámicamente (siempre en modo redirect para frontend)
+ * Determina el response_mode a partir de la URL actual.
+ * Si existe ?redirect=..., usamos 'redirect_client'. De lo contrario, 'redirect'.
+ */
+export const getSSOModeFromUrl = () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.has('redirect') ? 'redirect_client' : 'redirect';
+  } catch (_) {
+    return 'redirect';
+  }
+};
+
+/**
+ * Construye la URL SSO dinámicamente
  * @param {boolean} useProd - Si usar URLs de producción o desarrollo
+ * @param {('redirect'|'redirect_client')} responseMode - Modo de respuesta del backend
  * @returns {string} URL completa para iniciar SSO
  */
-export const buildSSOUrl = (useProd = true) => {
+export const buildSSOUrl = (useProd = true, responseMode = 'redirect') => {
   const rawBase = useProd
     ? process.env.REACT_APP_SSO_BASE_URL_PROD
     : process.env.REACT_APP_SSO_BASE_URL_DEV;
@@ -39,21 +53,22 @@ export const buildSSOUrl = (useProd = true) => {
   const origin = window.location.origin;
   const params = new URLSearchParams({
     origin,
-    response_mode: 'redirect'
+    response_mode: responseMode || 'redirect'
   });
 
   return `${baseUrl}?${params.toString()}`;
 };
 
 /**
- * Inicia el flujo SSO automáticamente (siempre en modo redirect)
+ * Inicia el flujo SSO automáticamente (por defecto en modo redirect)
  * @param {boolean} useProd - Si usar URLs de producción o desarrollo
+ * @param {('redirect'|'redirect_client')} responseMode - Modo de respuesta del backend
  * @returns {Promise<void>}
  */
-export const initiateSSOLogin = async (useProd = true) => {
+export const initiateSSOLogin = async (useProd = true, responseMode = 'redirect') => {
   try {
-    // Construir URL SSO dinámicamente (siempre redirect) usando origin
-    const ssoUrl = buildSSOUrl(useProd);
+    // Construir URL SSO dinámicamente usando origin y response_mode indicado
+    const ssoUrl = buildSSOUrl(useProd, responseMode);
     
     console.log(`Iniciando SSO via origin: ${window.location.origin}`);
     console.log(`URL SSO: ${ssoUrl}`);
