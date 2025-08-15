@@ -11,18 +11,35 @@
  * @returns {string} URL completa para iniciar SSO
  */
 export const buildSSOUrl = (useProd = true) => {
-  const baseUrl = useProd
+  const rawBase = useProd
     ? process.env.REACT_APP_SSO_BASE_URL_PROD
     : process.env.REACT_APP_SSO_BASE_URL_DEV;
-  
-  if (!baseUrl) {
+
+  if (!rawBase) {
     throw new Error('SSO base URL no configurada en variables de entorno');
+  }
+
+  // Normalizar para apuntar SIEMPRE a /api/auth/connect/by-origin/
+  // Casos soportados en variables:
+  //  - https://backend/.../api/auth/connect/
+  //  - https://backend/.../api/auth/connect
+  //  - https://backend/.../api/auth/connect/by-origin/
+  //  - https://backend/.../api/auth/connect/by-origin
+  let baseUrl = rawBase.trim();
+  // eliminar query/fragment accidentales
+  baseUrl = baseUrl.split('#')[0].split('?')[0];
+
+  if (baseUrl.endsWith('/connect')) baseUrl += '/';
+  if (baseUrl.endsWith('/connect/')) {
+    baseUrl += 'by-origin/';
+  } else if (baseUrl.endsWith('/connect/by-origin')) {
+    baseUrl += '/';
   }
 
   const origin = window.location.origin;
   const params = new URLSearchParams({
-    origin: origin,
-    response_mode: 'redirect'  // Frontend siempre usa modo redirect
+    origin,
+    response_mode: 'redirect'
   });
 
   return `${baseUrl}?${params.toString()}`;
@@ -89,7 +106,6 @@ export const handleSSOCallback = () => {
         if (userJsonString) {
           const decodedUserJson = decodeURIComponent(userJsonString);
           userInfo = JSON.parse(decodedUserJson);
-          console.log('[DEBUG] handleSSOCallback - Parsed user info:', userInfo);
         }
         
         if (orgJsonString) {
