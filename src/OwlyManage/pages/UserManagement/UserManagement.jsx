@@ -22,7 +22,7 @@ export default function UserManagement() {
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
   const user = useContext(UserContext);
-
+console.log(users);
   useEffect(() => {
     const fetchUsers = async () => {
       try {

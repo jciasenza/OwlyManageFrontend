@@ -75,7 +75,7 @@ function deleteCookieDynamic(name) {
 
 function deleteClientCookies(list) {
   const cookies = list && list.length ? list : ["autenticator_user"];
-  console.log("[Owly Manage] Deleting client cookies (dynamic domains):", cookies);
+  // console.log("[Owly Manage] Deleting client cookies (dynamic domains):", cookies);
   cookies.forEach(deleteCookieDynamic);
 }
 
@@ -110,16 +110,18 @@ export default function App() {
 
   // Helpers para debugging de postMessage
   const logPostMessageDebug = (message, data) => {
-    console.log(`[Owly Manage][PostMessage] ${message}`, data);
+    if (typeof window !== 'undefined' && window.owlyManageDebug) {
+      // console.log(`[Owly Manage][PostMessage] ${message}`, data);
+    }
   };
 
   // Listener para logout desde plataforma del cliente
   useEffect(() => {
     const handleClientLogout = (event) => {
       // Log TODOS los mensajes para debugging completo
-      console.log('[Owly Manage] 📨 Message received from origin:', event.origin);
-      console.log('[Owly Manage] 📨 Message data:', event.data);
-      console.log('[Owly Manage] 📨 Message source:', event.source);
+      // console.log('[Owly Manage] 📨 Message received from origin:', event.origin);
+      // console.log('[Owly Manage] 📨 Message data:', event.data);
+      // console.log('[Owly Manage] 📨 Message source:', event.source);
       
       // 1) Petición explícita de limpieza de cookies desde el chat
       if (event.data?.type === 'owly-clear-client-cookies') {
@@ -132,37 +134,37 @@ export default function App() {
           event.data?.type === 'owly-client-logout' ||
           event.data?.type === 'owly-logout' ||
           event.data?.action === 'logout') {
-        console.log('[Owly Manage] ✅ Client platform logout detected:', event.data);
+        // console.log('[Owly Manage] ✅ Client platform logout detected:', event.data);
         // Borrar cookies del cliente de forma dinámica
         deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
         
         // Ejecutar logout interno
         handleInternalLogout();
       } else if (event.data?.type) {
-        console.log('[Owly Manage] ❌ Message ignored - not a logout event. Type:', event.data.type);
+        // console.log('[Owly Manage] ❌ Message ignored - not a logout event. Type:', event.data.type);
       } else {
-        console.log('[Owly Manage] ❌ Message ignored - no type field');
+        // console.log('[Owly Manage] ❌ Message ignored - no type field');
       }
     };
     
     // Escuchar mensajes de logout del cliente
-    console.log('[Owly Manage] 🎧 Setting up logout event listener...');
-    console.log('[Owly Manage] 🎧 Current window location:', window.location.href);
-    console.log('[Owly Manage] 🎧 Window parent same as window?', window.parent === window);
-    console.log('[Owly Manage] 🎧 Window top same as window?', window.top === window);
+    // console.log('[Owly Manage] 🎧 Setting up logout event listener...');
+    // console.log('[Owly Manage] 🎧 Current window location:', window.location.href);
+    // console.log('[Owly Manage] 🎧 Window parent same as window?', window.parent === window);
+    // console.log('[Owly Manage] 🎧 Window top same as window?', window.top === window);
     
     window.addEventListener('message', handleClientLogout);
     
     // Cleanup
     return () => {
-      console.log('[Owly Manage] 🔇 Removing logout event listener...');
+      // console.log('[Owly Manage] 🔇 Removing logout event listener...');
       window.removeEventListener('message', handleClientLogout);
     };
   }, []);
   
   // Función para ejecutar logout interno
   const handleInternalLogout = () => {
-    console.log('[Owly Manage] Executing internal logout...');
+    // console.log('[Owly Manage] Executing internal logout...');
     
     try {
       // Limpiar cookie(s) de usuario de forma dinámica
@@ -180,7 +182,7 @@ export default function App() {
         console.warn('[Owly Manage] Error clearing storage:', e);
       }
       
-      console.log('[Owly Manage] Internal logout completed successfully');
+      // console.log('[Owly Manage] Internal logout completed successfully');
       
       // Opcional: redirigir a login o mostrar mensaje
       // window.location.reload(); // Si quieres recargar la página
@@ -277,7 +279,7 @@ export default function App() {
             event.data?.type === 'owly-client-logout' ||
             event.data?.type === 'owly-logout' ||
             event.data?.action === 'logout') {
-          console.log('[Owly Manage] ✅ BroadcastChannel logout detected:', event.data);
+          // console.log('[Owly Manage] ✅ BroadcastChannel logout detected:', event.data);
           deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
           handleInternalLogout();
         }
@@ -311,7 +313,7 @@ export default function App() {
               logoutData?.type === 'owly-client-logout' ||
               logoutData?.type === 'owly-logout' ||
               logoutData?.action === 'logout') {
-            console.log('[Owly Manage] ✅ localStorage logout detected:', logoutData);
+            // console.log('[Owly Manage] ✅ localStorage logout detected:', logoutData);
             deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
             handleInternalLogout();
           }
@@ -382,13 +384,13 @@ export default function App() {
           JSON.parse(decodeURIComponent(getCookie("autenticator_user"))) : null;
         
         if (currentUser) {
-          console.log("Sending user to chat application:", currentUser);
+          // console.log("Sending user to chat application:", currentUser);
           event.source.postMessage({ 
             type: "USER_RESPONSE", 
             user: currentUser 
           }, event.origin);
         } else {
-          console.log("No user found, sending NO_USER response");
+          // console.log("No user found, sending NO_USER response");
           event.source.postMessage({ 
             type: "NO_USER" 
           }, event.origin);

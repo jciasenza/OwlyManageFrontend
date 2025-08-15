@@ -80,7 +80,7 @@ export const getOrganizationName = () => {
  * @param {boolean} useProd - Si usar URLs de producción o desarrollo
  * @returns {string} URL completa para iniciar SSO
  */
-export const buildSSOUrl = (organizationName, useProd = true) => {
+export const buildSSOUrl = (organizationName, useProd = false) => {
   const baseUrl = useProd
     ? process.env.REACT_APP_SSO_BASE_URL_PROD
     : process.env.REACT_APP_SSO_BASE_URL_DEV;
@@ -102,7 +102,7 @@ export const buildSSOUrl = (organizationName, useProd = true) => {
  * @param {boolean} useProd - Si usar URLs de producción o desarrollo
  * @returns {Promise<void>}
  */
-export const initiateSSOLogin = async (useProd = true) => {
+export const initiateSSOLogin = async (useProd = false) => {
   try {
     // Obtener organization_name dinámicamente
     const organizationName = getOrganizationName();
@@ -231,7 +231,7 @@ export const handleSSOCallback = () => {
  * @param {boolean} useProd - Si usar URLs de producción
  * @returns {object} Funciones y estado para manejar SSO
  */
-export const useSSO = (useProd = true) => {
+export const useSSO = (useProd = false) => {
   const organizationName = getOrganizationName();
   
   const login = async () => {
