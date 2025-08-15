@@ -1,86 +1,16 @@
 /**
  * Utilidades para manejo de SSO (Single Sign-On)
- * Permite detectar automáticamente la organización y construir URLs dinámicas
+ * Ahora construye URLs dinámicas usando el origin (referer) en lugar de organization_name.
  */
 
-/**
- * Obtiene el organization_name dinámicamente desde múltiples fuentes
- * @returns {string} El nombre de la organización detectado
- */
-export const getOrganizationName = () => {
-  // 1. Intentar obtener de localStorage/cookies si el usuario ya está logueado
-  try {
-    const userCookie = document.cookie
-      .split('; ')
-      .find(row => row.startsWith('user='));
-    
-    if (userCookie) {
-      const userData = JSON.parse(decodeURIComponent(userCookie.split('=')[1]));
-      if (userData.organization && userData.organization.name) {
-        return userData.organization.name.toLowerCase();
-      }
-      if (userData.organization && userData.organization.slug) {
-        return userData.organization.slug;
-      }
-    }
-  } catch (err) {
-    console.log("No se pudo obtener organización del usuario:", err);
-  }
-
-  // 2. Intentar detectar desde el dominio/subdomain actual
-  try {
-    const hostname = window.location.hostname;
-    
-    // Para dominios como: aulasneo.owly.com, admin.aulasneo.owly.com, etc.
-    if (hostname.includes('.owly.')) {
-      const parts = hostname.split('.');
-      // Buscar el subdominio que no sea 'www', 'admin', 'chat', etc.
-      const organizationPart = parts.find(part => 
-        part !== 'www' && 
-        part !== 'admin' && 
-        part !== 'chat' && 
-        part !== 'api' && 
-        part !== 'backend' &&
-        part !== 'owly' &&
-        part.length > 2
-      );
-      
-      if (organizationPart) {
-        console.log(`Organización detectada desde dominio: ${organizationPart}`);
-        return organizationPart;
-      }
-    }
-    
-    // Para dominios como: owly.aulasneo.com
-    if (hostname.includes('.aulasneo.com')) {
-      return 'aulasneo';
-    }
-    
-    // Para localhost con parámetros de query
-    const urlParams = new URLSearchParams(window.location.search);
-    const orgFromUrl = urlParams.get('org') || urlParams.get('organization');
-    if (orgFromUrl) {
-      console.log(`Organización detectada desde URL: ${orgFromUrl}`);
-      return orgFromUrl;
-    }
-    
-  } catch (err) {
-    console.log("No se pudo detectar organización desde dominio:", err);
-  }
-
-  // 3. Usar organización por defecto desde variables de entorno
-  const defaultOrg = process.env.REACT_APP_DEFAULT_ORGANIZATION_NAME || 'aulasneo';
-  console.log(`Usando organización por defecto: ${defaultOrg}`);
-  return defaultOrg;
-};
+// Ya no se necesita detectar organization_name; el backend normaliza por origin.
 
 /**
  * Construye la URL SSO dinámicamente (siempre en modo redirect para frontend)
- * @param {string} organizationName - Nombre de la organización
  * @param {boolean} useProd - Si usar URLs de producción o desarrollo
  * @returns {string} URL completa para iniciar SSO
  */
-export const buildSSOUrl = (organizationName, useProd = true) => {
+export const buildSSOUrl = (useProd = true) => {
   const baseUrl = useProd
     ? process.env.REACT_APP_SSO_BASE_URL_PROD
     : process.env.REACT_APP_SSO_BASE_URL_DEV;
@@ -89,8 +19,9 @@ export const buildSSOUrl = (organizationName, useProd = true) => {
     throw new Error('SSO base URL no configurada en variables de entorno');
   }
 
+  const origin = window.location.origin;
   const params = new URLSearchParams({
-    organization_name: organizationName,
+    origin: origin,
     response_mode: 'redirect'  // Frontend siempre usa modo redirect
   });
 
@@ -104,13 +35,10 @@ export const buildSSOUrl = (organizationName, useProd = true) => {
  */
 export const initiateSSOLogin = async (useProd = true) => {
   try {
-    // Obtener organization_name dinámicamente
-    const organizationName = getOrganizationName();
+    // Construir URL SSO dinámicamente (siempre redirect) usando origin
+    const ssoUrl = buildSSOUrl(useProd);
     
-    // Construir URL SSO dinámicamente (siempre redirect)
-    const ssoUrl = buildSSOUrl(organizationName, useProd);
-    
-    console.log(`Iniciando SSO para organización: ${organizationName}`);
+    console.log(`Iniciando SSO via origin: ${window.location.origin}`);
     console.log(`URL SSO: ${ssoUrl}`);
     
     // Redirigir al SSO
@@ -157,9 +85,6 @@ export const handleSSOCallback = () => {
       try {
         const userJsonString = fragment.get('user');
         const orgJsonString = fragment.get('organization');
-        
-        console.log('[DEBUG] handleSSOCallback - User JSON string:', userJsonString);
-        console.log('[DEBUG] handleSSOCallback - Organization JSON string:', orgJsonString);
         
         if (userJsonString) {
           const decodedUserJson = decodeURIComponent(userJsonString);
@@ -232,18 +157,15 @@ export const handleSSOCallback = () => {
  * @returns {object} Funciones y estado para manejar SSO
  */
 export const useSSO = (useProd = true) => {
-  const organizationName = getOrganizationName();
-  
   const login = async () => {
     return initiateSSOLogin(useProd);
   };
   
   const getLoginUrl = () => {
-    return buildSSOUrl(organizationName, useProd);
+    return buildSSOUrl(useProd);
   };
   
   return {
-    organizationName,
     login,
     getLoginUrl,
     handleCallback: handleSSOCallback

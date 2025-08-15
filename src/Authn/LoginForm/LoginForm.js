@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
 // SSO utilities for dynamic organization detection and URL building
-import { handleSSOCallback, getOrganizationName, buildSSOUrl } from '../../utils/ssoUtils';
+import { handleSSOCallback, buildSSOUrl } from '../../utils/ssoUtils';
 
 export default function LoginForm({
   setUser,
@@ -127,11 +127,8 @@ export default function LoginForm({
   // Función para manejar el login con SSO
   const handleSSOLogin = (provider = 'openedx') => {
     try {
-      // Obtener organization_name dinámicamente usando utilidades SSO
-      const organizationName = getOrganizationName();
-      
-      // Construir URL SSO dinámicamente
-      const ssoUrl = buildSSOUrl(organizationName, useProd);
+      // Construir URL SSO dinámicamente usando origin (backend normaliza)
+      const ssoUrl = buildSSOUrl(useProd);
       
       // Redirigir al SSO
       window.location.href = ssoUrl;
