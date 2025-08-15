@@ -27,7 +27,7 @@ export default function IntegrationModal({
     secret_key: "",
     client_id: "",
     callback_url: "",
-    others_url: "",
+    other_urls: "",
     platform: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -126,17 +126,34 @@ export default function IntegrationModal({
         secret_key: "",
         client_id: "",
         callback_url: "",
-        others_url: "",
+        other_urls: "",
         platform: firstEnabled ? firstEnabled.value : "",
       });
     } else if (mode === "configure" && configData) {
+      // Stringify other_urls if it comes as an object so the textarea shows JSON instead of [object Object]
+      let otherUrlsStr = "";
+      if (configData.other_urls != null) {
+        if (typeof configData.other_urls === "string") {
+          // Try to pretty-print if it's valid JSON string; otherwise keep as-is
+          try {
+            const parsed = JSON.parse(configData.other_urls);
+            otherUrlsStr = JSON.stringify(parsed, null, 2);
+          } catch {
+            otherUrlsStr = configData.other_urls;
+          }
+        } else if (typeof configData.other_urls === "object") {
+          otherUrlsStr = JSON.stringify(configData.other_urls, null, 2);
+        } else {
+          otherUrlsStr = String(configData.other_urls);
+        }
+      }
       setFormData((prev) => ({
         ...prev,
         base_url: configData.base_url || "",
         secret_key: configData.secret_key || "",
         client_id: configData.client_id || "",
         callback_url: configData.callback_url || "",
-        others_url: configData.others_url || "",
+        other_urls: otherUrlsStr,
         platform: configData.platform || "",
       }));
     }
@@ -210,12 +227,31 @@ export default function IntegrationModal({
         onClose();
       } else {
         // Solo pasar campos de config en configure
+        // Parse other_urls JSON string into object; validate before sending
+        let otherUrlsParsed = null;
+        if (typeof formData.other_urls === "string" && formData.other_urls.trim() !== "") {
+          try {
+            otherUrlsParsed = JSON.parse(formData.other_urls);
+            if (otherUrlsParsed === null || typeof otherUrlsParsed !== "object" || Array.isArray(otherUrlsParsed)) {
+              throw new Error("other_urls must be a JSON object");
+            }
+          } catch (e) {
+            setFieldErrors((prev) => ({
+              ...prev,
+              other_urls: ["Invalid JSON. Please provide a valid JSON object (e.g. {\"url1\": \"https://...\"})."],
+            }));
+            return;
+          }
+        } else if (typeof formData.other_urls === "object" && formData.other_urls !== null) {
+          otherUrlsParsed = formData.other_urls;
+        }
+
         const configPayload = {
           base_url: formData.base_url,
           secret_key: formData.secret_key,
           client_id: formData.client_id,
           callback_url: formData.callback_url,
-          others_url: formData.others_url,
+          other_urls: otherUrlsParsed,
         };
         await onSave(configPayload, handleBackendErrors);
         onClose();
@@ -369,8 +405,8 @@ export default function IntegrationModal({
           <div className="integration-modal-field">
             <label>Others URL (JSON)</label>
             <textarea
-              value={formData.others_url}
-              onChange={(e) => handleChange("others_url", e.target.value)}
+              value={formData.other_urls}
+              onChange={(e) => handleChange("other_urls", e.target.value)}
               className="integration-modal-input"
               placeholder='{"url1": "https://example.com/api1", "url2": "https://example.com/api2"}'
               rows={5}
