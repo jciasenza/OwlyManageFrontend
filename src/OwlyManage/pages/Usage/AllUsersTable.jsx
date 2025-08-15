@@ -117,12 +117,18 @@ export default function AllUsersTable({ onBack, agentId }) {
               buttonClass="user-mgmt-filter-select"
             />
 
-            <button 
+            <Button
+              variant="primary"
+              size="md"
+              style={{
+              height: '2.25rem',
+              width: 'fit-content',
+              }}
               onClick={onBack}
-              className="user-mgmt-back-btn"
+              leftIcon={<ChevronLeft size={16} />}
             >
-              ← Back
-            </button>
+              Back
+            </Button>
           </div>
         </div>
 

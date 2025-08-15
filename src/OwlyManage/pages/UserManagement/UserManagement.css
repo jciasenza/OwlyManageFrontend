@@ -278,6 +278,10 @@
   .user-mgmt-table-section {
     padding: 1rem;
   }
+  .user-mgmt-pagination {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
 }
 
 /* Título */

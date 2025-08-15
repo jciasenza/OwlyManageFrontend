@@ -2,7 +2,8 @@ import React, { useState, useEffect, useContext } from "react";
 import AllUsersTable from "./AllUsersTable";
 import "./Usage.css";
 import Combobox from "../../components/Combobox/Combobox";  
-import { TrendingUp, TrendingDown } from "lucide-react";
+import { TrendingUp, TrendingDown, ChevronRight } from "lucide-react";
+import Button from "../../components/Button/Button";
 import { UserContext } from "../../../UserContext";
 import customFetch from "../../../helpers/axios";
 import {
@@ -89,29 +90,10 @@ export default function Usage() {
     }
   };
 
-  // Helper function to get card colors
-  const getCardStyle = (index) => {
-    const cardStyles = [
-      { bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', text: '#ffffff' },
-      { bg: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', text: '#ffffff' },
-      { bg: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', text: '#ffffff' },
-      { bg: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)', text: '#ffffff' },
-      { bg: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', text: '#ffffff' },
-      { bg: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', text: '#1f2937' },
-      { bg: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)', text: '#1f2937' },
-      { bg: 'linear-gradient(135deg, #ff8a80 0%, #ff80ab 100%)', text: '#ffffff' }
-    ];
-    return cardStyles[index % cardStyles.length];
-  };
+  // Card colors now handled by CSS theme classes usage-stat--theme-0..7
 
   // Helper function to get user avatar colors
-  const getUserColor = (index) => {
-    const colors = [
-      '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b',
-      '#ef4444', '#8b5cf6', '#14b8a6', '#f97316'
-    ];
-    return colors[index % colors.length];
-  };
+  // Avatar colors are handled via CSS classes: usage-avatar--0..7
 
   // Helper function to get trend class
   const getTrendClass = (value) => {
@@ -134,7 +116,7 @@ export default function Usage() {
             <p className="usage-subtitle">Analyze token consumption and usage patterns</p>
           </div>
         </div>
-        <div style={{ textAlign: "center", padding: "2rem" }}>
+        <div className="usage-center">
           <p>Loading statistics...</p>
         </div>
       </div>
@@ -151,11 +133,11 @@ export default function Usage() {
             <p className="usage-subtitle">Analyze token consumption and usage patterns</p>
           </div>
         </div>
-        <div style={{ textAlign: "center", padding: "2rem", color: "red" }}>
+        <div className="usage-center usage-error">
           <p>Error loading statistics: {error.response?.data?.detail || error.message}</p>
           <button 
             onClick={() => window.location.reload()}
-            style={{ marginTop: '1rem', padding: '0.5rem 1rem', cursor: 'pointer' }}
+            className="usage-retry-btn"
           >
             Retry
           </button>
@@ -174,7 +156,7 @@ export default function Usage() {
             <p className="usage-subtitle">Analyze token consumption and usage patterns</p>
           </div>
         </div>
-        <div style={{ textAlign: "center", padding: "2rem" }}>
+        <div className="usage-center">
           <p>No data available</p>
         </div>
       </div>
@@ -223,31 +205,14 @@ export default function Usage() {
           { label: "Average per User", value: Math.round(statsData.average_per_user), change: statsData.average_per_user_change },
           { label: "Total Messages", value: statsData.total_messages.toLocaleString(), change: statsData.total_messages_change }
         ].map((stat, index) => {
-          const cardStyle = getCardStyle(index);
           return (
-            <div 
+            <div
               key={stat.label}
-              className="usage-stat-card" 
-              style={{ 
-                background: cardStyle.bg, 
-                color: cardStyle.text,
-                border: 'none',
-                // boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-                transform: 'translateY(0)',
-                transition: 'all 0.3s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.transform = 'translateY(-5px)';
-                // e.target.style.boxShadow = '0 20px 40px rgba(0,0,0,0.2)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.transform = 'translateY(0)';
-                // e.target.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
-              }}
+              className={`usage-stat-card usage-stat--theme-${index % 8}`}
             >
-              <div className="usage-stat-label" style={{ color: cardStyle.text, opacity: 0.9 }}>{stat.label}</div>
-              <div className="usage-stat-value" style={{ color: cardStyle.text, fontSize: '2rem', fontWeight: 'bold' }}>{stat.value}</div>
-              <div className={`usage-stat-trend ${getTrendClass(stat.change)}`} style={{ color: cardStyle.text, opacity: 0.8 }}>
+              <div className="usage-stat-label">{stat.label}</div>
+              <div className="usage-stat-value">{stat.value}</div>
+              <div className={`usage-stat-trend ${getTrendClass(stat.change)}`}>
                 {getTrendIcon(stat.change)}
                 {formatTrendPercentage(stat.change)}
               </div>
@@ -264,30 +229,13 @@ export default function Usage() {
           { label: "Total Prompts", value: statsData.total_prompts.toLocaleString() },
           { label: "Avg Tokens/Iteration", value: Math.round(statsData.avg_tokens_per_iteration) }
         ].map((stat, index) => {
-          const cardStyle = getCardStyle(index + 4);
           return (
-            <div 
+            <div
               key={stat.label}
-              className="usage-stat-card" 
-              style={{ 
-                background: cardStyle.bg, 
-                color: cardStyle.text,
-                border: 'none',
-                // boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-                transform: 'translateY(0)',
-                transition: 'all 0.3s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.transform = 'translateY(-5px)';
-                // e.target.style.boxShadow = '0 20px 40px rgba(0,0,0,0.2)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.transform = 'translateY(0)';
-                // e.target.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
-              }}
+              className={`usage-stat-card usage-stat--theme-${(index + 4) % 8}`}
             >
-              <div className="usage-stat-label" style={{ color: cardStyle.text, opacity: 0.9 }}>{stat.label}</div>
-              <div className="usage-stat-value" style={{ color: cardStyle.text, fontSize: '2rem', fontWeight: 'bold' }}>{stat.value}</div>
+              <div className="usage-stat-label">{stat.label}</div>
+              <div className="usage-stat-value">{stat.value}</div>
             </div>
           );
         })}
@@ -302,7 +250,7 @@ export default function Usage() {
             <div className="usage-chart-title">Daily Usage Trend</div>
             <div>
               <Combobox
-                className="usage-date-range"
+                className="usage-date-range usage-combobox-small"
                 value={viewType}
                 onChange={setViewType}
                 options={[
@@ -310,10 +258,60 @@ export default function Usage() {
                   { value: "users", label: "Users" },
                   { value: "messages", label: "Messages" },
                 ]}
-                style={{ width: "120px", marginBottom: "1rem" }}
               />
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={statsData.daily_trend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis
+                    dataKey="date"
+                    stroke="var(--muted-foreground)"
+                    fontSize={12}
+                    tickFormatter={(value) =>
+                      new Date(value).toLocaleDateString("es-ES", {
+                        month: "short",
+                        day: "numeric",
+                      })
+                    }
+                  />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={12} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: "8px",
+                    }}
+                    labelFormatter={(value) =>
+                      new Date(value).toLocaleDateString("es-ES")
+                    }
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey={viewType}
+                    stroke="var(--primary)"
+                    fill="hsl(262, 83%, 95%)"
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Secondary Chart Card */}
+          <div className="usage-chart-card">
+            <div className="usage-chart-title">Daily Breakdown</div>
+            <div>
+              <Combobox
+                className="usage-date-range usage-combobox-medium"
+                value={secondaryView}
+                onChange={setSecondaryView}
+                options={[
+                  { value: "users", label: "Users" },
+                  { value: "messages", label: "Messages" },
+                  { value: "tokens", label: "Tokens" },
+                ]}
+              />
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={statsData.daily_trend}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis
                     dataKey="date"
@@ -338,152 +336,51 @@ export default function Usage() {
                       new Date(value).toLocaleDateString("es-ES")
                     }
                   />
-                  <Area
-                    type="monotone"
-                    dataKey={viewType}
-                    stroke="var(--primary)"
-                    fill="hsl(262, 83%, 95%)"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
+                  <Bar dataKey={secondaryView} fill="#6366F1" radius={[6, 6, 0, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
-
-          {/* Secondary Chart Card */}
-          <div className="usage-chart-card">
-            <div className="usage-chart-title">Daily Breakdown</div>
-            <div>
-              <Combobox
-                className="usage-date-range"
-                value={secondaryView}
-                onChange={setSecondaryView}
-                options={[
-                  { value: "users", label: "Users" },
-                  { value: "messages", label: "Messages" },
-                  { value: "tokens", label: "Tokens" },
-                ]}
-                style={{ width: "140px", marginBottom: "0.75rem" }}
-              />
-            <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={statsData.daily_trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis
-                  dataKey="date"
-                  stroke="var(--muted-foreground)"
-                  fontSize={12}
-                  tickFormatter={(value) =>
-                    new Date(value).toLocaleDateString("es-ES", {
-                      month: "short",
-                      day: "numeric",
-                    })
-                  }
-                />
-                <YAxis stroke="var(--muted-foreground)" fontSize={12} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--card)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "8px",
-                    // boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)"
-                  }}
-                  labelFormatter={(value) =>
-                    new Date(value).toLocaleDateString("es-ES")
-                  }
-                />
-                <Bar dataKey={secondaryView} fill="#6366F1" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
         </div>
 
         {/* RIGHT: Top Users */}
         <div className="usage-table-section usage-top-users-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+          <div className="usage-top-users-header">
             <div className="usage-table-title">🏆 Top Users</div>
-            <button 
+            <Button
+              variant="primary"
+              size="md"
               onClick={() => setShowAllUsers(true)}
-              style={{
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '0.5rem 1rem',
-                fontSize: '0.875rem',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                // boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.transform = 'translateY(-1px)';
-                // e.target.style.boxShadow = '0 4px 8px rgba(0,0,0,0.15)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.transform = 'translateY(0)';
-                // e.target.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
-              }}
+              rightIcon={<ChevronRight size={16} />}
             >
-              See more →
-            </button>
+              See more
+            </Button>
           </div>
           <div className="usage-top-users-list">
             {statsData.top_users.slice(0, 5).map((user, index) => (
               <div
                 key={user.email}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "1rem",
-                  marginBottom: "1rem",
-                  background: 'var(--card)',
-                  borderRadius: '8px',
-                  padding: '1rem',
-                  border: '1px solid var(--border)',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  // e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
-                  e.currentTarget.style.borderColor = 'var(--primary)';
-                }}
-                onMouseLeave={(e) => {
-                  // e.currentTarget.style.boxShadow = 'none';
-                  e.currentTarget.style.borderColor = 'var(--border)';
-                }}
+                className="usage-top-user-item"
               >
                 <div
-                  style={{
-                    width: "2.5rem",
-                    height: "2.5rem",
-                    borderRadius: "50%",
-                    background: getUserColor(index),
-                    color: "#fff",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: 600,
-                    fontSize: '0.875rem'
-                  }}
+                  className={`usage-top-user-avatar usage-avatar--${index % 8}`}
                 >
                   {index + 1}
                 </div>
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{ display: "flex", justifyContent: "space-between" }}
-                  >
+                <div className="usage-top-user-flex">
+                  <div className="usage-top-user-row">
                     <div>
                       <div className="usage-table-user">{user.name}</div>
                       <div className="usage-table-dept">{user.email}</div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
+                    <div className="usage-top-user-right">
                       <div className="usage-table-tokens">
                         {user.total_tokens.toLocaleString()}
                       </div>
                       <div className="usage-table-messages">
                         {user.total_messages} messages
                       </div>
-                      <div className="usage-table-messages" style={{ fontSize: '0.8em', color: 'var(--muted-foreground)' }}>
+                      <div className="usage-table-messages usage-top-user-avg">
                         Avg: {user.avg_daily_tokens} tokens/day
                       </div>
                     </div>

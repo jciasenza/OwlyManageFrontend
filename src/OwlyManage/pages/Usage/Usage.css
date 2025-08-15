@@ -78,7 +78,6 @@
   }
 }
 
-
 .usage-stat-label {
   color: #6b7280;
   font-size: 1rem;
@@ -109,12 +108,11 @@
 
 /* Grid placement for charts left and top users right */
 .usage-left-col {
-  display: flex
-  ;
-      flex-direction: column;
-      gap: 1rem;
-      grid-column: 1;
-      justify-content: space-between;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  grid-column: 1;
+  justify-content: space-between;
 }
 
 .usage-top-users-card {
@@ -130,7 +128,12 @@
 }
 .usage-top-users-card .usage-table-title {
   flex: 0 0 auto;
-  margin-bottom: 0.75rem;
+}
+.usage-top-users-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
 }
 .usage-top-users-list {
   flex: 1 1 auto;
@@ -140,6 +143,59 @@
   gap: 0.5rem;
   min-height: 0; /* allow flex child to shrink inside card */
 }
+
+/* Top user item */
+.usage-top-user-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+}
+.usage-top-user-item:hover {
+  border-color: var(--primary);
+}
+.usage-top-user-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.usage-top-user-right {
+  text-align: right;
+}
+
+/* Top Users layout helpers to replace inline styles */
+.usage-top-user-flex {
+  flex: 1;
+}
+.usage-top-user-row {
+  display: flex;
+  justify-content: space-between;
+}
+.usage-top-user-avg {
+  font-size: 0.8em;
+  color: var(--muted-foreground);
+}
+
+/* Avatar color variants */
+.usage-avatar--0 { background: #8b5cf6; }
+.usage-avatar--1 { background: #06b6d4; }
+.usage-avatar--2 { background: #10b981; }
+.usage-avatar--3 { background: #f59e0b; }
+.usage-avatar--4 { background: #ef4444; }
+.usage-avatar--5 { background: #8b5cf6; }
+.usage-avatar--6 { background: #14b8a6; }
+.usage-avatar--7 { background: #f97316; }
 
 /* Search and filters */
 .usage-filters {
@@ -182,13 +238,12 @@
 }
 
 @media (max-width: 800px) {
-
   .usage-header {
     flex-direction: column;
     gap: 1rem;
     align-items: flex-start;
   }
-  
+
   .usage-charts {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -201,7 +256,7 @@
     grid-column: auto;
     width: 100%;
   }
-  
+
   /* Reduce paddings to fit content */
   .usage-table-section,
   .usage-top-users-card,
@@ -233,13 +288,13 @@
     width: 100% !important;
     min-width: 0 !important;
   }
-  
+
   .usage-pagination {
     flex-direction: column;
     gap: 1rem;
     align-items: stretch;
   }
-  
+
   .usage-pagination-info,
   .usage-pagination-controls {
     text-align: center;
@@ -281,8 +336,80 @@
   font-size: 1.1rem;
   font-weight: 600;
   color: #1f2937;
+  /* margin-bottom: 1rem; */
+}
+
+/* Centers for loading / no data / error */
+.usage-center {
+  text-align: center;
+  padding: 2rem;
+}
+.usage-error {
+  color: red;
+}
+
+/* Retry button */
+.usage-retry-btn {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+/* Combobox widths for chart controls */
+.usage-combobox-small {
+  width: 120px;
   margin-bottom: 1rem;
 }
+.usage-combobox-medium {
+  width: 140px;
+  margin-bottom: 0.75rem;
+}
+
+/* Hover effect for stat cards */
+.usage-stat-card {
+  transition: all 0.3s ease;
+}
+.usage-stat-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Themed stat cards (matches Usage.jsx usage-stat--theme-0..7) */
+.usage-stat--theme-0 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; }
+.usage-stat--theme-1 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #ffffff; }
+.usage-stat--theme-2 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: #ffffff; }
+.usage-stat--theme-3 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #ffffff; }
+.usage-stat--theme-4 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: #ffffff; }
+.usage-stat--theme-5 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #1f2937; }
+.usage-stat--theme-6 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #1f2937; }
+.usage-stat--theme-7 { background: linear-gradient(135deg, #ff8a80 0%, #ff80ab 100%); color: #ffffff; }
+
+/* Ensure inner text adapts to theme text color */
+.usage-stat--theme-0 .usage-stat-label,
+.usage-stat--theme-1 .usage-stat-label,
+.usage-stat--theme-2 .usage-stat-label,
+.usage-stat--theme-3 .usage-stat-label,
+.usage-stat--theme-4 .usage-stat-label,
+.usage-stat--theme-7 .usage-stat-label { color: rgba(255, 255, 255, 0.9); }
+.usage-stat--theme-5 .usage-stat-label,
+.usage-stat--theme-6 .usage-stat-label { color: rgba(31, 41, 55, 0.9); }
+
+.usage-stat--theme-0 .usage-stat-value,
+.usage-stat--theme-1 .usage-stat-value,
+.usage-stat--theme-2 .usage-stat-value,
+.usage-stat--theme-3 .usage-stat-value,
+.usage-stat--theme-4 .usage-stat-value,
+.usage-stat--theme-7 .usage-stat-value { color: #ffffff; }
+.usage-stat--theme-5 .usage-stat-value,
+.usage-stat--theme-6 .usage-stat-value { color: #1f2937; }
+
+.usage-stat--theme-0 .usage-stat-trend,
+.usage-stat--theme-1 .usage-stat-trend,
+.usage-stat--theme-2 .usage-stat-trend,
+.usage-stat--theme-3 .usage-stat-trend,
+.usage-stat--theme-4 .usage-stat-trend,
+.usage-stat--theme-7 .usage-stat-trend { color: rgba(255, 255, 255, 0.85); }
+.usage-stat--theme-5 .usage-stat-trend,
+.usage-stat--theme-6 .usage-stat-trend { color: rgba(31, 41, 55, 0.8); }
 
 .usage-table {
   width: 100%;

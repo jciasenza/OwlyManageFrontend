@@ -152,27 +152,6 @@
   font-weight: 500;
 }
 
-/* Back button styling */
-.user-mgmt-back-btn {
-  background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  padding: 0.6rem 1.2rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: fit-content;
-}
-
-.user-mgmt-back-btn:hover {
-  filter: brightness(1.05);
-}
-
 .usage-users-table-wrapper thead th {
   background: #6366f1;
   font-weight: 600;

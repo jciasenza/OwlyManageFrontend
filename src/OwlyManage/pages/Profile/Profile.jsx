@@ -18,6 +18,7 @@ import UserModal from "../UserManagement/UserModal/UserModal";
 import AddIntegrationModal from "./AddIntegrationModal/AddIntegrationModal";
 import EditIntegrationModal from "./EditIntegrationModal/EditIntegrationModal";
 import Button from "../../components/Button/Button";
+import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import "./Profile.css";
 import "../UserManagement/UserManagement.css";
 import { UserContext } from "../../../UserContext";
@@ -96,6 +97,8 @@ export default function Profile() {
   const [updatingIntegrationIds, setUpdatingIntegrationIds] = useState([]);
   const [isEditIntegrationOpen, setIsEditIntegrationOpen] = useState(false);
   const [integrationToEdit, setIntegrationToEdit] = useState(null);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [integrationToToggle, setIntegrationToToggle] = useState(null);
 
   // Normaliza la forma del usuario para unificar organization/organization_id
   const normalizeUserShape = (u) => {
@@ -146,15 +149,22 @@ export default function Profile() {
     setIsEditIntegrationOpen(true);
   };
 
-  // Confirm before toggling activation state using the status pill
-  const confirmToggle = async (integration) => {
-    const targetState = !integration.is_active;
-    const actionText = targetState ? "activate" : "deactivate";
-    const ok = window.confirm(
-      `Are you sure you want to ${actionText} this integration?`
-    );
-    if (!ok) return;
-    await toggleIntegrationActive(integration);
+  // Open mini modal to confirm toggle
+  const confirmToggle = (integration) => {
+    setIntegrationToToggle(integration);
+    setIsConfirmOpen(true);
+  };
+
+  const handleConfirmToggle = async () => {
+    if (!integrationToToggle) return;
+    await toggleIntegrationActive(integrationToToggle);
+    setIsConfirmOpen(false);
+    setIntegrationToToggle(null);
+  };
+
+  const handleCancelToggle = () => {
+    setIsConfirmOpen(false);
+    setIntegrationToToggle(null);
   };
 
   // Toggle active state of a user integration
@@ -710,6 +720,16 @@ export default function Profile() {
           user={user}
           userIntegration={integrationToEdit}
           onEdited={reloadUserIntegrations}
+        />
+        <ConfirmModal
+          isOpen={isConfirmOpen}
+          title="Confirm status change"
+          message={`Are you sure you want to ${integrationToToggle?.is_active ? "deactivate" : "activate"} this integration?`}
+          confirmText={integrationToToggle?.is_active ? "Deactivate" : "Activate"}
+          cancelText="Cancel"
+          onConfirm={handleConfirmToggle}
+          onCancel={handleCancelToggle}
+          loading={integrationToToggle ? updatingIntegrationIds.includes(integrationToToggle.id) : false}
         />
         <UserModal
           isOpen={isModalOpen}
