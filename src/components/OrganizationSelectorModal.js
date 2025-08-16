@@ -7,12 +7,45 @@ const OrganizationSelectorModal = ({ isOpen, onClose, onSelectOrganization, useP
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const fetchOrganizations = async () => {
+      setLoading(true);
+      setError('');
+      
+      try {
+        const baseUrl = useProd
+          ? process.env.REACT_APP_BASE_URL_PROD || 'https://backend.owly.aulasneo.com'
+          : process.env.REACT_APP_BASE_URL_DEV || 'http://127.0.0.1:8005';
+        
+        const response = await fetch(`${baseUrl}/api/organizations/organization/`);
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        // Filtrar solo organizaciones activas
+        const activeOrgs = (data.results || []).filter(org => org.is_active);
+        setOrganizations(activeOrgs);
+        
+      } catch (err) {
+        console.error('Error fetching organizations:', err);
+        setError('Error loading organizations. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     if (isOpen) {
       fetchOrganizations();
     }
   }, [isOpen, useProd]);
 
-  const fetchOrganizations = async () => {
+  const handleSelectOrganization = (organization) => {
+    onSelectOrganization(organization);
+    onClose();
+  };
+
+  const handleRetry = async () => {
     setLoading(true);
     setError('');
     
@@ -40,11 +73,6 @@ const OrganizationSelectorModal = ({ isOpen, onClose, onSelectOrganization, useP
     }
   };
 
-  const handleSelectOrganization = (organization) => {
-    onSelectOrganization(organization);
-    onClose();
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -66,7 +94,7 @@ const OrganizationSelectorModal = ({ isOpen, onClose, onSelectOrganization, useP
           {error && (
             <div className="error-state">
               <p className="error-message">{error}</p>
-              <button onClick={fetchOrganizations} className="retry-button">
+              <button onClick={handleRetry} className="retry-button">
                 Try Again
               </button>
             </div>
