@@ -351,19 +351,19 @@ export default function LoginForm({
 
       {/* Botones de SSO */}
       <div className="sso-buttons">
+        {/* Botón automático comentado temporalmente
         <button 
           type="button" 
           className="sso-button"
           onClick={() => handleSSOLogin('openedx')}
-          disabled
-          style={{ opacity: 0.5, cursor: 'not-allowed' }}
         >
           Login with OpenedX (Auto)
         </button>
+        */}
         
         <button 
           type="button" 
-          className="sso-button sso-button-secondary"
+          className="sso-button"
           onClick={() => setShowOrgModal(true)}
         >
           Login with OpenedX
