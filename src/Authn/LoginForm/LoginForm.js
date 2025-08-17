@@ -355,6 +355,8 @@ export default function LoginForm({
           type="button" 
           className="sso-button"
           onClick={() => handleSSOLogin('openedx')}
+          disabled
+          style={{ opacity: 0.5, cursor: 'not-allowed' }}
         >
           Login with OpenedX (Auto)
         </button>
@@ -364,7 +366,7 @@ export default function LoginForm({
           className="sso-button sso-button-secondary"
           onClick={() => setShowOrgModal(true)}
         >
-          Choose Organization
+          Login with OpenedX
         </button>
       </div>
 
