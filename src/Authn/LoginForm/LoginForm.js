@@ -126,7 +126,8 @@ export default function LoginForm({
     }
   }, [navigate, onAuthenticated, setUser]);
 
-  // Función para manejar el login con SSO (modo automático por origin)
+  // Función para manejar el login con SSO (modo automático por origin) - Comentada temporalmente
+  /*
   const handleSSOLogin = (provider = 'openedx') => {
     try {
       // Elegir modo según la URL actual: si hay ?redirect=..., usar redirect_client
@@ -141,6 +142,7 @@ export default function LoginForm({
       console.error("SSO Error:", err);
     }
   };
+  */
 
   // Función para manejar selección manual de organización
   const handleOrganizationSelect = (organization) => {
