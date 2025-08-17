@@ -16,16 +16,16 @@ const OrganizationSelectorModal = ({ isOpen, onClose, onSelectOrganization, useP
           ? process.env.REACT_APP_BASE_URL_PROD || 'https://backend.owly.aulasneo.com'
           : process.env.REACT_APP_BASE_URL_DEV || 'http://127.0.0.1:8005';
         
-        const response = await fetch(`${baseUrl}/api/organizations/organization/`);
+        const response = await fetch(`${baseUrl}/api/integrations/organizations_openedx/`);
         
         if (!response.ok) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);
         }
         
         const data = await response.json();
-        // Filtrar solo organizaciones activas
-        const activeOrgs = (data.results || []).filter(org => org.is_active);
-        setOrganizations(activeOrgs);
+        // Usar la estructura nueva: data.organizations
+        const organizations = data.organizations || [];
+        setOrganizations(organizations);
         
       } catch (err) {
         console.error('Error fetching organizations:', err);
@@ -54,16 +54,16 @@ const OrganizationSelectorModal = ({ isOpen, onClose, onSelectOrganization, useP
         ? process.env.REACT_APP_BASE_URL_PROD || 'https://backend.owly.aulasneo.com'
         : process.env.REACT_APP_BASE_URL_DEV || 'http://127.0.0.1:8005';
       
-      const response = await fetch(`${baseUrl}/api/organizations/organization/`);
+      const response = await fetch(`${baseUrl}/api/integrations/organizations_openedx/`);
       
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
       
       const data = await response.json();
-      // Filtrar solo organizaciones activas
-      const activeOrgs = (data.results || []).filter(org => org.is_active);
-      setOrganizations(activeOrgs);
+      // Usar la estructura nueva: data.organizations
+      const organizations = data.organizations || [];
+      setOrganizations(organizations);
       
     } catch (err) {
       console.error('Error fetching organizations:', err);
@@ -118,7 +118,7 @@ const OrganizationSelectorModal = ({ isOpen, onClose, onSelectOrganization, useP
                   <div className="org-info">
                     <h4>{org.name}</h4>
                     <p className="org-slug">{org.slug}</p>
-                    <p className="org-description">{org.description || 'No description available'}</p>
+                    <p className="org-description">{org.lms_url || 'No URL available'}</p>
                   </div>
                   <div className="org-arrow">→</div>
                 </button>
