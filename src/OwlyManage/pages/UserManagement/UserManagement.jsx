@@ -444,7 +444,7 @@ export default function UserManagement() {
                             className={`user-mgmt-table-status ${
                               user.is_active ? "active" : "inactive"
                             }`}
-                            title={user.is_active ? "Deactive" : "Activate"}
+                            title={user.is_active ? "Deactivate" : "Activate"}
                             onClick={() =>
                               handleToggleActive(user.id, user.is_active)
                             }
@@ -457,7 +457,7 @@ export default function UserManagement() {
                             <button
                               onClick={() => handleEditUser(user)}
                               className="btn-edit"
-                              title="Editar usuario"
+                              title="Edit user"
                             >
                               <svg
                                 className="icon-pencil"

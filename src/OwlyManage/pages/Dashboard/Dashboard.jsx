@@ -2,9 +2,11 @@ import React, { useContext } from "react";
 import "./Dashboard.css";
 import { UserContext } from "../../../UserContext";
 import owlyLogo from "../../assets/owly-logo.png";
+import { useTranslation } from "react-i18next";
 
 export default function Dashboard() {
   const userContext = useContext(UserContext);
+  const { t } = useTranslation('dashboard');
   const user = userContext.user || userContext;
 
   return (
@@ -19,17 +21,14 @@ export default function Dashboard() {
 
         {/* Saludo personalizado */}
         <div className="welcome-greeting">
-          <h1>Hello {user?.name || user?.username || "Usuario"}!</h1>
+          <h1>{t('greeting', { name: user?.name || user?.username || "Usuario" })}</h1>
         </div>
 
         {/* Mensaje principal */}
         <div className="welcome-message">
-          <h2>Meet Owly: Your AI Agent for LMS</h2>
+          <h2>{t('title')}</h2>
           <p>
-            Revolutionary AI agent that transforms how educators and learners
-            interact with LMS platforms. Owly provides intelligent assistance,
-            automated workflows, and personalized learning experiences enhanced
-            by learning analytics.
+            {t('message')}
           </p>
         </div>
 

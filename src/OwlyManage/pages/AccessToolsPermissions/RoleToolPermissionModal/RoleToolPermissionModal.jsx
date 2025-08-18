@@ -1,41 +1,47 @@
 import React, { useEffect, useState, useContext, useCallback } from "react";
-import { X, Save, Trash2, Shield, Wrench } from "lucide-react";
+import { Shield, Wrench } from "lucide-react";
 import "./RoleToolPermissionModal.css";
 import customFetch from "../../../../helpers/axios";
 import { normalizeApiResponse } from "../../../../helpers/apiUtils";
 import { UserContext } from "../../../../UserContext";
 import Combobox from "../../../components/Combobox/Combobox";
+import ButtonClose from "../../../components/ButtonClose/ButtonClose";
+import ButtonSave from "../../../components/ButtonSave/ButtonSave";
+import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
+import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
+import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 
 export default function RoleToolPermissionModal({
   isOpen,
   onClose,
-  permission, // null for create, object for edit
-  onSaved, // callback after successful save
-  onDeleted, // optional callback after delete
-  integrations = [], // optional pre-fetched integrations
+  permission,
+  onSaved,
+  onDeleted,
+  integrations = [],
 }) {
   const user = useContext(UserContext);
-  
+
   // Try multiple ways to get the access token
-  const accessToken = user?.access || 
-                     user?.user?.access || 
-                     user?.token ||
-                     (() => {
-                       // Fallback: try to get from cookie if context fails
-                       const cookie = document.cookie
-                         .split('; ')
-                         .find(row => row.startsWith('autenticator_user='));
-                       if (cookie) {
-                         try {
-                           const userObj = JSON.parse(decodeURIComponent(cookie.split('=')[1]));
-                           return userObj.access;
-                         } catch (e) {
-                           return null;
-                         }
-                       }
-                       return null;
-                     })();
-  
+  const accessToken =
+    user?.access ||
+    user?.user?.access ||
+    user?.token ||
+    (() => {
+      // Fallback: try to get from cookie if context fails
+      const cookie = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("autenticator_user="));
+      if (cookie) {
+        try {
+          const userObj = JSON.parse(decodeURIComponent(cookie.split("=")[1]));
+          return userObj.access;
+        } catch (e) {
+          return null;
+        }
+      }
+      return null;
+    })();
+
   const [formData, setFormData] = useState({
     integration: "",
     name: "",
@@ -70,92 +76,109 @@ export default function RoleToolPermissionModal({
     }
   }, [accessToken]);
 
-  const fetchTools = useCallback(async (integrationId = null) => {
-    try {
-      let url = "/api/tools_layer/tools/dropdown/";
-      if (integrationId) {
-        url += `?integration=${integrationId}`;
+  const fetchTools = useCallback(
+    async (integrationId = null) => {
+      try {
+        let url = "/api/tools_layer/tools/dropdown/";
+        if (integrationId) {
+          url += `?integration=${integrationId}`;
+        }
+
+        const resp = await customFetch.get(url, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const data = Array.isArray(resp.data)
+          ? resp.data
+          : normalizeApiResponse(resp.data).results || [];
+        setToolsOptions(
+          data.map((t) => {
+            const toolId = t.id ?? t.value ?? t.pk ?? t.name;
+            // Ensure consistent ID type (convert to number if it's a numeric string)
+            const normalizedId =
+              typeof toolId === "string" && !isNaN(toolId)
+                ? parseInt(toolId, 10)
+                : toolId;
+            return {
+              value: normalizedId,
+              label: t.display_name || t.name || String(toolId),
+            };
+          })
+        );
+      } catch (e) {
+        console.error("Failed to fetch tools", e);
+        setToolsOptions([]);
       }
-      
-      const resp = await customFetch.get(
-        url,
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      const data = Array.isArray(resp.data)
-        ? resp.data
-        : normalizeApiResponse(resp.data).results || [];
-      setToolsOptions(
-        data.map((t) => {
-          const toolId = t.id ?? t.value ?? t.pk ?? t.name;
-          // Ensure consistent ID type (convert to number if it's a numeric string)
-          const normalizedId = typeof toolId === 'string' && !isNaN(toolId) ? parseInt(toolId, 10) : toolId;
-          return {
-            value: normalizedId,
-            label: t.display_name || t.name || String(toolId),
-          };
-        })
-      );
-    } catch (e) {
-      console.error("Failed to fetch tools", e);
-      setToolsOptions([]);
-    }
-  }, [accessToken]);
+    },
+    [accessToken]
+  );
 
   // Fetch complete permission data for editing
-  const fetchPermissionDetails = useCallback(async (permissionId) => {
-    try {
-      if (!accessToken) {
-        setErrors({ general: "Authentication token not available. Please login again." });
-        return;
-      }
-      
-      setIsLoading(true);
-      const resp = await customFetch.get(
-        `/api/auth/role-tool-permissions/${permissionId}/`,
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      const permissionData = resp.data;
-      
-      // Extract integration ID properly
-      let integrationId = "";
-      if (permissionData.integration) {
-        if (typeof permissionData.integration === 'object' && permissionData.integration.id) {
-          integrationId = permissionData.integration.id;
-        } else if (typeof permissionData.integration === 'number' || typeof permissionData.integration === 'string') {
-          integrationId = permissionData.integration;
+  const fetchPermissionDetails = useCallback(
+    async (permissionId) => {
+      try {
+        if (!accessToken) {
+          setErrors({
+            general: "Authentication token not available. Please login again.",
+          });
+          return;
         }
-      } else if (permissionData.integration_id) {
-        integrationId = permissionData.integration_id;
+
+        setIsLoading(true);
+        const resp = await customFetch.get(
+          `/api/auth/role-tool-permissions/${permissionId}/`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const permissionData = resp.data;
+
+        // Extract integration ID properly
+        let integrationId = "";
+        if (permissionData.integration) {
+          if (
+            typeof permissionData.integration === "object" &&
+            permissionData.integration.id
+          ) {
+            integrationId = permissionData.integration.id;
+          } else if (
+            typeof permissionData.integration === "number" ||
+            typeof permissionData.integration === "string"
+          ) {
+            integrationId = permissionData.integration;
+          }
+        } else if (permissionData.integration_id) {
+          integrationId = permissionData.integration_id;
+        }
+
+        // Map the complete data to formData
+        const toolsIds = (permissionData.tools || []).map((tool) => {
+          const toolId = typeof tool === "object" ? tool.id : tool;
+          // Ensure we use the same type as the dropdown (convert to number if it's a numeric string)
+          return typeof toolId === "string" && !isNaN(toolId)
+            ? parseInt(toolId, 10)
+            : toolId;
+        });
+
+        setFormData({
+          integration: integrationId,
+          name: permissionData.name || "",
+          display_name: permissionData.display_name || "",
+          tools: toolsIds,
+        });
+
+        // Mark as initial load completed for edit mode
+        setInitialLoad(true);
+      } catch (e) {
+        console.error("Failed to fetch permission details", e);
+        if (e.response?.status === 401) {
+          setErrors({ general: "Authentication failed. Please login again." });
+        } else {
+          setErrors({ general: "Failed to load permission details." });
+        }
+      } finally {
+        setIsLoading(false);
       }
-      
-      // Map the complete data to formData
-      const toolsIds = (permissionData.tools || []).map((tool) => {
-        const toolId = typeof tool === "object" ? tool.id : tool;
-        // Ensure we use the same type as the dropdown (convert to number if it's a numeric string)
-        return typeof toolId === 'string' && !isNaN(toolId) ? parseInt(toolId, 10) : toolId;
-      });
-      
-      setFormData({
-        integration: integrationId,
-        name: permissionData.name || "",
-        display_name: permissionData.display_name || "",
-        tools: toolsIds,
-      });
-      
-      // Mark as initial load completed for edit mode
-      setInitialLoad(true);
-      
-    } catch (e) {
-      console.error("Failed to fetch permission details", e);
-      if (e.response?.status === 401) {
-        setErrors({ general: "Authentication failed. Please login again." });
-      } else {
-        setErrors({ general: "Failed to load permission details." });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, [accessToken]);
+    },
+    [accessToken]
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -186,39 +209,48 @@ export default function RoleToolPermissionModal({
 
     setErrors({});
     setShowDeleteConfirm(false);
-  }, [isOpen, permission, integrations, fetchIntegrations, fetchPermissionDetails]);
+  }, [
+    isOpen,
+    permission,
+    integrations,
+    fetchIntegrations,
+    fetchPermissionDetails,
+  ]);
 
   // Watcher for integration changes to filter tools
   useEffect(() => {
     // Skip if we're loading permission details
     if (isLoading && permission) return;
-    
+
     // IMPORTANT: Only trigger watcher if:
     // 1. Edit mode: after permission data is loaded (initialLoad = true from fetchPermissionDetails)
     // 2. Create mode: after user manually selects integration (initialLoad = true from onChange)
     if (!initialLoad) return;
-    
-    if (formData.integration && 
-        formData.integration !== "" && 
-        formData.integration !== "Select integration" &&
-        (typeof formData.integration === 'number' || 
-         (typeof formData.integration === 'string' && formData.integration !== ''))) {
-      
+
+    if (
+      formData.integration &&
+      formData.integration !== "" &&
+      formData.integration !== "Select integration" &&
+      (typeof formData.integration === "number" ||
+        (typeof formData.integration === "string" &&
+          formData.integration !== ""))
+    ) {
       // Only clear tools if user manually changes integration in CREATE mode
       // In EDIT mode, preserve the loaded tools
       const isUserChangeInCreateMode = !permission; // Only clear in create mode when user changes
-      
+
       if (isUserChangeInCreateMode) {
-        setFormData(prev => ({ ...prev, tools: [] }));
+        setFormData((prev) => ({ ...prev, tools: [] }));
       }
-      
+
       // Fetch tools filtered by integration
       fetchTools(formData.integration);
     } else {
       // If no valid integration, clear tools options
       setToolsOptions([]);
-      if (!permission) { // Only clear tools in create mode
-        setFormData(prev => ({ ...prev, tools: [] }));
+      if (!permission) {
+        // Only clear tools in create mode
+        setFormData((prev) => ({ ...prev, tools: [] }));
       }
     }
   }, [formData.integration, fetchTools, isLoading, permission, initialLoad]);
@@ -243,7 +275,8 @@ export default function RoleToolPermissionModal({
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.integration) newErrors.integration = "Integration is required";
+    if (!formData.integration)
+      newErrors.integration = "Integration is required";
     if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.display_name.trim())
       newErrors.display_name = "Display name is required";
@@ -263,7 +296,11 @@ export default function RoleToolPermissionModal({
         name: formData.name.trim(),
         display_name: formData.display_name.trim(),
         tools: formData.tools,
-        organization: user?.organization?.id || user?.organization_id?.id || user?.organization_id || null,
+        organization:
+          user?.organization?.id ||
+          user?.organization_id?.id ||
+          user?.organization_id ||
+          null,
       };
 
       if (permission && permission.id) {
@@ -334,11 +371,17 @@ export default function RoleToolPermissionModal({
               <Shield className="rtp-modal-icon" size={20} />
               <h2 className="rtp-modal-title">Loading Permission...</h2>
             </div>
-            <button onClick={handleClose} className="rtp-close-btn">
-              <X size={20} />
-            </button>
+            <ButtonClose
+              onClick={handleClose}
+              className="rtp-close-btn"
+              ariaLabel="Close"
+              size={20}
+            />
           </div>
-          <div className="rtp-form" style={{ textAlign: "center", padding: "2rem" }}>
+          <div
+            className="rtp-form"
+            style={{ textAlign: "center", padding: "2rem" }}
+          >
             <div>Loading permission details...</div>
           </div>
         </div>
@@ -356,26 +399,35 @@ export default function RoleToolPermissionModal({
               {permission ? "Edit Permission" : "Create Permission"}
             </h2>
           </div>
-          <button onClick={handleClose} className="rtp-close-btn" disabled={isLoading}>
-            <X size={20} />
-          </button>
+          <ButtonClose
+            onClick={handleClose}
+            className="rtp-close-btn"
+            ariaLabel="Close"
+            size={20}
+            disabled={isLoading}
+          />
         </div>
 
         <form onSubmit={handleSubmit} className="rtp-form">
-          {errors.general && <div className="rtp-error-general">{errors.general}</div>}
+          {errors.general && (
+            <div className="rtp-error-general">{errors.general}</div>
+          )}
 
           <div className="rtp-field">
-            <label htmlFor="integration" className="rtp-label">Integration *</label>
+            <label htmlFor="integration" className="rtp-label">
+              Integration *
+            </label>
             <Combobox
-            className="combobox-full"
+              className="combobox-full"
               value={formData.integration}
               options={[
                 { value: "", label: "Select integration" },
-                ...integrationOptions
+                ...integrationOptions,
               ]}
               onChange={(val) => {
                 setFormData((prev) => ({ ...prev, integration: val }));
-                if (errors.integration) setErrors((prev) => ({ ...prev, integration: "" }));
+                if (errors.integration)
+                  setErrors((prev) => ({ ...prev, integration: "" }));
                 // Mark as initial load completed when user selects integration in create mode
                 if (!permission) {
                   setInitialLoad(true);
@@ -386,11 +438,15 @@ export default function RoleToolPermissionModal({
               disabled={isLoading}
               buttonClass={`rtp-input ${errors.integration ? "error" : ""}`}
             />
-            {errors.integration && <span className="rtp-error">{errors.integration}</span>}
+            {errors.integration && (
+              <span className="rtp-error">{errors.integration}</span>
+            )}
           </div>
 
           <div className="rtp-field">
-            <label htmlFor="name" className="rtp-label">Name *</label>
+            <label htmlFor="name" className="rtp-label">
+              Name *
+            </label>
             <input
               type="text"
               id="name"
@@ -406,7 +462,9 @@ export default function RoleToolPermissionModal({
           </div>
 
           <div className="rtp-field">
-            <label htmlFor="display_name" className="rtp-label">Display Name *</label>
+            <label htmlFor="display_name" className="rtp-label">
+              Display Name *
+            </label>
             <input
               type="text"
               id="display_name"
@@ -418,15 +476,23 @@ export default function RoleToolPermissionModal({
               disabled={isLoading}
               maxLength={100}
             />
-            {errors.display_name && <span className="rtp-error">{errors.display_name}</span>}
+            {errors.display_name && (
+              <span className="rtp-error">{errors.display_name}</span>
+            )}
           </div>
 
           <div className="rtp-field">
-            <label htmlFor="organization" className="rtp-label">Organization</label>
+            <label htmlFor="organization" className="rtp-label">
+              Organization
+            </label>
             <input
               type="text"
               id="organization"
-              value={user?.organization?.name || user?.organization_id?.name || "Aulasneo"}
+              value={
+                user?.organization?.name ||
+                user?.organization_id?.name ||
+                "Aulasneo"
+              }
               className="rtp-input"
               disabled
               readOnly
@@ -451,7 +517,9 @@ export default function RoleToolPermissionModal({
                 ))
               ) : (
                 <div className="rtp-muted">
-                  {formData.integration ? "No tools found for this integration." : "Please select an integration first."}
+                  {formData.integration
+                    ? "No tools found for this integration."
+                    : "Please select an integration first."}
                 </div>
               )}
             </div>
@@ -460,56 +528,38 @@ export default function RoleToolPermissionModal({
 
           <div className="rtp-actions">
             {permission && (
-              <button
+              <ButtonDelete
                 type="button"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="rtp-btn rtp-btn-danger"
                 disabled={isLoading}
-              >
-                <Trash2 size={16} />
-                Delete
-              </button>
+              />
             )}
             <div className="rtp-actions-right">
-              <button
+              <ButtonCancel
                 type="button"
                 onClick={handleClose}
-                className="rtp-btn rtp-btn-secondary"
                 disabled={isLoading}
-              >
-                Cancel
-              </button>
-              <button type="submit" className="rtp-btn rtp-btn-primary" disabled={isLoading}>
-                <Save size={16} />
-                {isLoading ? "Saving..." : permission ? "Update" : "Create"}
-              </button>
+              />
+              <ButtonSave
+                type="submit"
+                disabled={isLoading}
+                isEdit={!!permission}
+                isLoading={isLoading}
+              />
             </div>
           </div>
         </form>
 
-        {showDeleteConfirm && (
-          <div className="rtp-delete-overlay">
-            <div className="rtp-delete-dialog">
-              <p>Are you sure you want to delete this permission?</p>
-              <div className="rtp-delete-actions">
-                <button
-                  className="rtp-btn rtp-btn-secondary"
-                  onClick={() => setShowDeleteConfirm(false)}
-                  disabled={isLoading}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="rtp-btn rtp-btn-danger"
-                  onClick={handleDelete}
-                  disabled={isLoading}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <ConfirmModal
+          isOpen={showDeleteConfirm}
+          title="Delete permission"
+          message="Are you sure you want to delete this permission? This action cannot be undone."
+          confirmText="Delete"
+          cancelText="Cancel"
+          onConfirm={handleDelete}
+          onCancel={() => setShowDeleteConfirm(false)}
+          loading={isLoading}
+        />
       </div>
     </div>
   );

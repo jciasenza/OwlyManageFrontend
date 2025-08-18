@@ -258,45 +258,6 @@ export default function Integrations() {
                 className={`integrations-integration-card`}
                 style={{ position: "relative" }}
               >
-                {/* <button
-                  className={`integrations-integration-status ${
-                    (integration?.is_active ?? integration?.integration?.is_active ?? false)
-                      ? "active"
-                      : "inactive"
-                  }`}
-                  title={
-                    (integration?.is_active ?? integration?.integration?.is_active ?? false)
-                      ? "Deactivate"
-                      : "Activate"
-                  }
-                  onClick={async () => {
-                    // Toggle active via PATCH organization_platform
-                    try {
-                      const current = Boolean(
-                        integration?.is_active ?? integration?.integration?.is_active ?? false
-                      );
-                      const newVal = !current;
-                      await customFetch.patch(
-                        `/api/integrations/organization_platform/${integration.id}/`,
-                        { is_active: newVal },
-                        { headers: { Authorization: `Bearer ${token}` } }
-                      );
-                      setIntegrations((prev) =>
-                        prev.map((i) =>
-                          i.id === integration.id
-                            ? { ...i, is_active: newVal }
-                            : i
-                        )
-                      );
-                    } catch (e) {
-                      console.error("Error toggling active:", e);
-                    }
-                  }}
-                >
-                  {(integration?.is_active ?? integration?.integration?.is_active ?? false)
-                    ? "Active"
-                    : "Inactive"}
-                </button> */}
                 <div
                   className="integrations-integration-card-content"
                   onClick={() => handleConfigureIntegration(integration)}
@@ -327,12 +288,13 @@ export default function Integrations() {
                   </div>
                 </div>
                 <div className="integrations-integration-actions">
-                  <button
+                  <Button
+                    variant="primary"
+                    size="lm"
                     onClick={() => handleConfigureIntegration(integration)}
-                    className="integrations-integration-action-btn"
                   >
                     Configure
-                  </button>
+                  </Button>
                 </div>
               </div>
             </React.Fragment>

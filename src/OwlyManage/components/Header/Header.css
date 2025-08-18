@@ -31,6 +31,22 @@
   display: none;
 }
 
+.btn-banderas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-right: 8px;
+  transition: background 0.2s;
+}
+.btn-banderas:hover {
+  background-color: #f3f3f6;
+}
+
 @media (max-width: 1024px) {
   .owly-header-menu-btn {
     display: inline-flex;

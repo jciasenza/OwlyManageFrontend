@@ -320,18 +320,6 @@ export default function IntegrationModal({
                   </div>
                 )}
               </div>
-              {/* <div className="integration-modal-field">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={formData.is_active}
-                    onChange={(e) =>
-                      handleChange("is_active", e.target.checked)
-                    }
-                  />{" "}
-                  Active
-                </label>
-              </div> */}
             </>
           )}
 

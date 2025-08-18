@@ -47,47 +47,71 @@ function OwlyManage() {
           <main className="flex-1 overflow-auto">
             <Routes>
               {/* Solo staff puede ver estas rutas */}
-              <Route path="/" element={
-                <PrivateRoute user={user} allowedForStaffOnly={false}>
-                  <Dashboard />
-                </PrivateRoute>
-              } />
-              <Route path="users" element={
-                <PrivateRoute user={user} allowedForStaffOnly={true}>
-                  <UserManagement />
-                </PrivateRoute>
-              } />
-              <Route path="user-levels" element={
-                <PrivateRoute user={user} allowedForStaffOnly={true}>
-                  <UserLevels />
-                </PrivateRoute>
-              } />
-              <Route path="access-tools-permissions" element={
-                <PrivateRoute user={user} allowedForStaffOnly={true}>
-                  <AccessToolsPermissions />
-                </PrivateRoute>
-              } />
-              <Route path="usage" element={
-                <PrivateRoute user={user} allowedForStaffOnly={true}>
-                  <Usage />
-                </PrivateRoute>
-              } />
-              <Route path="integrations" element={
-                <PrivateRoute user={user} allowedForStaffOnly={true}>
-                  <Integrations />
-                </PrivateRoute>
-              } />
+              <Route
+                path="/"
+                element={
+                  <PrivateRoute user={user} allowedForStaffOnly={false}>
+                    <Dashboard />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="users"
+                element={
+                  <PrivateRoute user={user} allowedForStaffOnly={true}>
+                    <UserManagement />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="user-levels"
+                element={
+                  <PrivateRoute user={user} allowedForStaffOnly={true}>
+                    <UserLevels />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="access-tools-permissions"
+                element={
+                  <PrivateRoute user={user} allowedForStaffOnly={true}>
+                    <AccessToolsPermissions />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="usage"
+                element={
+                  <PrivateRoute user={user} allowedForStaffOnly={true}>
+                    <Usage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="integrations"
+                element={
+                  <PrivateRoute user={user} allowedForStaffOnly={true}>
+                    <Integrations />
+                  </PrivateRoute>
+                }
+              />
               {/* Todos pueden ver su perfil y chat */}
-              <Route path="profile" element={
-                <PrivateRoute user={user}>
-                  <Profile />
-                </PrivateRoute>
-              } />
-              <Route path="chat" element={
-                <PrivateRoute user={user}>
-                  <Chat />
-                </PrivateRoute>
-              } />
+              <Route
+                path="profile"
+                element={
+                  <PrivateRoute user={user}>
+                    <Profile />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="chat"
+                element={
+                  <PrivateRoute user={user}>
+                    <Chat />
+                  </PrivateRoute>
+                }
+              />
               {/* Cualquier otra ruta redirige a perfil */}
               <Route
                 path="*"

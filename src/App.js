@@ -26,9 +26,9 @@ function getDomainCandidates() {
   }
   // Return both dotted and non-dotted variants for robustness
   const variants = [];
-  parents.forEach(p => {
-    if (p && p.includes('.')) {
-      variants.push('.' + p);
+  parents.forEach((p) => {
+    if (p && p.includes(".")) {
+      variants.push("." + p);
       variants.push(p);
     }
   });
@@ -41,9 +41,16 @@ function deleteCookieDynamic(name) {
   const expires = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
   const sameSiteSecure = "; SameSite=None; secure";
   const domainCandidates = getDomainCandidates();
-  const pathSegments = (window.location.pathname || '/').split('/').filter(Boolean);
-  const dynamicPaths = ['/', ...pathSegments.map((_, i, arr) => '/' + arr.slice(0, i + 1).join('/'))];
-  const pathCandidates = Array.from(new Set(["/", "/app", "/dashboard", "/lms", "/courses", ...dynamicPaths]));
+  const pathSegments = (window.location.pathname || "/")
+    .split("/")
+    .filter(Boolean);
+  const dynamicPaths = [
+    "/",
+    ...pathSegments.map((_, i, arr) => "/" + arr.slice(0, i + 1).join("/")),
+  ];
+  const pathCandidates = Array.from(
+    new Set(["/", "/app", "/dashboard", "/lms", "/courses", ...dynamicPaths])
+  );
 
   // Host-only attempts
   document.cookie = `${name}=; ${expires}; path=/`;
@@ -65,7 +72,7 @@ function deleteCookieDynamic(name) {
     });
   });
 
-  if (typeof window !== 'undefined' && window.owlyManageDebug) {
+  if (typeof window !== "undefined" && window.owlyManageDebug) {
     console.log(`[Owly Manage] Attempted to delete cookie "${name}" with`, {
       domainCandidates,
       pathCandidates,
@@ -80,7 +87,7 @@ function deleteClientCookies(list) {
 }
 
 // Expose debug helpers for manual validation in browser console
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   window.owlyManageDebug = Object.assign({}, window.owlyManageDebug || {}, {
     deleteCookieDynamic,
     deleteClientCookies,
@@ -96,21 +103,25 @@ export default function App() {
       if (cookie) {
         const parsed = JSON.parse(decodeURIComponent(cookie));
         // Validar que tenga al menos los campos básicos
-        if (parsed && typeof parsed === 'object' && (parsed.email || parsed.username)) {
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          (parsed.email || parsed.username)
+        ) {
           return parsed;
         }
       }
     } catch (error) {
-      console.warn('Error parsing user cookie, clearing it:', error);
+      console.warn("Error parsing user cookie, clearing it:", error);
       // Si hay error en el parsing, limpiar la cookie corrupta (dinámico)
-      deleteCookieDynamic('autenticator_user');
+      deleteCookieDynamic("autenticator_user");
     }
     return null;
   });
 
   // Helpers para debugging de postMessage
   const logPostMessageDebug = (message, data) => {
-    if (typeof window !== 'undefined' && window.owlyManageDebug) {
+    if (typeof window !== "undefined" && window.owlyManageDebug) {
       // console.log(`[Owly Manage][PostMessage] ${message}`, data);
     }
   };
@@ -118,77 +129,64 @@ export default function App() {
   // Listener para logout desde plataforma del cliente
   useEffect(() => {
     const handleClientLogout = (event) => {
-      // Log TODOS los mensajes para debugging completo
-      // console.log('[Owly Manage] 📨 Message received from origin:', event.origin);
-      // console.log('[Owly Manage] 📨 Message data:', event.data);
-      // console.log('[Owly Manage] 📨 Message source:', event.source);
-      
       // 1) Petición explícita de limpieza de cookies desde el chat
-      if (event.data?.type === 'owly-clear-client-cookies') {
+      if (event.data?.type === "owly-clear-client-cookies") {
         deleteClientCookies(event.data?.cookies);
         // No retornamos: también podemos proceder con logout interno si aplica
       }
 
       // 2) Verificar que el mensaje sea de logout del cliente
-      if (event.data?.type === 'client-platform-logout' || 
-          event.data?.type === 'owly-client-logout' ||
-          event.data?.type === 'owly-logout' ||
-          event.data?.action === 'logout') {
-        // console.log('[Owly Manage] ✅ Client platform logout detected:', event.data);
+      if (
+        event.data?.type === "client-platform-logout" ||
+        event.data?.type === "owly-client-logout" ||
+        event.data?.type === "owly-logout" ||
+        event.data?.action === "logout"
+      ) {
         // Borrar cookies del cliente de forma dinámica
-        deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
-        
+        deleteClientCookies([
+          "autenticator_user",
+          "authenticator_user",
+          "edx-user-info",
+        ]);
+
         // Ejecutar logout interno
         handleInternalLogout();
       } else if (event.data?.type) {
         // console.log('[Owly Manage] ❌ Message ignored - not a logout event. Type:', event.data.type);
       } else {
-        // console.log('[Owly Manage] ❌ Message ignored - no type field');
       }
     };
-    
-    // Escuchar mensajes de logout del cliente
-    // console.log('[Owly Manage] 🎧 Setting up logout event listener...');
-    // console.log('[Owly Manage] 🎧 Current window location:', window.location.href);
-    // console.log('[Owly Manage] 🎧 Window parent same as window?', window.parent === window);
-    // console.log('[Owly Manage] 🎧 Window top same as window?', window.top === window);
-    
-    window.addEventListener('message', handleClientLogout);
-    
-    // Cleanup
+
+    window.addEventListener("message", handleClientLogout);
+
     return () => {
-      // console.log('[Owly Manage] 🔇 Removing logout event listener...');
-      window.removeEventListener('message', handleClientLogout);
+      window.removeEventListener("message", handleClientLogout);
     };
   }, []);
-  
+
   // Función para ejecutar logout interno
   const handleInternalLogout = () => {
-    // console.log('[Owly Manage] Executing internal logout...');
-    
     try {
       // Limpiar cookie(s) de usuario de forma dinámica
-      deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
-      
+      deleteClientCookies([
+        "autenticator_user",
+        "authenticator_user",
+        "edx-user-info",
+      ]);
+
       // Limpiar estado del usuario
       setUserAutenticate(null);
-      
+
       // Limpiar localStorage si hay datos relacionados
       try {
-        localStorage.removeItem('owly_user');
-        localStorage.removeItem('sso_user_data');
-        sessionStorage.removeItem('owly_session');
+        localStorage.removeItem("owly_user");
+        localStorage.removeItem("sso_user_data");
+        sessionStorage.removeItem("owly_session");
       } catch (e) {
-        console.warn('[Owly Manage] Error clearing storage:', e);
+        console.warn("[Owly Manage] Error clearing storage:", e);
       }
-      
-      // console.log('[Owly Manage] Internal logout completed successfully');
-      
-      // Opcional: redirigir a login o mostrar mensaje
-      // window.location.reload(); // Si quieres recargar la página
-      
     } catch (error) {
-      console.error('[Owly Manage] Error during internal logout:', error);
+      console.error("[Owly Manage] Error during internal logout:", error);
     }
   };
 
@@ -197,9 +195,9 @@ export default function App() {
     const handleSSOCallback = () => {
       // Verificar errores de SSO en query params
       const urlParams = new URLSearchParams(window.location.search);
-      const ssoError = urlParams.get('sso_error');
-      const provider = urlParams.get('provider');
-      
+      const ssoError = urlParams.get("sso_error");
+      const provider = urlParams.get("provider");
+
       if (ssoError) {
         console.error(`SSO Error from ${provider}:`, ssoError);
         // Aquí podrías mostrar un mensaje de error al usuario
@@ -212,21 +210,23 @@ export default function App() {
       if (fragment) {
         try {
           const params = new URLSearchParams(fragment);
-          const accessToken = params.get('access_token');
-          const refreshToken = params.get('refresh_token');
-          const email = params.get('email');
-          const username = params.get('username');
-          const name = params.get('name');
-          const isStaff = params.get('is_staff') === 'true';
-          const ssoProvider = params.get('provider');
+          const accessToken = params.get("access_token");
+          const refreshToken = params.get("refresh_token");
+          const email = params.get("email");
+          const username = params.get("username");
+          const name = params.get("name");
+          const isStaff = params.get("is_staff") === "true";
+          const ssoProvider = params.get("provider");
 
           // Si tenemos los datos necesarios del SSO
           if (accessToken && email && username) {
             // Intenta obtener organization_id y organization del fragmento SSO
-            const organization_id = params.get('organization_id');
+            const organization_id = params.get("organization_id");
             let organization = null;
             try {
-              organization = params.get('organization') ? JSON.parse(params.get('organization')) : null;
+              organization = params.get("organization")
+                ? JSON.parse(params.get("organization"))
+                : null;
             } catch {
               organization = null;
             }
@@ -238,24 +238,31 @@ export default function App() {
               refresh: refreshToken,
               is_staff: isStaff,
               provider: ssoProvider,
-              timestamp: params.get('timestamp'),
-              organization_id: organization_id || (organization && organization.id) || null,
+              timestamp: params.get("timestamp"),
+              organization_id:
+                organization_id || (organization && organization.id) || null,
               organization: organization,
             };
 
             // Guardar en cookie y establecer el usuario
-            const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+            const isLocalhost =
+              window.location.hostname === "localhost" ||
+              window.location.hostname === "127.0.0.1";
             const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
             document.cookie = `autenticator_user=${encodeURIComponent(
               JSON.stringify(ssoUserData)
             )};${domain}path=/;secure;SameSite=None`;
             setUserAutenticate(ssoUserData);
-            
+
             // Limpiar el fragment de la URL
-            window.history.replaceState(null, null, window.location.pathname + window.location.search);
+            window.history.replaceState(
+              null,
+              null,
+              window.location.pathname + window.location.search
+            );
           }
         } catch (error) {
-          console.error('Error procesando callback SSO:', error);
+          console.error("Error procesando callback SSO:", error);
         }
       }
     };
@@ -267,35 +274,40 @@ export default function App() {
   // Listener adicional para BroadcastChannel (comunicación cross-tab)
   useEffect(() => {
     let channel = null;
-    
+
     try {
       // BroadcastChannel para comunicación entre pestañas del mismo origen
-      channel = new BroadcastChannel('owly-logout-channel');
-      
-      channel.addEventListener('message', (event) => {
-        logPostMessageDebug('BroadcastChannel message received:', event.data);
-        
-        if (event.data?.type === 'client-platform-logout' || 
-            event.data?.type === 'owly-client-logout' ||
-            event.data?.type === 'owly-logout' ||
-            event.data?.action === 'logout') {
-          // console.log('[Owly Manage] ✅ BroadcastChannel logout detected:', event.data);
-          deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
+      channel = new BroadcastChannel("owly-logout-channel");
+
+      channel.addEventListener("message", (event) => {
+        logPostMessageDebug("BroadcastChannel message received:", event.data);
+
+        if (
+          event.data?.type === "client-platform-logout" ||
+          event.data?.type === "owly-client-logout" ||
+          event.data?.type === "owly-logout" ||
+          event.data?.action === "logout"
+        ) {
+          deleteClientCookies([
+            "autenticator_user",
+            "authenticator_user",
+            "edx-user-info",
+          ]);
           handleInternalLogout();
         }
       });
-      
-      logPostMessageDebug('BroadcastChannel listener setup complete', null);
+
+      logPostMessageDebug("BroadcastChannel listener setup complete", null);
     } catch (error) {
-      console.warn('[Owly Manage] BroadcastChannel not supported:', error);
+      console.warn("[Owly Manage] BroadcastChannel not supported:", error);
     }
-    
+
     return () => {
       if (channel) {
         try {
           channel.close();
         } catch (error) {
-          console.warn('[Owly Manage] Error closing BroadcastChannel:', error);
+          console.warn("[Owly Manage] Error closing BroadcastChannel:", error);
         }
       }
     };
@@ -304,30 +316,41 @@ export default function App() {
   // Listener para localStorage events (fallback adicional)
   useEffect(() => {
     const handleStorageEvent = (event) => {
-      if (event.key === 'owly-logout-event' && event.newValue) {
+      if (event.key === "owly-logout-event" && event.newValue) {
         try {
           const logoutData = JSON.parse(event.newValue);
-          logPostMessageDebug('localStorage logout event received:', logoutData);
-          
-          if (logoutData?.type === 'client-platform-logout' || 
-              logoutData?.type === 'owly-client-logout' ||
-              logoutData?.type === 'owly-logout' ||
-              logoutData?.action === 'logout') {
-            // console.log('[Owly Manage] ✅ localStorage logout detected:', logoutData);
-            deleteClientCookies(['autenticator_user', 'authenticator_user', 'edx-user-info']);
+          logPostMessageDebug(
+            "localStorage logout event received:",
+            logoutData
+          );
+
+          if (
+            logoutData?.type === "client-platform-logout" ||
+            logoutData?.type === "owly-client-logout" ||
+            logoutData?.type === "owly-logout" ||
+            logoutData?.action === "logout"
+          ) {
+            deleteClientCookies([
+              "autenticator_user",
+              "authenticator_user",
+              "edx-user-info",
+            ]);
             handleInternalLogout();
           }
         } catch (error) {
-          console.warn('[Owly Manage] Error parsing localStorage logout event:', error);
+          console.warn(
+            "[Owly Manage] Error parsing localStorage logout event:",
+            error
+          );
         }
       }
     };
-    
-    window.addEventListener('storage', handleStorageEvent);
-    logPostMessageDebug('localStorage listener setup complete', null);
-    
+
+    window.addEventListener("storage", handleStorageEvent);
+    logPostMessageDebug("localStorage listener setup complete", null);
+
     return () => {
-      window.removeEventListener('storage', handleStorageEvent);
+      window.removeEventListener("storage", handleStorageEvent);
     };
   }, []);
 
@@ -347,25 +370,29 @@ export default function App() {
       try {
         const cookie = getCookie("autenticator_user");
         const parsed = cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
-        
+
         // Validar integridad de los datos
-        if (parsed && typeof parsed === 'object' && !(parsed.email || parsed.username)) {
-          console.warn('Invalid user data detected, clearing cookie');
-          deleteCookieDynamic('autenticator_user');
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          !(parsed.email || parsed.username)
+        ) {
+          console.warn("Invalid user data detected, clearing cookie");
+          deleteCookieDynamic("autenticator_user");
           setUserAutenticate(null);
           return;
         }
-        
-        setUserAutenticate(prev => {
+
+        setUserAutenticate((prev) => {
           if (JSON.stringify(prev) !== JSON.stringify(parsed)) {
             return parsed;
           }
           return prev;
         });
       } catch (error) {
-        console.warn('Error parsing cookie during sync:', error);
+        console.warn("Error parsing cookie during sync:", error);
         // Limpiar cookie corrupta (dinámico)
-        deleteCookieDynamic('autenticator_user');
+        deleteCookieDynamic("autenticator_user");
         setUserAutenticate(null);
       }
     }, 2000);
@@ -375,30 +402,43 @@ export default function App() {
   useEffect(() => {
     function handleMessage(event) {
       // Opcional: valida el origen para mayor seguridad
-      if (event.origin !== process.env.REACT_APP_CHAT_URL_DEV && 
-          event.origin !== process.env.REACT_APP_CHAT_URL_PROD) return;
+      if (
+        event.origin !== process.env.REACT_APP_CHAT_URL_DEV &&
+        event.origin !== process.env.REACT_APP_CHAT_URL_PROD
+      )
+        return;
 
       if (event.data && event.data.type === "REQUEST_USER") {
         // Responder con el usuario actual
-        const currentUser = userAutenticate || getCookie("autenticator_user") ? 
-          JSON.parse(decodeURIComponent(getCookie("autenticator_user"))) : null;
-        
+        const currentUser =
+          userAutenticate || getCookie("autenticator_user")
+            ? JSON.parse(decodeURIComponent(getCookie("autenticator_user")))
+            : null;
+
         if (currentUser) {
           // console.log("Sending user to chat application:", currentUser);
-          event.source.postMessage({ 
-            type: "USER_RESPONSE", 
-            user: currentUser 
-          }, event.origin);
+          event.source.postMessage(
+            {
+              type: "USER_RESPONSE",
+              user: currentUser,
+            },
+            event.origin
+          );
         } else {
           // console.log("No user found, sending NO_USER response");
-          event.source.postMessage({ 
-            type: "NO_USER" 
-          }, event.origin);
+          event.source.postMessage(
+            {
+              type: "NO_USER",
+            },
+            event.origin
+          );
         }
       } else if (event.data && event.data.user) {
         // Recibir usuario de otra aplicación
         setUserAutenticate(event.data.user);
-        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        const isLocalhost =
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1";
         const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
         document.cookie = `autenticator_user=${encodeURIComponent(
           JSON.stringify(event.data.user)
@@ -418,22 +458,42 @@ export default function App() {
     <UserContext.Provider value={userAutenticate}>
       <Routes>
         {/* Ruta pública: login (también en /login) */}
-        <Route path="/" element={
-          userAutenticate
-            ? <Navigate to="/app" replace />
-            : <Authenticator setUser={setUserAutenticate} />
-        } />
-        <Route path="/login" element={<Authenticator setUser={setUserAutenticate} />} />
-        <Route path="/register" element={<Authenticator setUser={setUserAutenticate} />} />
-        <Route path="/reset_password/:uid/:token" element={<Authenticator setUser={setUserAutenticate} />} />
-        <Route path="/forgot_password" element={<Authenticator setUser={setUserAutenticate} />} />
+        <Route
+          path="/"
+          element={
+            userAutenticate ? (
+              <Navigate to="/app" replace />
+            ) : (
+              <Authenticator setUser={setUserAutenticate} />
+            )
+          }
+        />
+        <Route
+          path="/login"
+          element={<Authenticator setUser={setUserAutenticate} />}
+        />
+        <Route
+          path="/register"
+          element={<Authenticator setUser={setUserAutenticate} />}
+        />
+        <Route
+          path="/reset_password/:uid/:token"
+          element={<Authenticator setUser={setUserAutenticate} />}
+        />
+        <Route
+          path="/forgot_password"
+          element={<Authenticator setUser={setUserAutenticate} />}
+        />
 
         {/* Rutas privadas: todo OwlyManage y subrutas */}
-        <Route path="/app/*" element={
-          <PrivateRoute user={userAutenticate}>
-            <OwlyManage />
-          </PrivateRoute>
-        } />
+        <Route
+          path="/app/*"
+          element={
+            <PrivateRoute user={userAutenticate}>
+              <OwlyManage />
+            </PrivateRoute>
+          }
+        />
 
         {/* Cualquier otra ruta redirige a / */}
         <Route path="*" element={<Navigate to="/" replace />} />

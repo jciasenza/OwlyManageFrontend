@@ -9,6 +9,7 @@ import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import { UserContext } from "../../../UserContext";
 import RoleToolPermissionModal from "./RoleToolPermissionModal/RoleToolPermissionModal";
 import Button from "../../components/Button/Button";
+import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 
 export default function AccessToolsPermissions() {
   const [permissions, setPermissions] = useState([]);
@@ -22,6 +23,9 @@ export default function AccessToolsPermissions() {
   const user = useContext(UserContext);
   const [isRtpModalOpen, setIsRtpModalOpen] = useState(false);
   const [selectedPermission, setSelectedPermission] = useState(null);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchPermissions = useCallback(async (searchQuery = "", integrationQuery = "all") => {
     try {
@@ -100,19 +104,25 @@ export default function AccessToolsPermissions() {
     }
   }, [user, searchParams, fetchPermissions, fetchAllPermissions, fetchIntegrations]);
 
-  const handleDeletePermission = async (permissionId) => {
-    if (!window.confirm("¿Estás seguro de que quieres eliminar este permiso?")) {
-      return;
-    }
+  const handleDeletePermission = (permissionId) => {
+    setPendingDeleteId(permissionId);
+    setIsConfirmOpen(true);
+  };
 
+  const confirmDeletePermission = async () => {
+    if (!pendingDeleteId) return;
     try {
-      await customFetch.delete(`/api/auth/role-tool-permissions/${permissionId}/`, {
+      setDeleting(true);
+      await customFetch.delete(`/api/auth/role-tool-permissions/${pendingDeleteId}/`, {
         headers: { Authorization: `Bearer ${user.access}` }
       });
-      setPermissions(prev => prev.filter(p => p.id !== permissionId));
+      setPermissions(prev => prev.filter(p => p.id !== pendingDeleteId));
+      setIsConfirmOpen(false);
+      setPendingDeleteId(null);
     } catch (error) {
       console.error("Error deleting permission:", error);
-      alert("Error al eliminar el permiso");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -322,7 +332,7 @@ export default function AccessToolsPermissions() {
                               setIsRtpModalOpen(true);
                             }}
                             className="btn-edit"
-                            title="Editar permiso"
+                            title="Edit permission"
                           >
                             <svg
                               className="icon-pencil"
@@ -343,7 +353,7 @@ export default function AccessToolsPermissions() {
                           <button
                             onClick={() => handleDeletePermission(permission.id)}
                             className="btn-delete"
-                            title="Eliminar permiso"
+                            title="Delete permission"
                           >
                             <svg
                               className="w-4 h-4"
@@ -374,10 +384,10 @@ export default function AccessToolsPermissions() {
         <div className="text-center py-8">
           <Shield size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">
-            No se encontraron permisos
+            No permissions found
           </h3>
           <p className="text-gray-600">
-            Intenta ajustar los filtros de búsqueda o añade nuevos permisos.
+            Try adjusting the search filters or add new permissions.
           </p>
         </div>
       )}
@@ -399,6 +409,22 @@ export default function AccessToolsPermissions() {
           fetchAllPermissions();
           setSelectedPermission(null);
         }}
+      />
+
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        isOpen={isConfirmOpen}
+        title="Delete permission"
+        message="Are you sure you want to delete this permission? This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        onConfirm={confirmDeletePermission}
+        onCancel={() => {
+          if (deleting) return;
+          setIsConfirmOpen(false);
+          setPendingDeleteId(null);
+        }}
+        loading={deleting}
       />
     </div>
   );

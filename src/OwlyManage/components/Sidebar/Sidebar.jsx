@@ -5,12 +5,14 @@ import owlyLogo from "../../assets/owly-logo.png";
 import owlyLogoSvg from "../../assets/logo.svg";
 import "./Sidebar.css";
 import navigation from "../../navigation";
-import { X } from "lucide-react";
 import { logoutUser } from '../../../Authn/Authenticator';
+import ButtonClose from "../ButtonClose/ButtonClose";
+import { useTranslation } from "react-i18next";
 
 export default function Sidebar({ isOpen, onClose }) {
   const user = useContext(UserContext);
   const navigate = useNavigate();
+  const { t } = useTranslation('sidebar');
 
   // Puedes ajustar esto según tu implementación real de UserContext
   async function handleLogout() {
@@ -69,10 +71,11 @@ export default function Sidebar({ isOpen, onClose }) {
         style={{ width: 260, maxWidth: 260 }}
       >
         {/* Botón X solo en mobile */}
-        <button
-          className="button-close-sidebar"
+        <ButtonClose
           onClick={onClose}
-          aria-label="Cerrar sidebar"
+          ariaLabel={t('closeAria')}
+          size={28}
+          className="button-close-sidebar"
           style={{
             background: "none",
             border: "none",
@@ -80,16 +83,14 @@ export default function Sidebar({ isOpen, onClose }) {
             color: "#888",
             zIndex: 200,
           }}
-        >
-          <X size={28} />
-        </button>
+        />
         {/* Header */}
         <div className="owly-sidebar-header">
           <div className="owly-sidebar-logo-title">
-            <img src={owlyLogo} alt="Owly Logo" className="owly-sidebar-logo" />
+            <img src={owlyLogo} alt={t('owlyLogoAlt')} className="owly-sidebar-logo" />
             <div>
-              <h1 className="owly-sidebar-title">Owly Platform</h1>
-              <p className="text-sm text-gray-500 no-margin">AI Management</p>
+              <h1 className="owly-sidebar-title">{t('title')}</h1>
+              <p className="text-sm text-gray-500 no-margin">{t('subtitle')}</p>
             </div>
           </div>
         </div>
@@ -106,7 +107,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   onClick={handleLogout}
                 >
                   <item.icon size={20} />
-                  <span className="owly-sidebar-nav-link-text">{item.name}</span>
+                  <span className="owly-sidebar-nav-link-text">{t(item.name)}</span>
                 </button>
               );
             }
@@ -127,13 +128,13 @@ export default function Sidebar({ isOpen, onClose }) {
                 {item.name === "Chat with Owly" ? (
                   <img
                     src={owlyLogoSvg}
-                    alt="Owly Logo"
+                    alt={t('owlyLogoAlt')}
                     style={{ width: 20, height: 20 }}
                   />
                 ) : item.icon ? (
                   <item.icon size={20} />
                 ) : null}
-                <span className="owly-sidebar-nav-link-text">{item.name}</span>
+                <span className="owly-sidebar-nav-link-text">{t(item.name)}</span>
               </NavLink>
             );
           })}
@@ -146,10 +147,10 @@ export default function Sidebar({ isOpen, onClose }) {
           </div>
           <div className="owly-sidebar-user-info">
             <p className="owly-sidebar-user-name">
-              {user && user.username ? user.username : "Invitado"}
+              {user && user.username ? user.username : t('guest')}
             </p>
             <p className="owly-sidebar-user-email">
-              {user && user.email ? user.email : "Sin email"}
+              {user && user.email ? user.email : t('noEmail')}
             </p>
           </div>
 
