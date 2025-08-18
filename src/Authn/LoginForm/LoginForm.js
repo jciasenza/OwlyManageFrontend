@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
 // SSO utilities for dynamic organization detection and URL building
-import { handleSSOCallback, buildSSOUrl, getSSOModeFromUrl } from '../../utils/ssoUtils';
-import OrganizationSelectorModal from '../../components/OrganizationSelectorModal';
+import { handleSSOCallback } from '../../utils/ssoUtils';
 
 export default function LoginForm({
   setUser,
@@ -16,7 +15,6 @@ export default function LoginForm({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [showOrgModal, setShowOrgModal] = useState(false);
   const navigate = useNavigate();
 
   // Verificar callback SSO al cargar el componente
@@ -144,41 +142,6 @@ export default function LoginForm({
   };
   */
 
-  // Función para manejar selección manual de organización
-  const handleOrganizationSelect = (organization) => {
-    try {
-      const mode = getSSOModeFromUrl();
-      const baseUrl = useProd
-        ? process.env.REACT_APP_SSO_BASE_URL_PROD || 'https://backend.owly.aulasneo.com/api/auth/connect/by-origin/'
-        : process.env.REACT_APP_SSO_BASE_URL_DEV || 'http://127.0.0.1:8005/api/auth/connect/by-origin/';
-      
-      // Normalizar URL base
-      let ssoBase = baseUrl.trim();
-      ssoBase = ssoBase.split('#')[0].split('?')[0];
-      if (ssoBase.endsWith('/connect')) ssoBase += '/';
-      if (ssoBase.endsWith('/connect/')) {
-        ssoBase += 'by-origin/';
-      } else if (ssoBase.endsWith('/connect/by-origin')) {
-        ssoBase += '/';
-      }
-
-      const params = new URLSearchParams({
-        organization_id: organization.id,
-        response_mode: mode || 'redirect'
-      });
-
-      const ssoUrl = `${ssoBase}?${params.toString()}`;
-      
-      console.log(`Iniciando SSO para organización: ${organization.name} (ID: ${organization.id})`);
-      console.log(`URL SSO: ${ssoUrl}`);
-      
-      // Redirigir al SSO con organización específica
-      window.location.href = ssoUrl;
-    } catch (err) {
-      setError("Error iniciando SSO con organización seleccionada");
-      console.error("SSO Organization Error:", err);
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -346,39 +309,7 @@ export default function LoginForm({
         </button>
       </form>
       
-      {/* Separador "or" */}
-      <div className="sso-separator">
-        or
-      </div>
-
-      {/* Botones de SSO */}
-      <div className="sso-buttons">
-        {/* Botón automático comentado temporalmente
-        <button 
-          type="button" 
-          className="sso-button"
-          onClick={() => handleSSOLogin('openedx')}
-        >
-          Login with OpenedX (Auto)
-        </button>
-        */}
-        
-        <button 
-          type="button" 
-          className="sso-button"
-          onClick={() => setShowOrgModal(true)}
-        >
-          Login with OpenedX
-        </button>
-      </div>
-
-      {/* Modal de selección de organizaciones */}
-      <OrganizationSelectorModal
-        isOpen={showOrgModal}
-        onClose={() => setShowOrgModal(false)}
-        onSelectOrganization={handleOrganizationSelect}
-        useProd={useProd}
-      />
+      
     </div>
   );
 }
