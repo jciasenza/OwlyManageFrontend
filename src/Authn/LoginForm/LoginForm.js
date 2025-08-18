@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
-// SSO utilities for dynamic organization detection and URL building
-import { handleSSOCallback } from '../../utils/ssoUtils';
+
 
 export default function LoginForm({
   setUser,
@@ -17,130 +16,6 @@ export default function LoginForm({
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  // Verificar callback SSO al cargar el componente
-  useEffect(() => {
-    // console.log('[DEBUG] LoginForm - Checking for SSO callback...');
-    // console.log('[DEBUG] LoginForm - Current URL:', window.location.href);
-    // console.log('[DEBUG] LoginForm - Fragment:', window.location.hash);
-    
-    const ssoCallback = handleSSOCallback();
-    // console.log('[DEBUG] LoginForm - SSO Callback result:', ssoCallback);
-    
-    if (ssoCallback) {
-      if (ssoCallback.success) {
-        // SSO exitoso - completar login automáticamente
-        
-        // Crear objeto de usuario con los tokens SSO y datos reales del backend
-        const userInfo = ssoCallback.userInfo || {};
-        const organizationInfo = ssoCallback.organization || {};
-        const date_joined = userInfo.dateJoined || userInfo.date_joined || null;
-        const userObj = {
-          // Tokens en el nivel raíz (como espera el sistema)
-          access: ssoCallback.accessToken,
-          refresh: ssoCallback.refreshToken,
-          
-          // Datos de usuario en el nivel raíz (compatibilidad con sistema existente)
-          id: userInfo.userId,
-          username: userInfo.username || 'SSO User',
-          email: userInfo.email || 'sso@user.com',
-          name: userInfo.name || userInfo.username || 'SSO User',
-          is_staff: userInfo.isStaff || false,
-          is_superuser: userInfo.isSuperuser || false,
-          is_active: userInfo.isActive !== false,
-          level: userInfo.level ?? null,
-          date_joined,
-          
-          // Información de organización
-          organization: organizationInfo || {
-            id: null,
-            name: 'Unknown Organization',
-            slug: 'unknown'
-          },
-          organization_id: organizationInfo?.id || null,
-          
-          // Metadatos SSO
-          provider: ssoCallback.provider || 'openedx',
-          message: ssoCallback.message || 'Login successful.',
-          timestamp: ssoCallback.timestamp || new Date().toISOString(),
-          
-          // Mantener estructura anidada para compatibilidad futura
-          user: {
-            id: userInfo.userId,
-            username: userInfo.username || 'SSO User',
-            email: userInfo.email || 'sso@user.com',
-            name: userInfo.name || userInfo.username || 'SSO User',
-            is_staff: userInfo.isStaff || false,
-            is_superuser: userInfo.isSuperuser || false,
-            is_active: userInfo.isActive !== false,
-            level: userInfo.level ?? null,
-            date_joined,
-            organization: organizationInfo || {
-              id: null,
-              name: 'Unknown Organization',
-              slug: 'unknown'
-            },
-            organization_id: organizationInfo?.id || null,
-          }
-        };
-        
-        // Guardar tokens en cookies
-        setUserCookie(userObj);
-        
-        // Actualizar estado del usuario
-        setUser(userObj);
-        
-        // Completar autenticación y redirigir
-        if (onAuthenticated && typeof onAuthenticated === 'function') {
-          try {
-            onAuthenticated(userObj);
-            // console.log('[DEBUG] LoginForm - onAuthenticated callback executed successfully');
-          } catch (err) {
-            console.error('[ERROR] LoginForm - Error in onAuthenticated callback:', err);
-          }
-        }
-        
-        // Redirigir al dashboard
-        navigate("/app", { replace: true });
-        
-        // Limpiar parámetros de URL
-        window.history.replaceState({}, document.title, window.location.pathname);
-        return;
-      } else {
-        // Error en SSO
-        setError(`Error SSO: ${ssoCallback.error}`);
-      }
-    }
-    
-    // Verificar errores de SSO en query params
-    const urlParams = new URLSearchParams(window.location.search);
-    const ssoError = urlParams.get('sso_error');
-    const provider = urlParams.get('provider');
-    
-    if (ssoError) {
-      setError(`Error SSO (${provider}): ${decodeURIComponent(ssoError)}`);
-      // Limpiar los parámetros de error de la URL
-      const newUrl = window.location.pathname;
-      window.history.replaceState(null, null, newUrl);
-    }
-  }, [navigate, onAuthenticated, setUser]);
-
-  // Función para manejar el login con SSO (modo automático por origin) - Comentada temporalmente
-  /*
-  const handleSSOLogin = (provider = 'openedx') => {
-    try {
-      // Elegir modo según la URL actual: si hay ?redirect=..., usar redirect_client
-      const mode = getSSOModeFromUrl();
-      // Construir URL SSO dinámicamente usando origin y response_mode
-      const ssoUrl = buildSSOUrl(useProd, mode);
-      
-      // Redirigir al SSO
-      window.location.href = ssoUrl;
-    } catch (err) {
-      setError("Error iniciando SSO");
-      console.error("SSO Error:", err);
-    }
-  };
-  */
 
 
   const handleSubmit = async (e) => {
@@ -308,7 +183,6 @@ export default function LoginForm({
           Login
         </button>
       </form>
-      
       
     </div>
   );
