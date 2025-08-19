@@ -5,6 +5,7 @@ import OwlyManage from "./OwlyManage/OwlyManage";
 import Authenticator from "./Authn/Authenticator";
 import PrivateRoute from "./PrivateRoute";
 import { initializeAutoSSO, triggerAutoSSO, getEdxUserInfo } from "./context/cookieUtils";
+import { handleSSOCallback } from "./utils/ssoUtils";
 
 function getCookie(name) {
   const value = `; ${document.cookie}`;
@@ -197,83 +198,54 @@ export default function App() {
 
   // Función para manejar los datos SSO del fragment de la URL
   useEffect(() => {
-    const handleSSOCallback = () => {
-      // Verificar errores de SSO en query params
-      const urlParams = new URLSearchParams(window.location.search);
-      const ssoError = urlParams.get("sso_error");
-      const provider = urlParams.get("provider");
+    const processSSOCallback = () => {
+      try {
+        const ssoResult = handleSSOCallback();
+        
+        if (ssoResult && ssoResult.success) {
+          console.log('[DEBUG] SSO Callback successful:', ssoResult);
+          
+          // Convertir estructura de ssoUtils a formato esperado por App.js
+          const ssoUserData = {
+            username: ssoResult.userInfo.username,
+            email: ssoResult.userInfo.email,
+            name: ssoResult.userInfo.name,
+            access: ssoResult.accessToken,
+            refresh: ssoResult.refreshToken,
+            is_staff: ssoResult.userInfo.isStaff,
+            provider: ssoResult.provider,
+            timestamp: ssoResult.timestamp,
+            organization_id: ssoResult.organization?.id || null,
+            organization: ssoResult.organization,
+          };
 
-      if (ssoError) {
-        console.error(`SSO Error from ${provider}:`, ssoError);
-        // Aquí podrías mostrar un mensaje de error al usuario
-        // Por ejemplo, usando un estado de error global o notificación
-        return;
-      }
+          // Guardar en cookie y establecer el usuario
+          const isLocalhost =
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1";
+          const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+          document.cookie = `autenticator_user=${encodeURIComponent(
+            JSON.stringify(ssoUserData)
+          )};${domain}path=/;secure;SameSite=None`;
+          setUserAutenticate(ssoUserData);
 
-      // Manejar datos SSO del fragment
-      const fragment = window.location.hash.substring(1); // Quita el #
-      if (fragment) {
-        try {
-          const params = new URLSearchParams(fragment);
-          const accessToken = params.get("access_token");
-          const refreshToken = params.get("refresh_token");
-          const email = params.get("email");
-          const username = params.get("username");
-          const name = params.get("name");
-          const isStaff = params.get("is_staff") === "true";
-          const ssoProvider = params.get("provider");
-
-          // Si tenemos los datos necesarios del SSO
-          if (accessToken && email && username) {
-            // Intenta obtener organization_id y organization del fragmento SSO
-            const organization_id = params.get("organization_id");
-            let organization = null;
-            try {
-              organization = params.get("organization")
-                ? JSON.parse(params.get("organization"))
-                : null;
-            } catch {
-              organization = null;
-            }
-            const ssoUserData = {
-              username: username,
-              email: email,
-              name: name,
-              access: accessToken,
-              refresh: refreshToken,
-              is_staff: isStaff,
-              provider: ssoProvider,
-              timestamp: params.get("timestamp"),
-              organization_id:
-                organization_id || (organization && organization.id) || null,
-              organization: organization,
-            };
-
-            // Guardar en cookie y establecer el usuario
-            const isLocalhost =
-              window.location.hostname === "localhost" ||
-              window.location.hostname === "127.0.0.1";
-            const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
-            document.cookie = `autenticator_user=${encodeURIComponent(
-              JSON.stringify(ssoUserData)
-            )};${domain}path=/;secure;SameSite=None`;
-            setUserAutenticate(ssoUserData);
-
-            // Limpiar el fragment de la URL
-            window.history.replaceState(
-              null,
-              null,
-              window.location.pathname + window.location.search
-            );
-          }
-        } catch (error) {
-          console.error("Error procesando callback SSO:", error);
+          // Limpiar el fragment de la URL
+          window.history.replaceState(
+            null,
+            null,
+            window.location.pathname + window.location.search
+          );
+        } else if (ssoResult && !ssoResult.success) {
+          console.error('SSO Error:', ssoResult.error);
+          // Aquí podrías mostrar un mensaje de error al usuario
         }
+      } catch (error) {
+        console.error("Error procesando callback SSO:", error);
       }
     };
 
     // Ejecutar al cargar la página
-    handleSSOCallback();
+    processSSOCallback();
   }, []);
 
   // Listener adicional para BroadcastChannel (comunicación cross-tab)
@@ -374,7 +346,7 @@ export default function App() {
     initializeAutoSSO();
   }, []);
 
-  // Listen for SSO success events
+  // Listen for SSO success events and cross-frame SSO triggers
   useEffect(() => {
     const handleSSOSuccess = (event) => {
       const userData = event.detail?.user;
@@ -383,12 +355,36 @@ export default function App() {
       }
     };
 
+    const handleCrossFrameSSO = (event) => {
+      // Escuchar eventos de SSO desde owly-frontend
+      if (event.data?.type === 'owly-trigger-sso' || event.data?.type === 'trigger-sso-login') {
+        console.log('[Owly Manage] Received SSO trigger from parent frame');
+        
+        // Importar dinámicamente initiateSSOLogin para evitar dependencia permanente
+        import('./utils/ssoUtils').then(({ initiateSSOLogin }) => {
+          try {
+            const useProd = event.data?.useProd !== false; // Default true
+            initiateSSOLogin(useProd);
+          } catch (err) {
+            console.error('[Owly Manage] SSO trigger failed:', err);
+          }
+        }).catch(err => {
+          console.error('[Owly Manage] Failed to load SSO utils:', err);
+        });
+      }
+    };
+
+    // Event listeners para SSO success
     window.addEventListener('owly-edx-sso-success', handleSSOSuccess);
     window.addEventListener('sso-authenticated', handleSSOSuccess);
+    
+    // PostMessage listener para triggers cross-frame
+    window.addEventListener('message', handleCrossFrameSSO);
 
     return () => {
       window.removeEventListener('owly-edx-sso-success', handleSSOSuccess);
       window.removeEventListener('sso-authenticated', handleSSOSuccess);
+      window.removeEventListener('message', handleCrossFrameSSO);
     };
   }, []);
 
