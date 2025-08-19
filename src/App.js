@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import OwlyManage from "./OwlyManage/OwlyManage";
 import Authenticator from "./Authn/Authenticator";
 import PrivateRoute from "./PrivateRoute";
+import { initializeAutoSSO, triggerAutoSSO, getEdxUserInfo } from "./context/cookieUtils";
 
 function getCookie(name) {
   const value = `; ${document.cookie}`;
