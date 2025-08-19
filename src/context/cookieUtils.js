@@ -225,7 +225,7 @@ function buildSSOUrl(responseMode = 'redirect') {
   const isProduction = window.location.hostname.includes('owly.aulasneo.com');
   const baseUrl = isProduction 
     ? 'https://backend.owly.aulasneo.com'
-    : 'https://backend.owly.aulasneo.com'; // Same for both environments
+    : 'http://127.0.0.1:8005'; // Usar localhost para desarrollo
     
   // Backend unificado espera 'origin' (p. ej. https://apps.campus.aulasneo.com)
   const params = new URLSearchParams({
@@ -233,8 +233,8 @@ function buildSSOUrl(responseMode = 'redirect') {
     origin: window.location.origin,
   });
 
-  // Endpoint estándar sin "/by-origin" según normalización del backend
-  return `${baseUrl}/api/auth/connect/?${params.toString()}`;
+  // Usar endpoint correcto /by-origin/ según configuración del backend
+  return `${baseUrl}/api/auth/connect/by-origin/?${params.toString()}`;
 }
 
 /**
@@ -384,6 +384,42 @@ function triggerSSOInIframe(isManualLogin = false) {
 function parseSSOFragment(fragment) {
   try {
     const params = new URLSearchParams(fragment.substring(1));
+    
+    // Usar la nueva estructura de datos del backend (access, refresh, user object)
+    const access = params.get('access');
+    const refresh = params.get('refresh');
+    const message = params.get('message');
+    const userJson = params.get('user');
+    const organizationJson = params.get('organization');
+    
+    if (access && message && userJson) {
+      // Parsear objeto user desde JSON
+      const user = JSON.parse(decodeURIComponent(userJson));
+      const organization = organizationJson ? JSON.parse(decodeURIComponent(organizationJson)) : null;
+      
+      return {
+        access,
+        refresh,
+        message,
+        user,
+        organization,
+        // Mantener compatibilidad con estructura anterior
+        access_token: access,
+        refresh_token: refresh,
+        email: user.email,
+        username: user.username,
+        name: user.name,
+        user_id: user.id,
+        is_staff: user.is_staff,
+        is_superuser: user.is_superuser,
+        is_active: user.is_active,
+        level: user.level,
+        date_joined: user.date_joined,
+        success: true
+      };
+    }
+    
+    // Fallback para estructura legacy
     const accessToken = params.get('access_token');
     const refreshToken = params.get('refresh_token');
     const email = params.get('email');
@@ -394,6 +430,8 @@ function parseSSOFragment(fragment) {
       return {
         access: accessToken,
         refresh: refreshToken,
+        access_token: accessToken,
+        refresh_token: refreshToken,
         email,
         username,
         name,
