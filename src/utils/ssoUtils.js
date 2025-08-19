@@ -33,7 +33,7 @@ export const buildSSOUrl = (useProd = true, responseMode = 'redirect') => {
     throw new Error('SSO base URL no configurada en variables de entorno');
   }
 
-  // Normalizar para apuntar SIEMPRE a /api/auth/connect/by-origin/
+  // Normalizar base para apuntar a /api/auth/connect/ (sin '/by-origin')
   // Casos soportados en variables:
   //  - https://backend/.../api/auth/connect/
   //  - https://backend/.../api/auth/connect
@@ -44,11 +44,11 @@ export const buildSSOUrl = (useProd = true, responseMode = 'redirect') => {
   baseUrl = baseUrl.split('#')[0].split('?')[0];
 
   if (baseUrl.endsWith('/connect')) baseUrl += '/';
-  if (baseUrl.endsWith('/connect/')) {
-    baseUrl += 'by-origin/';
-  } else if (baseUrl.endsWith('/connect/by-origin')) {
-    baseUrl += '/';
+  // Remover '/by-origin' si estuviera presente por configuración legacy
+  if (baseUrl.includes('/connect/by-origin')) {
+    baseUrl = baseUrl.replace('/connect/by-origin', '/connect');
   }
+  if (!baseUrl.endsWith('/')) baseUrl += '/';
 
   const origin = window.location.origin;
   const params = new URLSearchParams({
