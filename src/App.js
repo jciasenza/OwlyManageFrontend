@@ -92,6 +92,10 @@ if (typeof window !== "undefined") {
     deleteCookieDynamic,
     deleteClientCookies,
     getDomainCandidates,
+    getCookie,
+    initializeAutoSSO,
+    triggerAutoSSO,
+    getEdxUserInfo,
   });
 }
 
@@ -362,6 +366,29 @@ export default function App() {
         window.parent.postMessage({ type: "REQUEST_USER" }, "*");
       }
     }, 500);
+  }, []);
+
+  // Initialize SSO auto-login functionality
+  useEffect(() => {
+    initializeAutoSSO();
+  }, []);
+
+  // Listen for SSO success events
+  useEffect(() => {
+    const handleSSOSuccess = (event) => {
+      const userData = event.detail?.user;
+      if (userData) {
+        setUserAutenticate(userData);
+      }
+    };
+
+    window.addEventListener('owly-edx-sso-success', handleSSOSuccess);
+    window.addEventListener('sso-authenticated', handleSSOSuccess);
+
+    return () => {
+      window.removeEventListener('owly-edx-sso-success', handleSSOSuccess);
+      window.removeEventListener('sso-authenticated', handleSSOSuccess);
+    };
   }, []);
 
   // Sincroniza el contexto con la cookie cada 2 segundos
