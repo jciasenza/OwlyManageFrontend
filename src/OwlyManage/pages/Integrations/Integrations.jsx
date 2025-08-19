@@ -5,8 +5,10 @@ import IntegrationModal from "./IntegrationModal/IntegrationModal";
 import { Search, Database, GraduationCap, Plus } from "lucide-react";
 import customFetch from "../../../helpers/axios";
 import Button from "../../components/Button/Button";
+import { useTranslation } from "react-i18next";
 
 export default function Integrations() {
+  const { t } = useTranslation('integrations');
   const [showConfigureModal, setShowConfigureModal] = useState(false);
   const [integrationToConfigure, setIntegrationToConfigure] = useState(null);
   const [isSavingConfig, setIsSavingConfig] = useState(false);
@@ -175,7 +177,7 @@ export default function Integrations() {
     }
   };
 
-  if (loading) return <div>Loading integrations...</div>;
+  if (loading) return <div>{t('page.loading')}</div>;
 
   // Filtrar integraciones del backend según búsqueda y categoría
   const safeIntegrations = Array.isArray(integrations) ? integrations : [];
@@ -202,9 +204,9 @@ export default function Integrations() {
       {/* Page Header */}
       <div className="integrations-header">
         <div>
-          <h1 className="integrations-title">Integrations</h1>
+          <h1 className="integrations-title">{t('page.title')}</h1>
           <p className="integrations-subtitle">
-            Connect Owly with your existing systems and platforms
+            {t('page.subtitle')}
           </p>
         </div>
 
@@ -215,7 +217,7 @@ export default function Integrations() {
           }}
           leftIcon={<Plus size={16} />}
         >
-          New Integration
+          {t('page.buttonNew')}
         </Button>
       </div>
 
@@ -232,10 +234,10 @@ export default function Integrations() {
           >
             <div>
               <h3 className="integrations-title integrations-integration-list-title">
-                All Platforms
+                {t('page.listTitle')}
               </h3>
               <p className="integrations-subtitle">
-                Manage all your platform connections
+                {t('page.listSubtitle')}
               </p>
             </div>
           </div>
@@ -243,7 +245,7 @@ export default function Integrations() {
             <div className="integrations-searchbar-input-wrapper">
               <Search className="integrations-searchbar-icon" size={16} />
               <input
-                placeholder="Search integrations..."
+                placeholder={t('page.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="integrations-searchbar-input"
@@ -270,18 +272,18 @@ export default function Integrations() {
                     <div className="integrations-integration-title">
                       {(
                         (integration.integration && typeof integration.integration === 'object' && (integration.integration.display_name || integration.integration.name)) ||
-                        integration.display_name || integration.name || integration.integration_name || 'Untitled'
+                        integration.display_name || integration.name || integration.integration_name || t('page.untitled')
                       )}
                     </div>
                     <div className="integrations-integration-type">
                       {(
                         (integration.integration && typeof integration.integration === 'object' && (integration.integration.name || integration.integration.integration_name)) ||
-                        integration.integration_name || integration.name || 'Not specified'
+                        integration.integration_name || integration.name || t('page.notSpecified')
                       )}
                     </div>
                   </div>
                   <div className="integrations-integration-desc">
-                    Last modified:{" "}
+                    {t('page.lastModified')}{" "}
                     {integration.modified
                       ? new Date(integration.modified).toLocaleDateString()
                       : "-"}
@@ -293,7 +295,7 @@ export default function Integrations() {
                     size="lm"
                     onClick={() => handleConfigureIntegration(integration)}
                   >
-                    Configure
+                    {t('page.configure')}
                   </Button>
                 </div>
               </div>
@@ -304,12 +306,12 @@ export default function Integrations() {
             <div className="integrations-empty-state">
               <Database size={48} className="integrations-empty-state-icon" />
               <div className="integrations-empty-state-title">
-                No integrations found
+                {t('page.emptyTitle')}
               </div>
               <div className="integrations-empty-state-desc">
                 {searchTerm
-                  ? "Try adjusting your search or filter criteria."
-                  : "No integrations available."}
+                  ? t('page.emptyDescWithQuery')
+                  : t('page.emptyDescNoQuery')}
               </div>
             </div>
           )}

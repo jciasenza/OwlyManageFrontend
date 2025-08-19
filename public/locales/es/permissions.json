@@ -1,0 +1,85 @@
+{
+  "page": {
+    "title": "Permisos de Herramientas",
+    "subtitle": "Administra permisos de herramientas por rol e integración",
+    "buttonNew": "Nuevo permiso",
+    "sectionTitle": "Permisos",
+    "searchPlaceholder": "Buscar...",
+    "filterAllIntegrations": "Todas las integraciones",
+    "loading": "Cargando permisos...",
+    "error": "Error al cargar los permisos",
+    "emptyTitle": "No se encontraron permisos",
+    "emptyDesc": "Intenta ajustar los filtros de búsqueda o agrega nuevos permisos.",
+    "table": {
+      "name": "Nombre",
+      "displayName": "Nombre para mostrar",
+      "integration": "Integración",
+      "tools": "Herramientas",
+      "created": "Fecha de creación",
+      "actions": "Acciones",
+      "toolsCount": "{{count}} herramientas"
+    },
+    "stats": {
+      "totalPermissions": "Permisos totales",
+      "integrations": "Integraciones",
+      "totalTools": "Herramientas totales"
+    },
+    "actions": {
+      "editTitle": "Editar permiso",
+      "deleteTitle": "Eliminar permiso"
+    },
+    "confirm": {
+      "deleteTitle": "Eliminar permiso",
+      "deleteMessage": "¿Seguro que deseas eliminar este permiso? Esta acción no se puede deshacer.",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar"
+    }
+  },
+  "modal": {
+    "loadingTitle": "Cargando permiso...",
+    "loadingDetails": "Cargando detalles del permiso...",
+    "closeAria": "Cerrar",
+    "createTitle": "Crear permiso",
+    "editTitle": "Editar permiso",
+    "fields": {
+      "integration": "Integración *",
+      "integrationLabel": "Integración",
+      "integrationPlaceholder": "Selecciona una integración",
+      "name": "Nombre *",
+      "namePlaceholder": "p. ej., admin, viewer",
+      "displayName": "Nombre para mostrar *",
+      "displayNamePlaceholder": "p. ej., Rol Admin",
+      "organization": "Organización",
+      "tools": "Herramientas *",
+      "noToolsForIntegration": "No se encontraron herramientas para esta integración.",
+      "selectIntegrationFirst": "Selecciona una integración primero."
+    },
+    "buttons": {
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "update": "Actualizar",
+      "updating": "Actualizando...",
+      "delete": "Eliminar"
+    },
+    "errors": {
+      "authMissing": "Token de autenticación no disponible. Inicia sesión nuevamente.",
+      "authFailed": "Autenticación fallida. Inicia sesión nuevamente.",
+      "loadFailed": "Error al cargar los detalles del permiso.",
+      "general": "Ocurrió un error. Inténtalo nuevamente.",
+      "deleteFailed": "No se pudo eliminar el permiso.",
+      "validation": {
+        "integration": "La integración es obligatoria",
+        "name": "El nombre es obligatorio",
+        "displayName": "El nombre para mostrar es obligatorio",
+        "tools": "Selecciona al menos una herramienta"
+      }
+    },
+    "confirm": {
+      "deleteTitle": "Eliminar permiso",
+      "deleteMessage": "¿Seguro que deseas eliminar este permiso? Esta acción no se puede deshacer.",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "page": {
+    "title": "Access Tools Permissions",
+    "subtitle": "Manage permissions for tools by role and integration",
+    "buttonNew": "New Permission",
+    "sectionTitle": "Permissions",
+    "searchPlaceholder": "Search...",
+    "filterAllIntegrations": "All Integrations",
+    "loading": "Loading permissions...",
+    "error": "Failed to load permissions",
+    "emptyTitle": "No permissions found",
+    "emptyDesc": "Try adjusting the search filters or add new permissions.",
+    "table": {
+      "name": "Name",
+      "displayName": "Display Name",
+      "integration": "Integration",
+      "tools": "Tools",
+      "created": "Creation Date",
+      "actions": "Actions",
+      "toolsCount": "{{count}} tools"
+    },
+    "stats": {
+      "totalPermissions": "Total Permissions",
+      "integrations": "Integrations",
+      "totalTools": "Total Tools"
+    },
+    "actions": {
+      "editTitle": "Edit permission",
+      "deleteTitle": "Delete permission"
+    },
+    "confirm": {
+      "deleteTitle": "Delete permission",
+      "deleteMessage": "Are you sure you want to delete this permission? This action cannot be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    }
+  },
+  "modal": {
+    "loadingTitle": "Loading Permission...",
+    "loadingDetails": "Loading permission details...",
+    "closeAria": "Close",
+    "createTitle": "Create Permission",
+    "editTitle": "Edit Permission",
+    "fields": {
+      "integration": "Integration *",
+      "integrationLabel": "Integration",
+      "integrationPlaceholder": "Select integration",
+      "name": "Name *",
+      "namePlaceholder": "e.g., admin, viewer",
+      "displayName": "Display Name *",
+      "displayNamePlaceholder": "e.g., Admin Role",
+      "organization": "Organization",
+      "tools": "Tools *",
+      "noToolsForIntegration": "No tools found for this integration.",
+      "selectIntegrationFirst": "Please select an integration first."
+    },
+    "buttons": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "update": "Update",
+      "updating": "Updating...",
+      "delete": "Delete"
+    },
+    "errors": {
+      "authMissing": "Authentication token not available. Please login again.",
+      "authFailed": "Authentication failed. Please login again.",
+      "loadFailed": "Failed to load permission details.",
+      "general": "An error occurred. Please try again.",
+      "deleteFailed": "Failed to delete permission.",
+      "validation": {
+        "integration": "Integration is required",
+        "name": "Name is required",
+        "displayName": "Display name is required",
+        "tools": "Select at least one tool"
+      }
+    },
+    "confirm": {
+      "deleteTitle": "Delete permission",
+      "deleteMessage": "Are you sure you want to delete this permission? This action cannot be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    }
+  }
+}

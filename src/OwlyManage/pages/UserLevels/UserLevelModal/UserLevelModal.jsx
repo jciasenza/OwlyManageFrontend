@@ -5,8 +5,10 @@ import { UserContext } from "../../../../UserContext";
 import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
 import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
 import ButtonSave from "../../../components/ButtonSave/ButtonSave";
+import { useTranslation } from "react-i18next";
 
 export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelete }) {
+  const { t } = useTranslation('userLevels');
   const userCtx = useContext(UserContext);
   const currentUserOrganization = userCtx?.organization || userCtx?.user?.organization_id || userCtx?.organization_id;
   
@@ -59,23 +61,23 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
     const newErrors = {};
 
     if (!formData.code.trim()) {
-      newErrors.code = "Code is required";
+      newErrors.code = t('modal.errors.codeRequired');
     } else if (formData.code.length > 20) {
-      newErrors.code = "Code must be 20 characters or less";
+      newErrors.code = t('modal.errors.codeMax');
     }
 
     if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
+      newErrors.name = t('modal.errors.nameRequired');
     } else if (formData.name.length > 50) {
-      newErrors.name = "Name must be 50 characters or less";
+      newErrors.name = t('modal.errors.nameMax');
     }
 
     if (!formData.token_limit.trim()) {
-      newErrors.token_limit = "Token limit is required";
+      newErrors.token_limit = t('modal.errors.tokenRequired');
     } else {
       const tokenLimit = parseInt(formData.token_limit);
       if (isNaN(tokenLimit) || tokenLimit <= 0) {
-        newErrors.token_limit = "Token limit must be a positive number";
+        newErrors.token_limit = t('modal.errors.tokenPositive');
       }
     }
 
@@ -105,16 +107,21 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
       // Handle API errors
       if (error.response?.data) {
         const apiErrors = {};
-        Object.keys(error.response.data).forEach(key => {
-          if (Array.isArray(error.response.data[key])) {
-            apiErrors[key] = error.response.data[key][0];
-          } else {
-            apiErrors[key] = error.response.data[key];
+        Object.keys(error.response.data).forEach((key) => {
+          const val = error.response.data[key];
+          if (Array.isArray(val)) {
+            apiErrors[key] = val[0];
+          } else if (typeof val === 'string') {
+            apiErrors[key] = val;
+          } else if (val && typeof val === 'object') {
+            apiErrors[key] = JSON.stringify(val);
           }
         });
         setErrors(apiErrors);
       } else {
-        setErrors({ general: "An error occurred. Please try again." });
+        setErrors({
+          general: t('modal.errors.general')
+        });
       }
     } finally {
       setIsLoading(false);
@@ -129,7 +136,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
       await onDelete(level.id);
       onClose();
     } catch (error) {
-      setErrors({ general: "Failed to delete level. It may be in use by users." });
+      setErrors({ general: t('modal.errors.delete') });
     } finally {
       setIsLoading(false);
       setShowDeleteConfirm(false);
@@ -151,13 +158,14 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
           <div className="user-level-modal-title-section">
             <Star className="user-level-modal-icon" size={20} />
             <h2 className="user-level-modal-title">
-              {level ? "Edit User Level" : "Create New User Level"}
+              {level ? t('modal.titleEdit') : t('modal.titleCreate')}
             </h2>
           </div>
           <button
             onClick={handleClose}
             className="user-level-modal-close-btn"
             disabled={isLoading}
+            aria-label={t('modal.aria.close')}
           >
             <X size={20} />
           </button>
@@ -172,7 +180,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
 
           <div className="user-level-modal-field">
             <label htmlFor="code" className="user-level-modal-label">
-              Code *
+              {t('modal.fields.code')} *
             </label>
             <input
               type="text"
@@ -181,7 +189,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
               value={formData.code}
               onChange={handleInputChange}
               className={`user-level-modal-input ${errors.code ? "error" : ""}`}
-              placeholder="e.g., level_1, basic, premium"
+              placeholder={t('modal.fields.codePlaceholder')}
               disabled={isLoading}
               maxLength={20}
             />
@@ -192,7 +200,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
 
           <div className="user-level-modal-field">
             <label htmlFor="name" className="user-level-modal-label">
-              Name *
+              {t('modal.fields.name')} *
             </label>
             <input
               type="text"
@@ -201,7 +209,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
               value={formData.name}
               onChange={handleInputChange}
               className={`user-level-modal-input ${errors.name ? "error" : ""}`}
-              placeholder="e.g., Basic Level, Premium Level"
+              placeholder={t('modal.fields.namePlaceholder')}
               disabled={isLoading}
               maxLength={50}
             />
@@ -212,7 +220,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
 
           <div className="user-level-modal-field">
             <label htmlFor="organization" className="user-level-modal-label">
-              Organization
+              {t('modal.fields.organization')}
             </label>
             <input
               type="text"
@@ -226,7 +234,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
 
           <div className="user-level-modal-field">
             <label htmlFor="token_limit" className="user-level-modal-label">
-              Token Limit (per month) *
+              {t('modal.fields.tokenLimit')} *
             </label>
             <input
               type="number"
@@ -235,7 +243,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
               value={formData.token_limit}
               onChange={handleInputChange}
               className={`user-level-modal-input ${errors.token_limit ? "error" : ""}`}
-              placeholder="e.g., 1000, 5000, 10000"
+              placeholder={t('modal.fields.tokenPlaceholder')}
               disabled={isLoading}
               min="1"
             />
@@ -249,10 +257,8 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
               <ButtonDelete
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={isLoading}
-                ariaLabel="Delete user level"
-              >
-                Delete
-              </ButtonDelete>
+                ariaLabel={t('modal.aria.deleteLevel')}
+              />
             )}
             
             <div className="user-level-modal-actions-right">
@@ -271,10 +277,9 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
         {showDeleteConfirm && (
           <div className="user-level-confirm-overlay">
             <div className="user-level-confirm-modal">
-              <h3 className="user-level-confirm-title">Delete User Level</h3>
+              <h3 className="user-level-confirm-title">{t('modal.delete.title')}</h3>
               <p className="user-level-confirm-message">
-                Are you sure you want to delete "{level?.name}"? This action cannot be undone.
-                Users with this level may be affected.
+                {t('modal.delete.message', { name: level?.name })}
               </p>
               <div className="user-level-confirm-actions">
                 <ButtonCancel
@@ -284,9 +289,9 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
                 <ButtonDelete
                   onClick={handleDelete}
                   disabled={isLoading}
-                  ariaLabel="Confirm delete user level"
+                  ariaLabel={t('modal.aria.confirmDeleteLevel')}
                 >
-                  {isLoading ? "Deleting..." : "Delete"}
+                  {isLoading ? t('modal.delete.deleting') : t('common:buttons.delete')}
                 </ButtonDelete>
               </div>
             </div>

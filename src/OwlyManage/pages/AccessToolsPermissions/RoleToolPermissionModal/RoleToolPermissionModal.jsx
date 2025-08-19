@@ -10,6 +10,7 @@ import ButtonSave from "../../../components/ButtonSave/ButtonSave";
 import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
 import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
+import { useTranslation } from "react-i18next";
 
 export default function RoleToolPermissionModal({
   isOpen,
@@ -19,6 +20,7 @@ export default function RoleToolPermissionModal({
   onDeleted,
   integrations = [],
 }) {
+  const { t } = useTranslation('permissions');
   const user = useContext(UserContext);
 
   // Try multiple ways to get the access token
@@ -118,7 +120,7 @@ export default function RoleToolPermissionModal({
       try {
         if (!accessToken) {
           setErrors({
-            general: "Authentication token not available. Please login again.",
+            general: t('modal.errors.authMissing'),
           });
           return;
         }
@@ -169,15 +171,15 @@ export default function RoleToolPermissionModal({
       } catch (e) {
         console.error("Failed to fetch permission details", e);
         if (e.response?.status === 401) {
-          setErrors({ general: "Authentication failed. Please login again." });
+          setErrors({ general: t('modal.errors.authFailed') });
         } else {
-          setErrors({ general: "Failed to load permission details." });
+          setErrors({ general: t('modal.errors.loadFailed') });
         }
       } finally {
         setIsLoading(false);
       }
     },
-    [accessToken]
+    [accessToken, t]
   );
 
   useEffect(() => {
@@ -230,10 +232,8 @@ export default function RoleToolPermissionModal({
     if (
       formData.integration &&
       formData.integration !== "" &&
-      formData.integration !== "Select integration" &&
       (typeof formData.integration === "number" ||
-        (typeof formData.integration === "string" &&
-          formData.integration !== ""))
+        (typeof formData.integration === "string" && formData.integration !== ""))
     ) {
       // Only clear tools if user manually changes integration in CREATE mode
       // In EDIT mode, preserve the loaded tools
@@ -276,12 +276,12 @@ export default function RoleToolPermissionModal({
   const validateForm = () => {
     const newErrors = {};
     if (!formData.integration)
-      newErrors.integration = "Integration is required";
-    if (!formData.name.trim()) newErrors.name = "Name is required";
+      newErrors.integration = t('modal.errors.validation.integration');
+    if (!formData.name.trim()) newErrors.name = t('modal.errors.validation.name');
     if (!formData.display_name.trim())
-      newErrors.display_name = "Display name is required";
+      newErrors.display_name = t('modal.errors.validation.displayName');
     if (!formData.tools || formData.tools.length === 0)
-      newErrors.tools = "Select at least one tool";
+      newErrors.tools = t('modal.errors.validation.tools');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -330,7 +330,7 @@ export default function RoleToolPermissionModal({
         });
         setErrors(apiErrors);
       } else {
-        setErrors({ general: "An error occurred. Please try again." });
+        setErrors({ general: t('modal.errors.general') });
       }
     } finally {
       setIsLoading(false);
@@ -348,7 +348,7 @@ export default function RoleToolPermissionModal({
       onDeleted?.(permission.id);
       onClose();
     } catch (e) {
-      setErrors({ general: "Failed to delete permission." });
+      setErrors({ general: t('modal.errors.deleteFailed') });
     } finally {
       setIsLoading(false);
       setShowDeleteConfirm(false);
@@ -369,12 +369,12 @@ export default function RoleToolPermissionModal({
           <div className="rtp-modal-header">
             <div className="rtp-modal-title-section">
               <Shield className="rtp-modal-icon" size={20} />
-              <h2 className="rtp-modal-title">Loading Permission...</h2>
+              <h2 className="rtp-modal-title">{t('modal.loadingTitle')}</h2>
             </div>
             <ButtonClose
               onClick={handleClose}
               className="rtp-close-btn"
-              ariaLabel="Close"
+              ariaLabel={t('modal.closeAria')}
               size={20}
             />
           </div>
@@ -382,7 +382,7 @@ export default function RoleToolPermissionModal({
             className="rtp-form"
             style={{ textAlign: "center", padding: "2rem" }}
           >
-            <div>Loading permission details...</div>
+            <div>{t('modal.loadingDetails')}</div>
           </div>
         </div>
       </div>
@@ -396,13 +396,13 @@ export default function RoleToolPermissionModal({
           <div className="rtp-modal-title-section">
             <Shield className="rtp-modal-icon" size={20} />
             <h2 className="rtp-modal-title">
-              {permission ? "Edit Permission" : "Create Permission"}
+              {permission ? t('modal.editTitle') : t('modal.createTitle')}
             </h2>
           </div>
           <ButtonClose
             onClick={handleClose}
             className="rtp-close-btn"
-            ariaLabel="Close"
+            ariaLabel={t('modal.closeAria')}
             size={20}
             disabled={isLoading}
           />
@@ -415,13 +415,13 @@ export default function RoleToolPermissionModal({
 
           <div className="rtp-field">
             <label htmlFor="integration" className="rtp-label">
-              Integration *
+              {t('modal.fields.integration')}
             </label>
             <Combobox
               className="combobox-full"
               value={formData.integration}
               options={[
-                { value: "", label: "Select integration" },
+                { value: "", label: t('modal.fields.integrationPlaceholder') },
                 ...integrationOptions,
               ]}
               onChange={(val) => {
@@ -433,8 +433,8 @@ export default function RoleToolPermissionModal({
                   setInitialLoad(true);
                 }
               }}
-              label="Integration"
-              placeholder="Select integration"
+              label={t('modal.fields.integrationLabel')}
+              placeholder={t('modal.fields.integrationPlaceholder')}
               disabled={isLoading}
               buttonClass={`rtp-input ${errors.integration ? "error" : ""}`}
             />
@@ -445,7 +445,7 @@ export default function RoleToolPermissionModal({
 
           <div className="rtp-field">
             <label htmlFor="name" className="rtp-label">
-              Name *
+              {t('modal.fields.name')}
             </label>
             <input
               type="text"
@@ -454,7 +454,7 @@ export default function RoleToolPermissionModal({
               value={formData.name}
               onChange={handleInputChange}
               className={`rtp-input ${errors.name ? "error" : ""}`}
-              placeholder="e.g., admin, viewer"
+              placeholder={t('modal.fields.namePlaceholder')}
               disabled={isLoading}
               maxLength={50}
             />
@@ -463,7 +463,7 @@ export default function RoleToolPermissionModal({
 
           <div className="rtp-field">
             <label htmlFor="display_name" className="rtp-label">
-              Display Name *
+              {t('modal.fields.displayName')}
             </label>
             <input
               type="text"
@@ -472,7 +472,7 @@ export default function RoleToolPermissionModal({
               value={formData.display_name}
               onChange={handleInputChange}
               className={`rtp-input ${errors.display_name ? "error" : ""}`}
-              placeholder="e.g., Admin Role"
+              placeholder={t('modal.fields.displayNamePlaceholder')}
               disabled={isLoading}
               maxLength={100}
             />
@@ -483,7 +483,7 @@ export default function RoleToolPermissionModal({
 
           <div className="rtp-field">
             <label htmlFor="organization" className="rtp-label">
-              Organization
+              {t('modal.fields.organization')}
             </label>
             <input
               type="text"
@@ -500,7 +500,7 @@ export default function RoleToolPermissionModal({
           </div>
 
           <div className="rtp-field">
-            <label className="rtp-label">Tools *</label>
+            <label className="rtp-label">{t('modal.fields.tools')}</label>
             <div className="rtp-tools-list">
               {toolsOptions.length > 0 ? (
                 toolsOptions.map((opt) => (
@@ -518,8 +518,8 @@ export default function RoleToolPermissionModal({
               ) : (
                 <div className="rtp-muted">
                   {formData.integration
-                    ? "No tools found for this integration."
-                    : "Please select an integration first."}
+                    ? t('modal.fields.noToolsForIntegration')
+                    : t('modal.fields.selectIntegrationFirst')}
                 </div>
               )}
             </div>
@@ -552,10 +552,10 @@ export default function RoleToolPermissionModal({
 
         <ConfirmModal
           isOpen={showDeleteConfirm}
-          title="Delete permission"
-          message="Are you sure you want to delete this permission? This action cannot be undone."
-          confirmText="Delete"
-          cancelText="Cancel"
+          title={t('modal.confirm.deleteTitle')}
+          message={t('modal.confirm.deleteMessage')}
+          confirmText={t('modal.confirm.confirm')}
+          cancelText={t('modal.confirm.cancel')}
           onConfirm={handleDelete}
           onCancel={() => setShowDeleteConfirm(false)}
           loading={isLoading}

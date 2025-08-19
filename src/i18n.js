@@ -10,10 +10,11 @@ i18n
   .init({
     fallbackLng: 'en',
     supportedLngs: ['en', 'es'],
-    ns: ['header', 'sidebar', 'dashboard'],
+    ns: ['header', 'sidebar', 'dashboard', 'integrations', 'permissions', 'common', 'userLevels'],
     defaultNS: 'header',
     load: 'languageOnly',
-    debug: process.env.NODE_ENV === 'development',
+    // Disable i18next debug logs by default. Enable only if REACT_APP_I18N_DEBUG=true
+    debug: process.env.REACT_APP_I18N_DEBUG === 'true',
     interpolation: { escapeValue: false },
     backend: {
       loadPath: '/locales/{{lng}}/{{ns}}.json',

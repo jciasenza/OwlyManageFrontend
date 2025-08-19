@@ -1,0 +1,10 @@
+{
+  "buttons": {
+    "save": "Save",
+    "saving": "Saving...",
+    "update": "Update",
+    "updating": "Updating...",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  }
+}

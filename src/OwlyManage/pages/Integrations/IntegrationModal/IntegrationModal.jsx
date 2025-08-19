@@ -8,6 +8,7 @@ import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
 import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
 import ButtonSave from "../../../components/ButtonSave/ButtonSave";
 import { Plug } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function IntegrationModal({
   isOpen,
@@ -21,6 +22,7 @@ export default function IntegrationModal({
   onDelete = null,
   isDeleting = false,
 }) {
+  const { t } = useTranslation('integrations');
   const [formData, setFormData] = useState({
     is_active: true,
     base_url: "",
@@ -176,13 +178,13 @@ export default function IntegrationModal({
 
   const validateConfigFields = () => {
     const errors = {};
-    if (!formData.base_url) errors.base_url = ["Este campo es requerido."];
-    if (!formData.secret_key) errors.secret_key = ["Este campo es requerido."];
-    if (!formData.client_id) errors.client_id = ["Este campo es requerido."];
+    if (!formData.base_url) errors.base_url = [t('modal.errors.required')];
+    if (!formData.secret_key) errors.secret_key = [t('modal.errors.required')];
+    if (!formData.client_id) errors.client_id = [t('modal.errors.required')];
     if (!formData.callback_url)
-      errors.callback_url = ["Este campo es requerido."];
+      errors.callback_url = [t('modal.errors.required')];
     if (mode === "add" && !formData.platform)
-      errors.platform = ["Este campo es requerido."];
+      errors.platform = [t('modal.errors.required')];
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -215,7 +217,7 @@ export default function IntegrationModal({
       
       // Si no se pudieron procesar los errores del backend, mostrar error genérico
       if (Object.keys(backendErrors).length === 0) {
-        backendErrors.general = ['An error occurred. Please try again.'];
+        backendErrors.general = [t('modal.errors.general')];
       }
       
       setFieldErrors(backendErrors);
@@ -238,7 +240,7 @@ export default function IntegrationModal({
           } catch (e) {
             setFieldErrors((prev) => ({
               ...prev,
-              other_urls: ["Invalid JSON. Please provide a valid JSON object (e.g. {\"url1\": \"https://...\"})."],
+              other_urls: [t('modal.errors.invalidJson')],
             }));
             return;
           }
@@ -277,17 +279,17 @@ export default function IntegrationModal({
           <div className="integration-modal-title-section">
             <Plug size={20} aria-hidden="true" stroke="var(--primary)" />
             <div className="integration-modal-title">
-              {mode === "add" ? "Add Integration" : `Configure Integration`}
+              {mode === "add" ? t('modal.titleAdd') : t('modal.titleConfigure')}
             </div>
           </div>
-          <ButtonClose onClick={onClose} ariaLabel="Close"/>
+          <ButtonClose onClick={onClose} ariaLabel={t('modal.closeAria')}/>
         </div>
         <form onSubmit={handleSubmit} className="integration-modal-form">
           {/* Platform field en modo configure - en la parte superior */}
           {mode === "configure" && (
             <div className="integration-modal-field">
               <label style={{ fontWeight: "bold" }}>
-                Integration: {configData?.integration?.name || "It doesn't have any integration"}
+                {t('modal.integrationLabel', { name: (configData?.integration?.name || t('modal.integrationNoName')) })}
               </label>
             </div>
           )}
@@ -296,17 +298,17 @@ export default function IntegrationModal({
           {mode === "add" && (
             <>
               <div className="integration-modal-field">
-                <label>Platform</label>
+                <label>{t('modal.platformLabel')}</label>
                 {loadingPlatforms ? (
                   <div className="integration-modal-input">
-                    Cargando plataformas...
+                    {t('modal.platformLoading')}
                   </div>
                 ) : (
                   <Combobox
                     value={formData.platform}
                     onChange={(value) => handleChange("platform", value)}
                     options={platformList}
-                    label="Seleccionar plataforma"
+                    label={t('modal.platformSelect')}
                     className={[
                       "combobox-full",
                       fieldErrors.platform ? "integration-modal-input-error" : ""
@@ -325,7 +327,7 @@ export default function IntegrationModal({
 
           {/* Config fields (siempre en ambos modos) */}
           <div className="integration-modal-field">
-            <label>Base URL</label>
+            <label>{t('modal.fields.baseUrl')}</label>
             <input
               type="text"
               value={formData.base_url}
@@ -334,7 +336,7 @@ export default function IntegrationModal({
                 fieldErrors.base_url ? " integration-modal-input-error" : ""
               }`}
               required
-              placeholder="http://www.example.com"
+              placeholder={t('modal.fields.baseUrlPlaceholder')}
             />
             {fieldErrors.base_url && (
               <div className="integration-modal-error">
@@ -343,7 +345,7 @@ export default function IntegrationModal({
             )}
           </div>
           <div className="integration-modal-field">
-            <label>Secret Key</label>
+            <label>{t('modal.fields.secretKey')}</label>
             <input
               type="text"
               value={formData.secret_key}
@@ -358,7 +360,7 @@ export default function IntegrationModal({
             )}
           </div>
           <div className="integration-modal-field">
-            <label>Client ID</label>
+            <label>{t('modal.fields.clientId')}</label>
             <input
               type="text"
               value={formData.client_id}
@@ -373,7 +375,7 @@ export default function IntegrationModal({
             )}
           </div>
           <div className="integration-modal-field">
-            <label>Callback URL</label>
+            <label>{t('modal.fields.callbackUrl')}</label>
             <input
               type="text"
               value={formData.callback_url}
@@ -382,7 +384,7 @@ export default function IntegrationModal({
                 fieldErrors.callback_url ? " integration-modal-input-error" : ""
               }`}
               required
-              placeholder="http://www.example.com/callback"
+              placeholder={t('modal.fields.callbackUrlPlaceholder')}
             />
             {fieldErrors.callback_url && (
               <div className="integration-modal-error">
@@ -391,12 +393,12 @@ export default function IntegrationModal({
             )}
           </div>
           <div className="integration-modal-field">
-            <label>Others URL (JSON)</label>
+            <label>{t('modal.fields.otherUrls')}</label>
             <textarea
               value={formData.other_urls}
               onChange={(e) => handleChange("other_urls", e.target.value)}
               className="integration-modal-input"
-              placeholder='{"url1": "https://example.com/api1", "url2": "https://example.com/api2"}'
+              placeholder={t('modal.fields.otherUrlsPlaceholder')}
               rows={5}
               style={{ fontFamily: "monospace", resize: "vertical" }}
             />
@@ -406,9 +408,9 @@ export default function IntegrationModal({
               <ButtonDelete
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={isSaving || isDeleting}
-                ariaLabel="Delete integration"
+                ariaLabel={t('modal.delete.ariaLabel')}
               >
-                Delete
+                {t('modal.delete.button')}
               </ButtonDelete>
             )}
             <div className="integration-modal-actions-right">
@@ -425,14 +427,14 @@ export default function IntegrationModal({
         {showDeleteConfirm && (
           <div className="integration-delete-overlay" role="dialog" aria-modal="true">
             <div className="integration-delete-dialog">
-              <h3 className="integration-delete-title">Delete integration</h3>
+              <h3 className="integration-delete-title">{t('modal.delete.title')}</h3>
               <p className="integration-delete-message">
-                Are you sure you want to delete this integration? This action cannot be undone.
+                {t('modal.delete.message')}
               </p>
               <div className="integration-delete-actions">
                 <ButtonCancel onClick={() => setShowDeleteConfirm(false)} disabled={isDeleting} />
                 <ButtonDelete onClick={handleConfirmDelete} disabled={isDeleting}>
-                  {isDeleting ? "Deleting..." : "Delete"}
+                  {isDeleting ? t('modal.delete.progress') : t('modal.delete.button')}
                 </ButtonDelete>
               </div>
             </div>

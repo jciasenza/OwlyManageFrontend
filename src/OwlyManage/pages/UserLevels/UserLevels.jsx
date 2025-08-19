@@ -9,8 +9,10 @@ import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import "../../components/UserStatCard/UserStatCard.css";
 import { UserContext } from "../../../UserContext";
 import Button from "../../components/Button/Button";
+import { useTranslation } from "react-i18next";
 
 export default function UserLevels() {
+  const { t } = useTranslation('userLevels');
   const [levels, setLevels] = useState([]);
   const [loading, setLoading] = useState(true);
   const user = useContext(UserContext);
@@ -154,9 +156,9 @@ export default function UserLevels() {
       {/* Page Header */}
       <div className="user-levels-header">
         <div>
-          <h1 className="user-levels-title">User Levels</h1>
+          <h1 className="user-levels-title">{t('page.title')}</h1>
           <p className="user-levels-subtitle">
-            Manage user levels and token limits
+            {t('page.subtitle')}
           </p>
         </div>
         <Button
@@ -167,32 +169,32 @@ export default function UserLevels() {
           }}
           leftIcon={<Plus size={16} />}
         >
-          New Level
+          {t('page.buttonNew')}
         </Button>
       </div>
 
       {/* Stats Cards */}
       <div className="user-levels-stats">
         <UserStatCard
-          label="Total Levels"
+          label={t('page.stats.totalLevels')}
           value={levels.length}
           Icon={Star}
           iconColor="#039bff"
         />
         <UserStatCard
-          label="Total Users"
+          label={t('page.stats.totalUsers')}
           value={totalUsers}
           Icon={Users}
           iconColor="#15803d"
         />
         <UserStatCard
-          label="Avg Token Limit"
+          label={t('page.stats.avgTokenLimit')}
           value={avgTokenLimit.toLocaleString()}
           Icon={TrendingUp}
           iconColor="#f59e42"
         />
         <UserStatCard
-          label="Active Levels"
+          label={t('page.stats.activeLevels')}
           value={levels.filter(l => (l.users_count || 0) > 0).length}
           Icon={Settings}
           iconColor="#6366f1"
@@ -203,7 +205,7 @@ export default function UserLevels() {
       <div className="user-levels-table-section">
         <div className="user-levels-table-header">
           <div className="text-2xl font-semibold leading-none tracking-tight">
-            Levels
+            {t('page.sectionTitle')}
           </div>
 
           <div className="user-levels-searchbar">
@@ -211,7 +213,7 @@ export default function UserLevels() {
               <Search className="user-levels-searchbar-icon p-2" size={12} />
               <input
                 type="text"
-                placeholder="Search levels..."
+                placeholder={t('page.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="user-levels-filter-select px-10"
@@ -222,10 +224,10 @@ export default function UserLevels() {
               value={tokenFilter}
               onChange={setTokenFilter}
               options={[
-                { value: "all", label: "All Token Limits" },
-                { value: "low", label: "Low (≤ 1K)" },
-                { value: "medium", label: "Medium (1K-5K)" },
-                { value: "high", label: "High (> 5K)" },
+                { value: "all", label: t('page.filterAllToken') },
+                { value: "low", label: t('page.filterLow') },
+                { value: "medium", label: t('page.filterMedium') },
+                { value: "high", label: t('page.filterHigh') },
               ]}
               buttonClass="user-levels-filter-select"
             />
@@ -239,12 +241,12 @@ export default function UserLevels() {
               <table className="user-table">
                 <thead className="table-horizontal-lines">
                   <tr>
-                    <th>Level</th>
-                    <th>Code</th>
-                    <th>Token Limit</th>
-                    <th>Users Count</th>
-                    <th>Created</th>
-                    <th>Actions</th>
+                    <th>{t('page.table.level')}</th>
+                    <th>{t('page.table.code')}</th>
+                    <th>{t('page.table.tokenLimit')}</th>
+                    <th>{t('page.table.usersCount')}</th>
+                    <th>{t('page.table.created')}</th>
+                    <th>{t('page.table.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -282,13 +284,13 @@ export default function UserLevels() {
                           className={`badge ${getTokenLimitBadgeClass(level.token_limit)}`}
                           style={{ fontWeight: 600 }}
                         >
-                          {level.token_limit.toLocaleString()} / mes
+                          {level.token_limit.toLocaleString()} {t('modal.badges.perMonth')}
                         </span>
                       </td>
 
                       <td>
                         <span className="th-waffle-flags">
-                          {level.users_count || 0} users
+                          {level.users_count || 0} {t('modal.badges.users')}
                         </span>
                       </td>
 
@@ -303,7 +305,7 @@ export default function UserLevels() {
                           <button
                             onClick={() => handleEditLevel(level)}
                             className="btn-edit"
-                            title="Edit level"
+                            title={t('modal.titleEdit')}
                           >
                             <svg
                               className="icon-pencil"

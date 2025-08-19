@@ -10,8 +10,10 @@ import { UserContext } from "../../../UserContext";
 import RoleToolPermissionModal from "./RoleToolPermissionModal/RoleToolPermissionModal";
 import Button from "../../components/Button/Button";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
+import { useTranslation } from "react-i18next";
 
 export default function AccessToolsPermissions() {
+  const { t } = useTranslation('permissions');
   const [permissions, setPermissions] = useState([]);
   const [allPermissions, setAllPermissions] = useState([]); // Para estadísticas totales
   const [integrations, setIntegrations] = useState([]);
@@ -51,12 +53,12 @@ export default function AccessToolsPermissions() {
       setPermissions(normalized.results || []);
     } catch (error) {
       console.error("Failed to fetch permissions:", error);
-      setError("Error al cargar los permisos");
+      setError(t('page.error'));
       setPermissions([]);
     } finally {
       setLoading(false);
     }
-  }, [user.access]);
+  }, [user.access, t]);
 
   const fetchAllPermissions = useCallback(async () => {
     try {
@@ -159,7 +161,7 @@ export default function AccessToolsPermissions() {
 
   // Generar opciones del dropdown de integración usando todas las integraciones disponibles
   const integrationOptions = [
-    { value: "all", label: "All Integrations" },
+    { value: "all", label: t('page.filterAllIntegrations') },
     ...integrations.map((integration) => ({
       value: integration.id ?? integration.value ?? integration.pk ?? integration.name,
       label: integration.display_name || integration.name || String(integration.id)
@@ -178,7 +180,7 @@ export default function AccessToolsPermissions() {
     return (
       <div className="access-tools-root">
         <div className="flex justify-center items-center h-64">
-          <div className="text-lg">Cargando permisos...</div>
+          <div className="text-lg">{t('page.loading')}</div>
         </div>
       </div>
     );
@@ -199,9 +201,9 @@ export default function AccessToolsPermissions() {
       {/* Page Header */}
       <div className="access-tools-header">
         <div>
-          <h1 className="access-tools-title">Access Tools Permissions</h1>
+          <h1 className="access-tools-title">{t('page.title')}</h1>
           <p className="access-tools-subtitle">
-            Manage permissions for tools by role and integration
+            {t('page.subtitle')}
           </p>
         </div>
         <Button
@@ -212,26 +214,26 @@ export default function AccessToolsPermissions() {
           }}
           leftIcon={<Plus size={16} />}
         >
-          New Permission
+          {t('page.buttonNew')}
         </Button>
       </div>
 
       {/* Stats Cards */}
       <div className="access-tools-stats grid grid-cols-1 md:grid-cols-3 gap-4">
         <UserStatCard
-          label="Total Permissions"
+          label={t('page.stats.totalPermissions')}
           value={allPermissions.length}
           Icon={Shield}
           iconColor="#039bff"
         />
         <UserStatCard
-          label="Integrations"
+          label={t('page.stats.integrations')}
           value={new Set(allPermissions.map(p => p.integration_name)).size}
           Icon={Settings}
           iconColor="#15803d"
         />
         <UserStatCard
-          label="Total Tools"
+          label={t('page.stats.totalTools')}
           value={allPermissions.reduce((sum, p) => sum + (p.tools_count || 0), 0)}
           Icon={Wrench}
           iconColor="#f59e42"
@@ -242,7 +244,7 @@ export default function AccessToolsPermissions() {
       <div className="access-tools-table-section">
         <div className="access-tools-table-header">
           <div className="text-2xl font-semibold leading-none tracking-tight">
-            Permissions
+            {t('page.sectionTitle')}
           </div>
 
           <div className="access-tools-searchbar">
@@ -250,7 +252,7 @@ export default function AccessToolsPermissions() {
               <Search className="access-tools-searchbar-icon" size={16} />
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder={t('page.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className="access-tools-filter-select"
@@ -273,12 +275,12 @@ export default function AccessToolsPermissions() {
               <table className="access-tools-table">
                 <thead className="table-horizontal-lines">
                   <tr>
-                    <th>Name</th>
-                    <th>Display Name</th>
-                    <th>Integration</th>
-                    <th>Tools</th>
-                    <th>Creation Date</th>
-                    <th>Actions</th>
+                    <th>{t('page.table.name')}</th>
+                    <th>{t('page.table.displayName')}</th>
+                    <th>{t('page.table.integration')}</th>
+                    <th>{t('page.table.tools')}</th>
+                    <th>{t('page.table.created')}</th>
+                    <th>{t('page.table.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -313,7 +315,7 @@ export default function AccessToolsPermissions() {
                         <div className="flex items-center space-x-2">
                           <Wrench size={14} className="text-gray-500" />
                           <span className="access-tools-tools-count">
-                            {permission.tools_count || 0} tools
+                            {t('page.table.toolsCount', { count: permission.tools_count || 0 })}
                           </span>
                         </div>
                       </td>
@@ -332,7 +334,7 @@ export default function AccessToolsPermissions() {
                               setIsRtpModalOpen(true);
                             }}
                             className="btn-edit"
-                            title="Edit permission"
+                            title={t('page.actions.editTitle')}
                           >
                             <svg
                               className="icon-pencil"
@@ -353,7 +355,7 @@ export default function AccessToolsPermissions() {
                           <button
                             onClick={() => handleDeletePermission(permission.id)}
                             className="btn-delete"
-                            title="Delete permission"
+                            title={t('page.actions.deleteTitle')}
                           >
                             <svg
                               className="w-4 h-4"
@@ -384,10 +386,10 @@ export default function AccessToolsPermissions() {
         <div className="text-center py-8">
           <Shield size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">
-            No permissions found
+            {t('page.emptyTitle')}
           </h3>
           <p className="text-gray-600">
-            Try adjusting the search filters or add new permissions.
+            {t('page.emptyDesc')}
           </p>
         </div>
       )}
@@ -414,10 +416,10 @@ export default function AccessToolsPermissions() {
       {/* Confirm Delete Modal */}
       <ConfirmModal
         isOpen={isConfirmOpen}
-        title="Delete permission"
-        message="Are you sure you want to delete this permission? This action cannot be undone."
-        confirmText="Delete"
-        cancelText="Cancel"
+        title={t('page.confirm.deleteTitle')}
+        message={t('page.confirm.deleteMessage')}
+        confirmText={t('page.confirm.confirm')}
+        cancelText={t('page.confirm.cancel')}
         onConfirm={confirmDeletePermission}
         onCancel={() => {
           if (deleting) return;

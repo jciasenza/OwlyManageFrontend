@@ -1,0 +1,10 @@
+{
+  "buttons": {
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "update": "Actualizar",
+    "updating": "Actualizando...",
+    "cancel": "Cancelar",
+    "delete": "Eliminar"
+  }
+}

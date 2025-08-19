@@ -1,0 +1,58 @@
+{
+  "page": {
+    "title": "Integraciones",
+    "subtitle": "Conecta Owly con tus sistemas y plataformas existentes",
+    "buttonNew": "Nueva integración",
+    "listTitle": "Todas las plataformas",
+    "listSubtitle": "Administra todas tus conexiones de plataforma",
+    "searchPlaceholder": "Buscar integraciones...",
+    "loading": "Cargando integraciones...",
+    "emptyTitle": "No se encontraron integraciones",
+    "emptyDescNoQuery": "No hay integraciones disponibles.",
+    "emptyDescWithQuery": "Intenta ajustar tu búsqueda o criterios de filtro.",
+    "lastModified": "Última modificación:",
+    "untitled": "Sin título",
+    "notSpecified": "No especificado",
+    "configure": "Configurar"
+  },
+  "modal": {
+    "titleAdd": "Agregar integración",
+    "titleConfigure": "Configurar integración",
+    "closeAria": "Cerrar",
+    "platformLabel": "Plataforma",
+    "platformLoading": "Cargando plataformas...",
+    "platformSelect": "Seleccionar plataforma",
+    "platformRequired": "Este campo es requerido.",
+    "integrationLabel": "Integración: {{name}}",
+    "integrationNoName": "No tiene integración",
+    "fields": {
+      "baseUrl": "URL base",
+      "baseUrlPlaceholder": "http://www.ejemplo.com",
+      "secretKey": "Clave secreta",
+      "clientId": "ID de cliente",
+      "callbackUrl": "URL de callback",
+      "callbackUrlPlaceholder": "http://www.ejemplo.com/callback",
+      "otherUrls": "Otras URLs (JSON)",
+      "otherUrlsPlaceholder": "{\"url1\": \"https://ejemplo.com/api1\", \"url2\": \"https://ejemplo.com/api2\"}"
+    },
+    "errors": {
+      "required": "Este campo es requerido.",
+      "invalidJson": "JSON inválido. Proporciona un objeto JSON válido (p. ej. {\"url1\": \"https://...\"}).",
+      "general": "Ocurrió un error. Inténtalo nuevamente."
+    },
+    "delete": {
+      "ariaLabel": "Eliminar integración",
+      "button": "Eliminar",
+      "title": "Eliminar integración",
+      "message": "¿Seguro que deseas eliminar esta integración? Esta acción no se puede deshacer.",
+      "progress": "Eliminando..."
+    },
+    "actions": {
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "update": "Actualizar",
+      "updating": "Actualizando..."
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "page": {
+    "title": "Integrations",
+    "subtitle": "Connect Owly with your existing systems and platforms",
+    "buttonNew": "New Integration",
+    "listTitle": "All Platforms",
+    "listSubtitle": "Manage all your platform connections",
+    "searchPlaceholder": "Search integrations...",
+    "loading": "Loading integrations...",
+    "emptyTitle": "No integrations found",
+    "emptyDescNoQuery": "No integrations available.",
+    "emptyDescWithQuery": "Try adjusting your search or filter criteria.",
+    "lastModified": "Last modified:",
+    "untitled": "Untitled",
+    "notSpecified": "Not specified",
+    "configure": "Configure"
+  },
+  "modal": {
+    "titleAdd": "Add Integration",
+    "titleConfigure": "Configure Integration",
+    "closeAria": "Close",
+    "platformLabel": "Platform",
+    "platformLoading": "Loading platforms...",
+    "platformSelect": "Select platform",
+    "platformRequired": "This field is required.",
+    "integrationLabel": "Integration: {{name}}",
+    "integrationNoName": "It doesn't have any integration",
+    "fields": {
+      "baseUrl": "Base URL",
+      "baseUrlPlaceholder": "http://www.example.com",
+      "secretKey": "Secret Key",
+      "clientId": "Client ID",
+      "callbackUrl": "Callback URL",
+      "callbackUrlPlaceholder": "http://www.example.com/callback",
+      "otherUrls": "Others URL (JSON)",
+      "otherUrlsPlaceholder": "{\"url1\": \"https://example.com/api1\", \"url2\": \"https://example.com/api2\"}"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "invalidJson": "Invalid JSON. Please provide a valid JSON object (e.g. {\"url1\": \"https://...\"}).",
+      "general": "An error occurred. Please try again."
+    },
+    "delete": {
+      "ariaLabel": "Delete integration",
+      "button": "Delete",
+      "title": "Delete integration",
+      "message": "Are you sure you want to delete this integration? This action cannot be undone.",
+      "progress": "Deleting..."
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "update": "Update",
+      "updating": "Updating..."
+    }
+  }
+}

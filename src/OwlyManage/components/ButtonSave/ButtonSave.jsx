@@ -1,10 +1,11 @@
 import React from "react";
 import "../ButtonDelete/ButtonDelete.css";
 import { Save } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function ButtonSave({
   onClick,
-  ariaLabel = "Save",
+  ariaLabel,
   disabled = false,
   className = "",
   type = "button",
@@ -14,12 +15,16 @@ export default function ButtonSave({
   withIcon = true,
   iconSize = 20,
 }) {
-  const label = isLoading ? "Saving..." : isEdit ? "Update" : "Save";
+  const { t } = useTranslation('common');
+  const computedLabel = isLoading
+    ? (isEdit ? t('buttons.updating') : t('buttons.saving'))
+    : (isEdit ? t('buttons.update') : t('buttons.save'));
+  const computedAria = ariaLabel ?? computedLabel;
   return (
     <button
       type={type}
       onClick={onClick}
-      aria-label={ariaLabel}
+      aria-label={computedAria}
       disabled={disabled}
       className={(
         `user-modal-btn user-modal-btn-primary ` +
@@ -28,7 +33,7 @@ export default function ButtonSave({
       ).trim()}
       style={style}
     >
-      {withIcon && <Save size={iconSize} aria-hidden="true" />} {label}
+      {withIcon && <Save size={iconSize} aria-hidden="true" />} {computedLabel}
     </button>
   );
 }

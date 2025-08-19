@@ -1,0 +1,66 @@
+{
+  "page": {
+    "title": "Niveles de Usuario",
+    "subtitle": "Gestiona niveles de usuario y límites de tokens",
+    "buttonNew": "Nuevo Nivel",
+    "sectionTitle": "Niveles",
+    "searchPlaceholder": "Buscar niveles...",
+    "filterAllToken": "Todos los límites de tokens",
+    "filterLow": "Bajo (≤ 1K)",
+    "filterMedium": "Medio (1K-5K)",
+    "filterHigh": "Alto (> 5K)",
+    "table": {
+      "level": "Nivel",
+      "code": "Código",
+      "tokenLimit": "Límite de tokens",
+      "usersCount": "Usuarios",
+      "created": "Creado",
+      "actions": "Acciones"
+    },
+    "emptyTitle": "No se encontraron niveles",
+    "emptyDesc": "Intenta ajustar tus filtros de búsqueda o crea un nuevo nivel.",
+    "stats": {
+      "totalLevels": "Niveles totales",
+      "totalUsers": "Usuarios totales",
+      "avgTokenLimit": "Límite de tokens promedio",
+      "activeLevels": "Niveles activos"
+    }
+  },
+  "modal": {
+    "titleCreate": "Crear nuevo nivel de usuario",
+    "titleEdit": "Editar nivel de usuario",
+    "fields": {
+      "code": "Código",
+      "name": "Nombre",
+      "organization": "Organización",
+      "tokenLimit": "Límite de tokens (por mes)",
+      "codePlaceholder": "ej., level_1, basic, premium",
+      "namePlaceholder": "ej., Nivel Básico, Nivel Premium",
+      "tokenPlaceholder": "ej., 1000, 5000, 10000"
+    },
+    "errors": {
+      "general": "Ocurrió un error. Inténtalo de nuevo.",
+      "delete": "No se pudo eliminar el nivel. Puede estar en uso por usuarios.",
+      "codeRequired": "El código es obligatorio",
+      "codeMax": "El código debe tener 20 caracteres o menos",
+      "nameRequired": "El nombre es obligatorio",
+      "nameMax": "El nombre debe tener 50 caracteres o menos",
+      "tokenRequired": "El límite de tokens es obligatorio",
+      "tokenPositive": "El límite de tokens debe ser un número positivo"
+    },
+    "delete": {
+      "title": "Eliminar nivel de usuario",
+      "message": "¿Seguro que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer. Los usuarios con este nivel pueden verse afectados.",
+      "deleting": "Eliminando..."
+    },
+    "aria": {
+      "close": "Cerrar",
+      "deleteLevel": "Eliminar nivel de usuario",
+      "confirmDeleteLevel": "Confirmar eliminación de nivel de usuario"
+    },
+    "badges": {
+      "perMonth": "/ mes",
+      "users": "usuarios"
+    }
+  }
+}

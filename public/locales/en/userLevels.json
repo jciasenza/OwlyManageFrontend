@@ -1,0 +1,66 @@
+{
+  "page": {
+    "title": "User Levels",
+    "subtitle": "Manage user levels and token limits",
+    "buttonNew": "New Level",
+    "sectionTitle": "Levels",
+    "searchPlaceholder": "Search levels...",
+    "filterAllToken": "All Token Limits",
+    "filterLow": "Low (≤ 1K)",
+    "filterMedium": "Medium (1K-5K)",
+    "filterHigh": "High (> 5K)",
+    "table": {
+      "level": "Level",
+      "code": "Code",
+      "tokenLimit": "Token Limit",
+      "usersCount": "Users Count",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "emptyTitle": "No levels found",
+    "emptyDesc": "Try adjusting your search filters or create a new level.",
+    "stats": {
+      "totalLevels": "Total Levels",
+      "totalUsers": "Total Users",
+      "avgTokenLimit": "Avg Token Limit",
+      "activeLevels": "Active Levels"
+    }
+  },
+  "modal": {
+    "titleCreate": "Create New User Level",
+    "titleEdit": "Edit User Level",
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "organization": "Organization",
+      "tokenLimit": "Token Limit (per month)",
+      "codePlaceholder": "e.g., level_1, basic, premium",
+      "namePlaceholder": "e.g., Basic Level, Premium Level",
+      "tokenPlaceholder": "e.g., 1000, 5000, 10000"
+    },
+    "errors": {
+      "general": "An error occurred. Please try again.",
+      "delete": "Failed to delete level. It may be in use by users.",
+      "codeRequired": "Code is required",
+      "codeMax": "Code must be 20 characters or less",
+      "nameRequired": "Name is required",
+      "nameMax": "Name must be 50 characters or less",
+      "tokenRequired": "Token limit is required",
+      "tokenPositive": "Token limit must be a positive number"
+    },
+    "delete": {
+      "title": "Delete User Level",
+      "message": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone. Users with this level may be affected.",
+      "deleting": "Deleting..."
+    },
+    "aria": {
+      "close": "Close",
+      "deleteLevel": "Delete user level",
+      "confirmDeleteLevel": "Confirm delete user level"
+    },
+    "badges": {
+      "perMonth": "/ month",
+      "users": "users"
+    }
+  }
+}
