@@ -82,8 +82,8 @@ export const initiateSSOLogin = async (useProd = true, responseMode = 'redirect'
     // Construir URL SSO dinámicamente usando origin y response_mode indicado
     const ssoUrl = buildSSOUrl(useProd, responseMode);
     
-    console.log(`Iniciando SSO via origin: ${window.location.origin}`);
-    console.log(`URL SSO: ${ssoUrl}`);
+    // console.log(`Iniciando SSO via origin: ${window.location.origin}`);
+    // console.log(`URL SSO: ${ssoUrl}`);
     
     // Redirigir al SSO
     window.location.href = ssoUrl;
@@ -120,7 +120,7 @@ export const handleSSOCallback = () => {
     }
     
     if (accessToken) {
-      console.log('[DEBUG] handleSSOCallback - Access token found, parsing user data...');
+      // console.log('[DEBUG] handleSSOCallback - Access token found, parsing user data...');
       
       // Parsear datos JSON del usuario y organización del backend
       let userInfo = {};
@@ -138,7 +138,7 @@ export const handleSSOCallback = () => {
         if (orgJsonString) {
           const decodedOrgJson = decodeURIComponent(orgJsonString);
           organizationInfo = JSON.parse(decodedOrgJson);
-          console.log('[DEBUG] handleSSOCallback - Parsed organization info:', organizationInfo);
+          // console.log('[DEBUG] handleSSOCallback - Parsed organization info:', organizationInfo);
         }
       } catch (parseError) {
         console.error('[ERROR] handleSSOCallback - Error parsing JSON data:', parseError);
@@ -169,8 +169,8 @@ export const handleSSOCallback = () => {
         isActive: userInfo.is_active !== false
       };
       
-      console.log('[DEBUG] handleSSOCallback - Final user info:', finalUserInfo);
-      console.log('[DEBUG] handleSSOCallback - Organization info:', organizationInfo);
+      // console.log('[DEBUG] handleSSOCallback - Final user info:', finalUserInfo);
+      // console.log('[DEBUG] handleSSOCallback - Organization info:', organizationInfo);
       
       return {
         success: true,

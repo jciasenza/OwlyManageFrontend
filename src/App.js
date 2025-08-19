@@ -203,7 +203,7 @@ export default function App() {
         const ssoResult = handleSSOCallback();
         
         if (ssoResult && ssoResult.success) {
-          console.log('[DEBUG] SSO Callback successful:', ssoResult);
+          // console.log('[DEBUG] SSO Callback successful:', ssoResult);
           
           // Convertir estructura de ssoUtils a formato esperado por App.js
           const ssoUserData = {
@@ -358,7 +358,7 @@ export default function App() {
     const handleCrossFrameSSO = (event) => {
       // Escuchar eventos de SSO desde owly-frontend
       if (event.data?.type === 'owly-trigger-sso' || event.data?.type === 'trigger-sso-login') {
-        console.log('[Owly Manage] Received SSO trigger from parent frame');
+        // console.log('[Owly Manage] Received SSO trigger from parent frame');
         
         // Importar dinámicamente initiateSSOLogin para evitar dependencia permanente
         import('./utils/ssoUtils').then(({ initiateSSOLogin }) => {

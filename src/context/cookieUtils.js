@@ -1,11 +1,12 @@
 // cookieUtils.js
 // Utilidades para manejar el usuario en cookies
 
-// Debug logging flag (temporary for SSO troubleshooting)
+// Debug logging flag (disabled for production)
 const debugLog = (...args) => {
-  if (typeof window !== 'undefined' && window.owlyManageDebug) {
-    console.log('[Owly Manage Debug]', ...args);
-  }
+  // Disabled for production
+  // if (typeof window !== 'undefined' && window.owlyManageDebug) {
+  //   console.log('[Owly Manage Debug]', ...args);
+  // }
 };
 
 // SSO state management
