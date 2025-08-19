@@ -227,11 +227,13 @@ function buildSSOUrl(responseMode = 'redirect') {
     ? 'https://backend.owly.aulasneo.com'
     : 'https://backend.owly.aulasneo.com'; // Same for both environments
     
+  // Backend unificado espera 'origin' (p. ej. https://apps.campus.aulasneo.com)
   const params = new URLSearchParams({
     response_mode: responseMode,
-    origin_host: window.location.hostname
+    origin: window.location.origin,
   });
-  
+
+  // Endpoint estándar sin "/by-origin" según normalización del backend
   return `${baseUrl}/api/auth/connect/?${params.toString()}`;
 }
 
