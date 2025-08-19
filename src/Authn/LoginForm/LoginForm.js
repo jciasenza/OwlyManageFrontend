@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
+import { initiateSSOLogin } from "../../utils/ssoUtils";
 
 
 export default function LoginForm({
@@ -16,7 +17,14 @@ export default function LoginForm({
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-
+  const handleSSOLogin = () => {
+    try {
+      initiateSSOLogin(useProd);
+    } catch (err) {
+      setError("SSO login failed. Please try again.");
+      console.error("SSO login error:", err);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -183,6 +191,39 @@ export default function LoginForm({
           Login
         </button>
       </form>
+      
+      <div className="sso-section" style={{ marginTop: "16px", textAlign: "center" }}>
+        <div style={{ 
+          display: "flex", 
+          alignItems: "center", 
+          margin: "16px 0",
+          color: "#666"
+        }}>
+          <div style={{ flex: 1, height: "1px", backgroundColor: "#ddd" }}></div>
+          <span style={{ padding: "0 16px", fontSize: "14px" }}>or</span>
+          <div style={{ flex: 1, height: "1px", backgroundColor: "#ddd" }}></div>
+        </div>
+        <button 
+          type="button" 
+          className="sso-button"
+          onClick={handleSSOLogin}
+          style={{
+            width: "100%",
+            padding: "12px",
+            backgroundColor: "#4285f4",
+            color: "white",
+            border: "none",
+            borderRadius: "4px",
+            fontSize: "16px",
+            cursor: "pointer",
+            transition: "background-color 0.2s"
+          }}
+          onMouseOver={(e) => e.target.style.backgroundColor = "#3367d6"}
+          onMouseOut={(e) => e.target.style.backgroundColor = "#4285f4"}
+        >
+          Login with SSO
+        </button>
+      </div>
       
     </div>
   );

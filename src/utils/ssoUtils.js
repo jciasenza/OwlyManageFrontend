@@ -25,30 +25,42 @@ export const getSSOModeFromUrl = () => {
  * @returns {string} URL completa para iniciar SSO
  */
 export const buildSSOUrl = (useProd = true, responseMode = 'redirect') => {
-  const rawBase = useProd
-    ? process.env.REACT_APP_SSO_BASE_URL_PROD
-    : process.env.REACT_APP_SSO_BASE_URL_DEV;
+  // Determinar si estamos en producción basado en hostname si useProd no se especifica
+  const isProduction = useProd !== false && window.location.hostname.includes('owly.aulasneo.com');
+  
+  // Usar variables de entorno si están disponibles, sino usar URLs por defecto
+  const rawBase = isProduction
+    ? (process.env.REACT_APP_SSO_BASE_URL_PROD || 'https://backend.owly.aulasneo.com/api/auth/connect/by-origin/')
+    : (process.env.REACT_APP_SSO_BASE_URL_DEV || 'http://127.0.0.1:8005/api/auth/connect/by-origin/');
 
   if (!rawBase) {
     throw new Error('SSO base URL no configurada en variables de entorno');
   }
 
-  // Normalizar base para apuntar a /api/auth/connect/ (sin '/by-origin')
+  // Normalizar base para apuntar a /api/auth/connect/by-origin/ (endpoint correcto)
   // Casos soportados en variables:
-  //  - https://backend/.../api/auth/connect/
-  //  - https://backend/.../api/auth/connect
   //  - https://backend/.../api/auth/connect/by-origin/
   //  - https://backend/.../api/auth/connect/by-origin
+  //  - https://backend/.../api/auth/connect/ (legacy, agregar by-origin)
+  //  - https://backend/.../api/auth/connect (legacy, agregar by-origin)
   let baseUrl = rawBase.trim();
   // eliminar query/fragment accidentales
   baseUrl = baseUrl.split('#')[0].split('?')[0];
 
-  if (baseUrl.endsWith('/connect')) baseUrl += '/';
-  // Remover '/by-origin' si estuviera presente por configuración legacy
-  if (baseUrl.includes('/connect/by-origin')) {
-    baseUrl = baseUrl.replace('/connect/by-origin', '/connect');
+  // Asegurar que termine con /by-origin/
+  if (baseUrl.endsWith('/connect')) {
+    baseUrl += '/by-origin/';
+  } else if (baseUrl.endsWith('/connect/')) {
+    baseUrl += 'by-origin/';
+  } else if (baseUrl.endsWith('/connect/by-origin')) {
+    baseUrl += '/';
+  } else if (!baseUrl.endsWith('/connect/by-origin/')) {
+    // Si no termina correctamente, agregar la parte faltante
+    if (!baseUrl.includes('/by-origin')) {
+      baseUrl = baseUrl.replace('/connect', '/connect/by-origin');
+    }
+    if (!baseUrl.endsWith('/')) baseUrl += '/';
   }
-  if (!baseUrl.endsWith('/')) baseUrl += '/';
 
   const origin = window.location.origin;
   const params = new URLSearchParams({
