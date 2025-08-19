@@ -82,11 +82,10 @@
   border-radius: 0.5rem;
   border: 1px solid #e5e7eb;
   background: #fff;
-  font-size: 1rem;
+  font-size: 14px;
   padding: 0.5rem;
   transition: border-color 0.15s;
   outline: none;
-  font-size: 0.87rem;
 }
 
 .badge.filter-blue {
@@ -271,7 +270,7 @@
   .user-mgmt-filter-select {
     width: 100% !important;
     min-width: 0 !important;
-    font-size: 1rem;
+    font-size: 14px;
     box-sizing: border-box;
     flex: auto;
   }

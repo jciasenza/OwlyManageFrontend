@@ -112,6 +112,11 @@
   font-size: 13px;
 }
 
+.levels-date {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .user-levels-table-header {

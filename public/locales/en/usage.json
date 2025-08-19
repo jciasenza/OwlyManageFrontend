@@ -1,0 +1,83 @@
+{
+  "page": {
+    "title": "Token Usage",
+    "subtitle": "Analyze token consumption and usage patterns",
+    "loading": "Loading statistics...",
+    "errorPrefix": "Error loading statistics:",
+    "retry": "Retry",
+    "noData": "No data available",
+    "dateRange": {
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days"
+    },
+    "agentsLabel": "Agents",
+    "agentsAll": "All agents",
+    "stats": {
+      "totalTokens": "Total Tokens",
+      "activeUsers": "Active Users",
+      "averagePerUser": "Average per User",
+      "totalMessages": "Total Messages",
+      "totalIterations": "Total Iterations",
+      "toolCalls": "Tool Calls",
+      "totalPrompts": "Total Prompts",
+      "avgTokensPerIteration": "Avg Tokens/Iteration"
+    },
+    "charts": {
+      "dailyUsageTrend": "Daily Usage Trend",
+      "dailyBreakdown": "Daily Breakdown",
+      "view": {
+        "tokens": "Tokens",
+        "users": "Users",
+        "messages": "Messages"
+      },
+      "mode": {
+        "trend": "Trend",
+        "movavg7": "7d Avg",
+        "cumulative": "Cumulative",
+        "dod": "Day-over-day %"
+      }
+    },
+    "trend": {
+      "vsPrevious": "vs previous period"
+    },
+    "topUsers": "Top Users",
+    "seeMore": "See more"
+  },
+  "allUsers": {
+    "title": "Users Usage",
+    "searchPlaceholder": "Search users...",
+    "filters": {
+      "all": "All Time",
+      "today": "Today",
+      "week": "This Week",
+      "month": "This Month",
+      "year": "This Year"
+    },
+    "back": "Back",
+    "loading": "Loading users...",
+    "errorPrefix": "Error:",
+    "table": {
+      "index": "#",
+      "name": "Name",
+      "email": "Email",
+      "tokens": "Tokens",
+      "messages": "Messages",
+      "iterations": "Iterations",
+      "toolCalls": "Tool Calls",
+      "prompts": "Prompts",
+      "usageDate": "Usage Date",
+      "agent": "Agent"
+    },
+    "pagination": {
+      "showing": "Showing",
+      "to": "to",
+      "of": "of",
+      "entries": "entries",
+      "page": "Page",
+      "ofPages": "of"
+    },
+    "emptyTitle": "No users found",
+    "emptyDesc": "Try adjusting your search or filters"
+  }
+}

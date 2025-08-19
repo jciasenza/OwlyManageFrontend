@@ -5,10 +5,14 @@ import { Search, ChevronLeft, ChevronRight, ArrowUpDown } from "lucide-react";
 import Combobox from "../../components/Combobox/Combobox";
 import "./AllUsersTable.css";
 import Button from "../../components/Button/Button";
+import { useTranslation } from "react-i18next";
+import useFormatDate from "../../../hooks/useFormatDate";
 
 const ITEMS_PER_PAGE = 10;
 
 export default function AllUsersTable({ onBack, agentId }) {
+  const { t } = useTranslation('usage');
+  const formatDate = useFormatDate();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -88,142 +92,142 @@ export default function AllUsersTable({ onBack, agentId }) {
       <div className="user-mgmt-table-section">
         {/* Header with search and filters */}
         <div className="user-mgmt-table-header">
-          <div className="text-2xl font-semibold leading-none tracking-tight">
-            Users Usage
-          </div>
-
-          <div className="user-mgmt-searchbar">
-            <div className="user-mgmt-searchbar-input-wrapper">
-              <Search className="user-mgmt-searchbar-icon" size={16} />
-              <input
-                type="text"
-                placeholder="Search users..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="user-mgmt-filter-select pl-10"
-              />
-            </div>
-
-            <Combobox
-              value={dateFilter}
-              onChange={setDateFilter}
-              options={[
-                { value: "all", label: "All Time" },
-                { value: "today", label: "Today" },
-                { value: "week", label: "This Week" },
-                { value: "month", label: "This Month" },
-                { value: "year", label: "This Year" },
-              ]}
-              buttonClass="user-mgmt-filter-select"
-            />
-
-            <Button
-              variant="primary"
-              size="md"
-              style={{
-              height: '2.25rem',
-              width: 'fit-content',
-              }}
-              onClick={onBack}
-              leftIcon={<ChevronLeft size={16} />}
-            >
-              Back
-            </Button>
-          </div>
+        <div className="text-2xl font-semibold leading-none tracking-tight">
+          {t('allUsers.title')}
         </div>
 
-        {loading && (
-          <div className="usage-loading">
-            <p className="usage-pagination-info">Loading users...</p>
+        <div className="user-mgmt-searchbar">
+          <div className="user-mgmt-searchbar-input-wrapper">
+            <Search className="user-mgmt-searchbar-icon" size={16} />
+            <input
+              type="text"
+              placeholder={t('allUsers.searchPlaceholder')}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="user-mgmt-filter-select pl-10"
+            />
           </div>
-        )}
-        
-        {error && (
-          <div className="usage-error">
-            <p>Error: {error.message}</p>
-          </div>
-        )}
-        
-        {!loading && !error && (
-          <div className="usage-users-table-wrapper usage-users-table-card">
-            <table className="usage-users-table">
-              <thead>
-                <tr className="usage-users-thead-row">
-                  <th className="usage-th-index">#</th>
-                  {renderSortableHeader('name', 'Name')}
-                  {renderSortableHeader('email', 'Email')}
-                  {renderSortableHeader('tokens_consumed', 'Tokens', 'right')}
-                  {renderSortableHeader('final_responses', 'Messages', 'right')}
-                  {renderSortableHeader('iterations', 'Iterations', 'right')}
-                  {renderSortableHeader('tool_calls', 'Tool Calls', 'right')}
-                  {renderSortableHeader('prompts', 'Prompts', 'right')}
-                  {renderSortableHeader('usage_date', 'Usage Date')}
-                  {renderSortableHeader('agent', 'Agent')}
+
+          <Combobox
+            value={dateFilter}
+            onChange={setDateFilter}
+            options={[
+              { value: "all", label: t('allUsers.filters.all') },
+              { value: "today", label: t('allUsers.filters.today') },
+              { value: "week", label: t('allUsers.filters.week') },
+              { value: "month", label: t('allUsers.filters.month') },
+              { value: "year", label: t('allUsers.filters.year') },
+            ]}
+            buttonClass="user-mgmt-filter-select"
+          />
+
+          <Button
+            variant="primary"
+            size="md"
+            style={{
+            height: '2.25rem',
+            width: 'fit-content',
+            }}
+            onClick={onBack}
+            leftIcon={<ChevronLeft size={16} />}
+          >
+            {t('allUsers.back')}
+          </Button>
+        </div>
+      </div>
+
+      {loading && (
+        <div className="usage-loading">
+          <p className="usage-pagination-info">{t('allUsers.loading')}</p>
+        </div>
+      )}
+      
+      {error && (
+        <div className="usage-error">
+          <p>{t('allUsers.errorPrefix')} {error.message}</p>
+        </div>
+      )}
+      
+      {!loading && !error && (
+        <div className="usage-users-table-wrapper usage-users-table-card">
+          <table className="usage-users-table">
+            <thead>
+              <tr className="usage-users-thead-row">
+                <th className="usage-th-index">#</th>
+                {renderSortableHeader('name', t('allUsers.table.name'))}
+                {renderSortableHeader('email', t('allUsers.table.email'))}
+                {renderSortableHeader('tokens_consumed', t('allUsers.table.tokens'), 'right')}
+                {renderSortableHeader('final_responses', t('allUsers.table.messages'), 'right')}
+                {renderSortableHeader('iterations', t('allUsers.table.iterations'), 'right')}
+                {renderSortableHeader('tool_calls', t('allUsers.table.toolCalls'), 'right')}
+                {renderSortableHeader('prompts', t('allUsers.table.prompts'), 'right')}
+                {renderSortableHeader('usage_date', t('allUsers.table.usageDate'))}
+                {renderSortableHeader('agent', t('allUsers.table.agent'))}
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u, idx) => (
+                <tr 
+                  key={u.id}
+                  className="usage-row"
+                >
+                  <td className="usage-td">{((page - 1) * ITEMS_PER_PAGE) + idx + 1}</td>
+                  <td className="usage-td usage-td-strong">{u.user?.name || '-'}</td>
+                  <td className="usage-td usage-td-muted">{u.user?.email || '-'}</td>
+                  <td className="usage-td usage-td-right usage-td-strong">{u.tokens_consumed?.toLocaleString() || '-'}</td>
+                  <td className="usage-td usage-td-right">{u.final_responses || '-'}</td>
+                  <td className="usage-td usage-td-right">{u.iterations || '-'}</td>
+                  <td className="usage-td usage-td-right">{u.tool_calls || '-'}</td>
+                  <td className="usage-td usage-td-right">{u.prompts || '-'}</td>
+                  <td className="usage-td">{u.usage_date ? formatDate(u.usage_date) : '-'}</td>
+                  <td className="usage-td usage-td-strong">{u.llm_model_name || '-'}</td>
+
                 </tr>
-              </thead>
-              <tbody>
-                {users.map((u, idx) => (
-                  <tr 
-                    key={u.id}
-                    className="usage-row"
-                  >
-                    <td className="usage-td">{((page - 1) * ITEMS_PER_PAGE) + idx + 1}</td>
-                    <td className="usage-td usage-td-strong">{u.user?.name || '-'}</td>
-                    <td className="usage-td usage-td-muted">{u.user?.email || '-'}</td>
-                    <td className="usage-td usage-td-right usage-td-strong">{u.tokens_consumed?.toLocaleString() || '-'}</td>
-                    <td className="usage-td usage-td-right">{u.final_responses || '-'}</td>
-                    <td className="usage-td usage-td-right">{u.iterations || '-'}</td>
-                    <td className="usage-td usage-td-right">{u.tool_calls || '-'}</td>
-                    <td className="usage-td usage-td-right">{u.prompts || '-'}</td>
-                    <td className="usage-td">{u.usage_date ? new Date(u.usage_date).toLocaleDateString() : '-'}</td>
-                    <td className="usage-td usage-td-strong">{u.llm_model_name || '-'}</td>
+              ))}
+            </tbody>
+          </table>
 
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Pagination */}
-            {pagination.count > 0 && (
-              <div className="usage-pagination">
-                <div className="usage-pagination-info">
-                  Showing {((page - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(page * ITEMS_PER_PAGE, pagination.count)} of {pagination.count} entries
-                </div>
-                <div className="usage-pagination-controls">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    leftIcon={<ChevronLeft size={16} />}
-                  />
-                  <div className="usage-page-label">
-                    Page {page} of {totalPages}
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    leftIcon={<ChevronRight size={16} />}
-                  />
-                </div>
+          {/* Pagination */}
+          {pagination.count > 0 && (
+            <div className="usage-pagination">
+              <div className="usage-pagination-info">
+                {t('allUsers.pagination.showing')} {((page - 1) * ITEMS_PER_PAGE) + 1} {t('allUsers.pagination.to')} {Math.min(page * ITEMS_PER_PAGE, pagination.count)} {t('allUsers.pagination.of')} {pagination.count} {t('allUsers.pagination.entries')}
               </div>
-            )}
-          </div>
-        )}
+              <div className="usage-pagination-controls">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  leftIcon={<ChevronLeft size={16} />}
+                />
+                <div className="usage-page-label">
+                  {t('allUsers.pagination.page')} {page} {t('allUsers.pagination.ofPages')} {totalPages}
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  leftIcon={<ChevronRight size={16} />}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
-        {!loading && !error && users.length === 0 && (
-          <div className="text-center py-8">
-            <Search size={48} className="mx-auto text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No users found
-            </h3>
-            <p className="text-gray-600">
-              Try adjusting your search or filters
-            </p>
-          </div>
-        )}
+      {!loading && !error && users.length === 0 && (
+        <div className="text-center py-8">
+          <Search size={48} className="mx-auto text-gray-400 mb-4" />
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            {t('allUsers.emptyTitle')}
+          </h3>
+          <p className="text-gray-600">
+            {t('allUsers.emptyDesc')}
+          </p>
+        </div>
+      )}
       </div>
     </div>
   );

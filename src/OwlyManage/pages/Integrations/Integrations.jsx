@@ -6,9 +6,11 @@ import { Search, Database, GraduationCap, Plus } from "lucide-react";
 import customFetch from "../../../helpers/axios";
 import Button from "../../components/Button/Button";
 import { useTranslation } from "react-i18next";
+import useFormatDate from "../../../hooks/useFormatDate";
 
 export default function Integrations() {
   const { t } = useTranslation('integrations');
+  const formatDate = useFormatDate();
   const [showConfigureModal, setShowConfigureModal] = useState(false);
   const [integrationToConfigure, setIntegrationToConfigure] = useState(null);
   const [isSavingConfig, setIsSavingConfig] = useState(false);
@@ -284,9 +286,7 @@ export default function Integrations() {
                   </div>
                   <div className="integrations-integration-desc">
                     {t('page.lastModified')}{" "}
-                    {integration.modified
-                      ? new Date(integration.modified).toLocaleDateString()
-                      : "-"}
+                    {integration.modified ? formatDate(integration.modified) : "-"}
                   </div>
                 </div>
                 <div className="integrations-integration-actions">

@@ -1,0 +1,101 @@
+{
+  "header": {
+    "title": "User Management",
+    "subtitle": "Manage users, roles, and token limits",
+    "newUser": "New User"
+  },
+  "stats": {
+    "total": "Total Users",
+    "active": "Active Users",
+    "inactive": "Inactive Users",
+    "admins": "Administrators",
+    "students": "Students"
+  },
+  "filters": {
+    "searchPlaceholder": "Search users...",
+    "roles": {
+      "all": "All Roles",
+      "admin": "Administrators",
+      "student": "Students"
+    },
+    "status": {
+      "all": "All states",
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "table": {
+    "headers": {
+      "user": "User",
+      "role": "Role",
+      "level": "Level",
+      "tokenLimit": "Token Limit",
+      "state": "State",
+      "actions": "Actions"
+    },
+    "deactivateTitle": "Deactivate",
+    "activateTitle": "Activate",
+    "active": "Active",
+    "inactive": "Inactive",
+    "editTitle": "Edit user",
+    "perMonth": "/ month"
+  },
+  "pagination": {
+    "summary": "Showing {{start}} to {{end}} of {{total}} entries",
+    "pageStatus": "Page {{page}} of {{totalPages}}"
+  },
+  "empty": {
+    "title": "No users found",
+    "subtitle": "Try adjusting the search filters or add new users."
+  },
+  "modal": {
+    "title": {
+      "edit": "Edit user",
+      "create": "Add new user"
+    },
+    "fields": {
+      "fullName": "Full Name",
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "joinDate": "Join date:",
+      "organization": "Organization",
+      "level": "Level",
+      "tokenLimit": "Token Limit (per month):",
+      "role": "Role",
+      "state": "State"
+    },
+    "placeholders": {
+      "fullName": "e.g. John Smith",
+      "username": "e.g. jsmith",
+      "email": "user@university.edu",
+      "password": "Password",
+      "confirmPassword": "Confirm Password"
+    },
+    "options": {
+      "role": {
+        "admin": "Administrator",
+        "student": "Student"
+      },
+      "state": {
+        "active": "Active",
+        "inactive": "Inactive"
+      }
+    },
+    "errors": {
+      "passwordMismatch": "Passwords do not match",
+      "save": "Error saving user.",
+      "emailExists": "A user with that email already exists.",
+      "delete": "Error deleting user."
+    },
+    "delete": {
+      "title": "Delete user {{name}}?",
+      "warning": "This action cannot be undone.",
+      "confirm": "Are you sure you want to delete this user?",
+      "deleting": "Deleting...",
+      "delete": "Delete",
+      "cancel": "Cancel"
+    }
+  }
+}

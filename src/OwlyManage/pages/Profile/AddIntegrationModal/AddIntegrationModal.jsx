@@ -6,6 +6,7 @@ import "./AddIntegrationModal.css";
 import Button from "../../../components/Button/Button";
 import ButtonClose from "../../../components/ButtonClose/ButtonClose";
 import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
+import { useTranslation } from "react-i18next";
 
 // Utilities to enrich the integration cards with brand-like gradients
 const hashString = (s = "") => {
@@ -42,6 +43,7 @@ const parseDisplay = (item = {}) => {
 };
 
 export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) {
+  const { t } = useTranslation("profile");
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -79,14 +81,14 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
         setIntegrations(normalized.results || res.data || []);
       } catch (e) {
         console.error("Failed to fetch integrations", e?.response || e);
-        setError("Failed to load available integrations.");
+        setError(t("integrations.modal.errors.loadIntegrations"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchIntegrations();
-  }, [isOpen, authHeaders]);
+  }, [isOpen, authHeaders, t]);
 
   const goNext = async () => {
     if (step === 1) {
@@ -106,7 +108,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
         setStep(2);
       } catch (e) {
         console.error("Failed to fetch tools", e?.response || e);
-        setError("Failed to load available tools.");
+        setError(t("integrations.modal.errors.loadTools"));
       } finally {
         setLoading(false);
       }
@@ -180,7 +182,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
           }
         }
       }
-      setError(msg || "Could not create the integration. Please verify and try again.");
+      setError(msg || t("integrations.modal.errors.create"));
     } finally {
       setLoading(false);
     }
@@ -192,22 +194,22 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
     <div className="aimodal-overlay" role="dialog" aria-modal="true">
       <div className="aimodal">
         <div className="aimodal-header">
-          <div className="aimodal-title">New Integration</div>
-          <ButtonClose ariaLabel="Close" onClick={onClose} />
+          <div className="aimodal-title">{t("integrations.modal.newTitle")}</div>
+          <ButtonClose ariaLabel={t("integrations.modal.footer.cancel")} onClick={onClose} />
         </div>
 
         <div className="aimodal-steps">
           <div className={`step ${step === 1 ? "active" : ""}`}>
             <span className="step-index">1</span>
-            <span className="step-label">Integration</span>
+            <span className="step-label">{t("integrations.modal.steps.integration")}</span>
           </div>
           <div className={`step ${step === 2 ? "active" : ""}`}>
             <span className="step-index">2</span>
-            <span className="step-label">Tools</span>
+            <span className="step-label">{t("integrations.modal.steps.tools")}</span>
           </div>
           <div className={`step ${step === 3 ? "active" : ""}`}>
             <span className="step-index">3</span>
-            <span className="step-label">User</span>
+            <span className="step-label">{t("integrations.modal.steps.user")}</span>
           </div>
         </div>
 
@@ -215,7 +217,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
 
         {step === 1 && (
           <div className="step-panel">
-            {loading && <div className="loading">Loading integrations…</div>}
+            {loading && <div className="loading">{t("integrations.modal.loading.loadingIntegrations")}</div>}
             {!loading && (
               <div className="integration-cards-grid">
                 {integrations.map((item) => {
@@ -251,7 +253,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
                   );
                 })}
                 {integrations.length === 0 && (
-                  <div className="empty">No integrations available</div>
+                  <div className="empty">{t("integrations.modal.empty.noIntegrations")}</div>
                 )}
               </div>
             )}
@@ -265,18 +267,18 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
                 <Search size={14} />
                 <input
                   type="text"
-                  placeholder="Search tool…"
+                  placeholder={t("integrations.modal.placeholders.searchTool")}
                   value={toolsQuery}
                   onChange={(e) => setToolsQuery(e.target.value)}
                 />
               </div>
               <div className="bulk-actions">
-                <button className="link" onClick={selectAll}>Select all</button>
-                <button className="link" onClick={clearAll}>Clear</button>
+                <Button variant="primary" size="sm" onClick={selectAll}>{t("integrations.modal.bulk.selectAll")}</Button>
+                <Button variant="primary" size="sm" onClick={clearAll}>{t("integrations.modal.bulk.clear")}</Button>
               </div>
             </div>
 
-            {loading && <div className="loading">Loading tools…</div>}
+            {loading && <div className="loading">{t("integrations.modal.loading.loadingTools")}</div>}
 
             {!loading && (
               <div className="tools-grid">
@@ -292,7 +294,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
                   </label>
                 ))}
                 {filteredTools.length === 0 && (
-                  <div className="empty">No tools to display</div>
+                  <div className="empty">{t("integrations.modal.empty.noTools")}</div>
                 )}
               </div>
             )}
@@ -303,7 +305,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
           <div className="step-panel">
             <div className="form-grid">
               <div className="form-field">
-                <label className="label">Organization</label>
+                <label className="label">{t("integrations.modal.labels.organization")}</label>
                 <input
                   type="text"
                   value={user?.organization?.name || user?.organization_id?.name || "Aulasneo"}
@@ -311,10 +313,10 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
                 />
               </div>
               <div className="form-field">
-                <label className="label">External username on the platform</label>
+                <label className="label">{t("integrations.modal.labels.externalUsername")}</label>
                 <input
                   type="text"
-                  placeholder="e.g., username on the platform"
+                  placeholder={t("integrations.modal.placeholders.externalUsernameEg")}
                   value={externalUserId}
                   onChange={(e) => setExternalUserId(e.target.value)}
                 />
@@ -331,10 +333,10 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
               disabled={loading}
               leftIcon={<ArrowLeft size={16} />}
             >
-              Back
+              {t("integrations.modal.footer.back")}
             </Button>
           ) : (
-            <ButtonCancel onClick={onClose}>Cancel</ButtonCancel>
+            <ButtonCancel onClick={onClose}>{t("integrations.modal.footer.cancel")}</ButtonCancel>
           )}
 
           {step === 1 && (
@@ -344,7 +346,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
               disabled={!selectedIntegration || loading}
               rightIcon={<ArrowRight size={16} />}
             >
-              Next
+              {t("integrations.modal.footer.next")}
             </Button>
           )}
           {step === 2 && (
@@ -354,7 +356,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
               disabled={loading}
               rightIcon={<ArrowRight size={16} />}
             >
-              Next
+              {t("integrations.modal.footer.next")}
             </Button>
           )}
           {step === 3 && (
@@ -364,7 +366,7 @@ export default function AddIntegrationModal({ isOpen, onClose, user, onAdded }) 
               disabled={loading || !externalUserId.trim()}
               leftIcon={<Plus size={16} />}
             >
-              Add
+              {t("integrations.modal.footer.add")}
             </Button>
           )}
         </div>

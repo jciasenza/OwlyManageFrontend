@@ -10,13 +10,15 @@ import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import "../../components/UserStatCard/UserStatCard.css";
 import { UserContext } from "../../../UserContext";
 import Button from "../../components/Button/Button";
+import { useTranslation } from "react-i18next";
 
 const roleConfig = {
-  admin: { label: "Administrator", color: "hsl(262, 83%, 58%)", icon: Shield },
-  student: { label: "Student", color: "hsl(48, 96%, 53%)", icon: User },
+  admin: { color: "hsl(262, 83%, 58%)", icon: Shield },
+  student: { color: "hsl(48, 96%, 53%)", icon: User },
 };
 
 export default function UserManagement() {
+  const { t } = useTranslation('userManagement');
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
@@ -193,6 +195,7 @@ export default function UserManagement() {
   const visibleUsers = users;
 
   const getRoleInfo = (role) => roleConfig[role] || roleConfig.student;
+  const getRoleLabel = (role) => (role === 'admin' ? t('modal.options.role.admin') : t('modal.options.role.student'));
 
   const handleEditUser = (user) => {
     setSelectedUser(user);
@@ -253,9 +256,9 @@ export default function UserManagement() {
       {/* Page Header */}
       <div className="user-mgmt-header">
         <div>
-          <h1 className="user-mgmt-title">User Management</h1>
+          <h1 className="user-mgmt-title">{t('header.title')}</h1>
           <p className="user-mgmt-subtitle">
-            Manage users, roles, and token limits
+            {t('header.subtitle')}
           </p>
         </div>
         <Button
@@ -266,38 +269,38 @@ export default function UserManagement() {
           }}
           leftIcon={<Plus size={16} />}
         >
-          New User
+          {t('header.newUser')}
         </Button>
       </div>
 
       {/* Stats Cards */}
       <div className="user-mgmt-stats grid grid-cols-1 md:grid-cols-4 gap-4">
         <UserStatCard
-          label="Total Users"
+          label={t('stats.total')}
           value={statsCounts.total}
           Icon={Users}
           iconColor="#039bff"
         />
         <UserStatCard
-          label="Active Users"
+          label={t('stats.active')}
           value={statsCounts.active}
           Icon={Users}
           iconColor="#15803d"
         />
         <UserStatCard
-          label="Inactive Users"
+          label={t('stats.inactive')}
           value={statsCounts.inactive}
           Icon={Users}
           iconColor="#b91c1c"
         />
         <UserStatCard
-          label="Administrators"
+          label={t('stats.admins')}
           value={statsCounts.admin}
           Icon={Shield}
           iconColor="#6366f1"
         />
         <UserStatCard
-          label="Students"
+          label={t('stats.students')}
           value={statsCounts.student}
           Icon={User}
           iconColor="#f59e42"
@@ -308,7 +311,7 @@ export default function UserManagement() {
       <div className="user-mgmt-table-section">
         <div className="user-mgmt-table-header">
           <div className="text-2xl font-semibold leading-none tracking-tight">
-            Users
+            {t('header.title')}
           </div>
 
           <div className="user-mgmt-searchbar">
@@ -316,7 +319,7 @@ export default function UserManagement() {
               <Search className="user-mgmt-searchbar-icon" size={16} />
               <input
                 type="text"
-                placeholder="Search users..."
+                placeholder={t('filters.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="user-mgmt-filter-select pl-10"
@@ -327,9 +330,9 @@ export default function UserManagement() {
               value={staffFilter}
               onChange={setStaffFilter}
               options={[
-                { value: "all", label: "All Roles" },
-                { value: "admin", label: "Administrators" },
-                { value: "student", label: "Students" },
+                { value: "all", label: t('filters.roles.all') },
+                { value: "admin", label: t('filters.roles.admin') },
+                { value: "student", label: t('filters.roles.student') },
               ]}
               buttonClass="user-mgmt-filter-select"
             />
@@ -338,9 +341,9 @@ export default function UserManagement() {
               value={statusFilter}
               onChange={setStatusFilter}
               options={[
-                { value: "all", label: "All states" },
-                { value: "active", label: "Active" },
-                { value: "inactive", label: "Inactive" },
+                { value: "all", label: t('filters.status.all') },
+                { value: "active", label: t('filters.status.active') },
+                { value: "inactive", label: t('filters.status.inactive') },
               ]}
               buttonClass="user-mgmt-filter-select"
             />
@@ -354,12 +357,12 @@ export default function UserManagement() {
               <table className="user-table">
                 <thead className="table-horizontal-lines">
                   <tr>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Level</th>
-                    <th>Token Limit</th>
-                    <th>State</th>
-                    <th>Actions</th>
+                    <th>{t('table.headers.user')}</th>
+                    <th>{t('table.headers.role')}</th>
+                    <th>{t('table.headers.level')}</th>
+                    <th>{t('table.headers.tokenLimit')}</th>
+                    <th>{t('table.headers.state')}</th>
+                    <th>{t('table.headers.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -403,7 +406,7 @@ export default function UserManagement() {
                                 color: roleInfo.color,
                               }}
                             >
-                              {roleInfo.label}
+                              {getRoleLabel(roleKey)}
                             </span>
                           </div>
                         </td>
@@ -435,7 +438,7 @@ export default function UserManagement() {
                                 tokenLimits[String(user.level)];
                               return tokenLimit?.toLocaleString() || 0;
                             })()} {" "}
-                            / mes
+                            {t('table.perMonth')}
                           </span>
                         </td>
 
@@ -444,12 +447,12 @@ export default function UserManagement() {
                             className={`user-mgmt-table-status ${
                               user.is_active ? "active" : "inactive"
                             }`}
-                            title={user.is_active ? "Deactivate" : "Activate"}
+                            title={user.is_active ? t('table.deactivateTitle') : t('table.activateTitle')}
                             onClick={() =>
                               handleToggleActive(user.id, user.is_active)
                             }
                           >
-                            {user.is_active ? "Active" : "Inactive"}
+                            {user.is_active ? t('table.active') : t('table.inactive')}
                           </button>
                         </td>
                         <td>
@@ -457,7 +460,7 @@ export default function UserManagement() {
                             <button
                               onClick={() => handleEditUser(user)}
                               className="btn-edit"
-                              title="Edit user"
+                              title={t('table.editTitle')}
                             >
                               <svg
                                 className="icon-pencil"
@@ -487,7 +490,7 @@ export default function UserManagement() {
               {visibleUsers.length > 0 && (
                 <div className="user-mgmt-pagination">
                   <div className="user-mgmt-pagination-summary">
-                    Showing {visibleUsers.length === 0 ? 0 : startIndex} to {endIndex} of {pagination.count || visibleUsers.length} entries
+                    {t('pagination.summary', { start: (visibleUsers.length === 0 ? 0 : startIndex), end: endIndex, total: (pagination.count || visibleUsers.length) })}
                   </div>
                   <div className="user-mgmt-pagination-controls">
                     <Button
@@ -503,7 +506,7 @@ export default function UserManagement() {
                       leftIcon={<ChevronLeft size={16} />}
                     />
                     <div className="user-mgmt-pagination-status">
-                      Page {page} of {totalPages}
+                      {t('pagination.pageStatus', { page, totalPages })}
                     </div>
                     <Button
                       variant="secondary"
@@ -529,10 +532,10 @@ export default function UserManagement() {
         <div className="text-center py-8">
           <Users size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">
-            No se encontraron usuarios
+            {t('empty.title')}
           </h3>
           <p className="text-gray-600">
-            Intenta ajustar los filtros de búsqueda o añade nuevos usuarios.
+            {t('empty.subtitle')}
           </p>
         </div>
       )}

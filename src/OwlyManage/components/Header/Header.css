@@ -41,6 +41,7 @@
   border: none;
   cursor: pointer;
   margin-right: 8px;
+  margin-left: 10px;
   transition: background 0.2s;
 }
 .btn-banderas:hover {
@@ -79,7 +80,7 @@
 }
 
 /* Very small screens: keep header compact */
-@media (max-width: 410px) {
+@media (max-width: 450px) {
   .owly-header {
     padding: 30px 14px;
   }
@@ -92,13 +93,19 @@
     text-overflow: ellipsis;
     max-width: 70vw;
   }
-  /* Hide subtitle on extra-small screens to keep header height small */
-  .owly-header-desc {
-    display: none;
+  .user-avatar {
+    display: none !important;
   }
+
   .owly-header-left {
     gap: 8px;
   }
+}
+@media (max-width: 600px) {
+/* Hide subtitle on extra-small screens to keep header height small */
+.owly-header-desc {
+  display: none;
+}
 }
 
 .user-avatar {

@@ -1,0 +1,83 @@
+{
+  "page": {
+    "title": "Uso de Tokens",
+    "subtitle": "Analiza el consumo de tokens y los patrones de uso",
+    "loading": "Cargando estadísticas...",
+    "errorPrefix": "Error al cargar las estadísticas:",
+    "retry": "Reintentar",
+    "noData": "No hay datos disponibles",
+    "dateRange": {
+      "last7": "Últimos 7 días",
+      "last30": "Últimos 30 días",
+      "last90": "Últimos 90 días"
+    },
+    "agentsLabel": "Agentes",
+    "agentsAll": "Todos los agentes",
+    "stats": {
+      "totalTokens": "Tokens Totales",
+      "activeUsers": "Usuarios Activos",
+      "averagePerUser": "Promedio por Usuario",
+      "totalMessages": "Mensajes Totales",
+      "totalIterations": "Iteraciones Totales",
+      "toolCalls": "Llamadas a Herramientas",
+      "totalPrompts": "Prompts Totales",
+      "avgTokensPerIteration": "Prom. Tokens/Iteración"
+    },
+    "charts": {
+      "dailyUsageTrend": "Tendencia de Uso Diario",
+      "dailyBreakdown": "Desglose diario",
+      "view": {
+        "tokens": "Tokens",
+        "users": "Usuarios",
+        "messages": "Mensajes"
+      },
+      "mode": {
+        "trend": "Tendencia",
+        "movavg7": "Prom. 7d",
+        "cumulative": "Acumulado",
+        "dod": "% Día vs Día"
+      }
+    },
+    "trend": {
+      "vsPrevious": "vs periodo anterior"
+    },
+    "topUsers": "Usuarios Destacados",
+    "seeMore": "Ver más"
+  },
+  "allUsers": {
+    "title": "Uso por Usuarios",
+    "searchPlaceholder": "Buscar usuarios...",
+    "filters": {
+      "all": "Todo el tiempo",
+      "today": "Hoy",
+      "week": "Esta semana",
+      "month": "Este mes",
+      "year": "Este año"
+    },
+    "back": "Volver",
+    "loading": "Cargando usuarios...",
+    "errorPrefix": "Error:",
+    "table": {
+      "index": "#",
+      "name": "Nombre",
+      "email": "Email",
+      "tokens": "Tokens",
+      "messages": "Mensajes",
+      "iterations": "Iteraciones",
+      "toolCalls": "Llamadas de Herramienta",
+      "prompts": "Prompts",
+      "usageDate": "Fecha de Uso",
+      "agent": "Agente"
+    },
+    "pagination": {
+      "showing": "Mostrando",
+      "to": "a",
+      "of": "de",
+      "entries": "registros",
+      "page": "Página",
+      "ofPages": "de"
+    },
+    "emptyTitle": "No se encontraron usuarios",
+    "emptyDesc": "Intenta ajustar tu búsqueda o filtros"
+  }
+}

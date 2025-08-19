@@ -10,9 +10,11 @@ import "../../components/UserStatCard/UserStatCard.css";
 import { UserContext } from "../../../UserContext";
 import Button from "../../components/Button/Button";
 import { useTranslation } from "react-i18next";
+import useFormatDate from "../../../hooks/useFormatDate";
 
 export default function UserLevels() {
   const { t } = useTranslation('userLevels');
+  const formatDate = useFormatDate();
   const [levels, setLevels] = useState([]);
   const [loading, setLoading] = useState(true);
   const user = useContext(UserContext);
@@ -295,8 +297,8 @@ export default function UserLevels() {
                       </td>
 
                       <td>
-                        <span className="text-gray-600">
-                          {new Date(level.created).toLocaleDateString()}
+                        <span className="levels-date">
+                          {formatDate(level.created)}
                         </span>
                       </td>
 

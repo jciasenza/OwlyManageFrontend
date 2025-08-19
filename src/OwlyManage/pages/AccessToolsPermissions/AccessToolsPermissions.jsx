@@ -11,6 +11,7 @@ import RoleToolPermissionModal from "./RoleToolPermissionModal/RoleToolPermissio
 import Button from "../../components/Button/Button";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import { useTranslation } from "react-i18next";
+import useFormatDate from "../../../hooks/useFormatDate";
 
 export default function AccessToolsPermissions() {
   const { t } = useTranslation('permissions');
@@ -167,14 +168,7 @@ export default function AccessToolsPermissions() {
       label: integration.display_name || integration.name || String(integration.id)
     }))
   ];
-
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
+  const formatDate = useFormatDate();
 
   if (loading) {
     return (

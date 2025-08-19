@@ -9,6 +9,8 @@ import "./EditIntegrationModal.css";
 import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
 import ButtonClose from "../../../components/ButtonClose/ButtonClose";
 import ButtonSave from "../../../components/ButtonSave/ButtonSave";
+import Button from "../../../components/Button/Button";
+import { useTranslation } from "react-i18next";
 
 export default function EditIntegrationModal({
   isOpen,
@@ -17,6 +19,7 @@ export default function EditIntegrationModal({
   userIntegration,
   onEdited,
 }) {
+  const { t } = useTranslation("profile");
   const [loadingFetch, setLoadingFetch] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -87,7 +90,7 @@ export default function EditIntegrationModal({
         setTools(toolsData);
       } catch (e) {
         console.error("Failed to load integration details/tools for edit modal", e?.response || e);
-        if (!cancelled) setError("Failed to load integration details.");
+        if (!cancelled) setError(t("integrations.modal.errors.loadEdit"));
       } finally {
         if (!cancelled) setLoadingFetch(false);
       }
@@ -97,7 +100,7 @@ export default function EditIntegrationModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, userIntegration?.id, authHeaders]);
+  }, [isOpen, userIntegration?.id, authHeaders, t]);
 
   const filteredTools = useMemo(() => {
     const q = toolsQuery.trim().toLowerCase();
@@ -161,7 +164,7 @@ export default function EditIntegrationModal({
           }
         }
       }
-      setError(msg || "Could not update the integration. Please verify and try again.");
+      setError(msg || t("integrations.modal.errors.update"));
     } finally {
       setSaving(false);
     }
@@ -173,7 +176,7 @@ export default function EditIntegrationModal({
     <div className="aimodal-overlay" role="dialog" aria-modal="true">
       <div className="aimodal aimodal-relative">
         {(loadingFetch || saving) && (
-          <div className="aimodal-loading-overlay" aria-label={saving ? "Saving" : "Loading"}>
+          <div className="aimodal-loading-overlay" aria-label={saving ? t("integrations.modal.loading.saving") : t("integrations.modal.loading.loading")}>
             <div className="aimodal-loading-box">
               <svg width="20" height="20" viewBox="0 0 50 50" aria-hidden="true">
                 <circle cx="25" cy="25" r="20" stroke="#4f46e5" strokeWidth="5" fill="none" strokeLinecap="round" />
@@ -182,14 +185,14 @@ export default function EditIntegrationModal({
                 </circle>
               </svg>
               <span className="aimodal-loading-text">
-                {saving ? "Saving…" : "Loading…"}
+                {saving ? t("integrations.modal.loading.saving") : t("integrations.modal.loading.loading")}
               </span>
             </div>
           </div>
         )}
         <div className="aimodal-header">
-          <div className="aimodal-title">Edit Integration</div>
-          <ButtonClose ariaLabel="Close" onClick={onClose} />
+          <div className="aimodal-title">{t("integrations.modal.editTitle")}</div>
+          <ButtonClose ariaLabel={t("integrations.modal.footer.cancel")} onClick={onClose} />
         </div>
 
         {error ? <div className="aimodal-error">{error}</div> : null}
@@ -198,12 +201,12 @@ export default function EditIntegrationModal({
           {/* Username */}
           <div className="form-grid mb-12">
             <div className="form-field">
-              <label className="label">Username in platform</label>
+              <label className="label">{t("integrations.modal.labels.usernameInPlatform")}</label>
               <input
                 type="text"
                 value={externalUserId}
                 onChange={(e) => setExternalUserId(e.target.value)}
-                placeholder="Enter the username"
+                placeholder={t("integrations.modal.placeholders.enterUsername")}
               />
             </div>
           </div>
@@ -214,25 +217,25 @@ export default function EditIntegrationModal({
               <Search size={16} />
               <input
                 type="text"
-                placeholder="Search tools..."
+                placeholder={t("integrations.modal.placeholders.searchTools")}
                 value={toolsQuery}
                 onChange={(e) => setToolsQuery(e.target.value)}
               />
             </div>
             <div className="bulk-actions">
-              <button className="link" onClick={selectAll} disabled={!tools.length || saving}>
-                Select all
-              </button>
-              <button className="link" onClick={clearAll} disabled={!tools.length || saving}>
-                Clear
-              </button>
+              <Button variant="primary" size="sm" onClick={selectAll} disabled={!tools.length || saving}>
+                {t("integrations.modal.bulk.selectAll")}
+              </Button>
+              <Button variant="primary" size="sm" onClick={clearAll} disabled={!tools.length || saving}>
+                {t("integrations.modal.bulk.clear")}
+              </Button>
             </div>
           </div>
 
           {loadingFetch && !tools.length ? (
-            <div className="loading">Loading tools...</div>
+            <div className="loading">{t("integrations.modal.loading.loadingTools")}</div>
           ) : tools.length === 0 ? (
-            <div className="empty">No tools available for this integration.</div>
+            <div className="empty">{t("integrations.modal.empty.noToolsForIntegration")}</div>
           ) : (
             <div className="tools-grid">
               {filteredTools.map((tool) => {
@@ -254,13 +257,13 @@ export default function EditIntegrationModal({
         </div>
 
         <div className="aimodal-footer">
-          <ButtonCancel onClick={onClose} disabled={saving}>Cancel</ButtonCancel>
+          <ButtonCancel onClick={onClose} disabled={saving}>{t("integrations.modal.footer.cancel")}</ButtonCancel>
           <ButtonSave
             className="btn primary"
             onClick={handleSave}
             disabled={saving}
           >
-            Save changes
+            {t("integrations.modal.footer.saveChanges")}
           </ButtonSave>
         </div>
       </div>

@@ -24,61 +24,12 @@ import "../UserManagement/UserManagement.css";
 import { UserContext } from "../../../UserContext";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
-
-// Account Activity mock aligned with backend payload shared by the user
-const mockAccountActivity = {
-  period: {
-    start_date: "2025-08-02",
-    end_date: "2025-08-08",
-    days: 7,
-  },
-  summary: {
-    total_tokens: 656214,
-    total_messages: 50,
-    total_iterations: 88,
-    total_tool_calls: 38,
-    total_prompts: 50,
-    days_active: 2,
-    avg_daily_tokens: 328107.0,
-    last_activity_date: "2025-08-07",
-  },
-  models_used: [
-    {
-      id: 2,
-      name: "ChatGPT OSS 120B",
-      tokens: 435965,
-      messages: 38,
-    },
-    {
-      id: 1,
-      name: "Claude Sonnet 4",
-      tokens: 220249,
-      messages: 12,
-    },
-  ],
-  daily: [
-    {
-      date: "2025-08-06",
-      tokens: 395144,
-      messages: 28,
-      iterations: 49,
-      tool_calls: 21,
-      prompts: 28,
-    },
-    {
-      date: "2025-08-07",
-      tokens: 261070,
-      messages: 22,
-      iterations: 39,
-      tool_calls: 17,
-      prompts: 22,
-    },
-  ],
-};
+import { useTranslation } from "react-i18next";
 
 export default function Profile() {
   const userContext = useContext(UserContext);
   const setUser = userContext.setUser || (() => {});
+  const { t } = useTranslation("profile");
 
   // Fusionar userContext.user con userContext para asegurar que access esté presente
   // Usar useMemo para evitar bucles infinitos en useEffect
@@ -87,7 +38,21 @@ export default function Profile() {
       ? { ...userContext, ...userContext.user }
       : userContext;
   }, [userContext]);
-  const [accountActivity, setAccountActivity] = useState(mockAccountActivity);
+  const [accountActivity, setAccountActivity] = useState({
+    period: { start_date: null, end_date: null, days: null },
+    summary: {
+      total_tokens: 0,
+      total_messages: 0,
+      total_iterations: 0,
+      total_tool_calls: 0,
+      total_prompts: 0,
+      days_active: 0,
+      avg_daily_tokens: 0,
+      last_activity_date: null,
+    },
+    models_used: [],
+    daily: [],
+  });
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
   const [tokenLimits, setTokenLimits] = useState({});
@@ -262,11 +227,11 @@ export default function Profile() {
 
   // Opciones de rango de fechas
   const dateRangeOptions = [
-    { value: "1d", label: "Last day" },
-    { value: "7d", label: "Last 7 days" },
-    { value: "30d", label: "Last 30 days" },
-    { value: "90d", label: "Last 90 days" },
-    { value: "365d", label: "Last year" },
+    { value: "1d", label: t("activity.dateRange.1d") },
+    { value: "7d", label: t("activity.dateRange.7d") },
+    { value: "30d", label: t("activity.dateRange.30d") },
+    { value: "90d", label: t("activity.dateRange.90d") },
+    { value: "365d", label: t("activity.dateRange.365d") },
   ];
   const [dateRange, setDateRange] = useState("30d");
 
@@ -351,8 +316,8 @@ export default function Profile() {
               className="profile-avatar"
               role="button"
               tabIndex={0}
-              title="Edit profile"
-              data-tooltip="Edit my profile"
+              title={t("header.editProfileTooltip")}
+              data-tooltip={t("header.editProfileTooltip")}
               onClick={() => setIsModalOpen(true)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -366,7 +331,7 @@ export default function Profile() {
             </div>
             <div className="profile-info-main">
               <h2>
-                {currentUser.name || currentUser.username || "User"}
+                {currentUser.name || currentUser.username || t("header.userFallback")}
                 {/* Badge de nivel: nombre y tokens */}
                 {currentUser.level &&
                   (() => {
@@ -380,6 +345,13 @@ export default function Profile() {
                       currentUser.tokenLimit ??
                       "";
 
+                    const used = accountActivity?.summary?.total_tokens || 0;
+                    const total = Number(tokens) || 0;
+                    const pct = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
+                    // Color sólido que va de verde (120) a rojo (0) según porcentaje
+                    const hue = 120 - (pct * 1.2);
+                    const barColor = `hsl(${Math.max(0, Math.min(120, hue))}, 70%, 45%)`;
+
                     return (
                       <>
                         <span
@@ -387,9 +359,19 @@ export default function Profile() {
                         >
                           {lvlName}
                         </span>
-                        {tokens && (
-                          <span className="profile-tokens-badge">
-                            · {tokens} tokens
+                        {total > 0 && (
+                          <span className="profile-tokens-badge" title={`${fmt.format(used)} / ${fmt.format(total)} (${pct}%)`}>
+                            <div className="tokens-progress">
+                              <div className="tokens-progress-bar">
+                                <div
+                                  className="tokens-progress-bar-inner"
+                                  style={{ width: `${pct}%`, backgroundColor: barColor }}
+                                />
+                              </div>
+                              <div className="tokens-progress-text">
+                                {t("header.tokens.consumption")} {fmt.format(used)} / {fmt.format(total)} ({pct}%)
+                              </div>
+                            </div>
                           </span>
                         )}
                       </>
@@ -402,22 +384,22 @@ export default function Profile() {
               {/* Campos extra */}
               <div className="profile-extra-info">
                 <span>
-                  <b>Created:</b>{" "}
+                  <b>{t("header.fields.created")}:</b>{" "}
                   {currentUser.date_joined
                     ? new Date(currentUser.date_joined).toLocaleString()
                     : "-"}
                 </span>
                 <span>
-                  <b>Active:</b> {currentUser.is_active ? "Yes" : "No"}
+                  <b>{t("header.fields.active")}:</b> {currentUser.is_active ? t("header.fields.yes") : t("header.fields.no")}
                 </span>
                 <span>
-                  <b>Staff:</b> {currentUser.is_staff ? "Yes" : "No"}
+                  <b>{t("header.fields.staff")}:</b> {currentUser.is_staff ? t("header.fields.yes") : t("header.fields.no")}
                 </span>
                 <span>
-                  <b>Superuser:</b> {currentUser.is_superuser ? "Yes" : "No"}
+                  <b>{t("header.fields.superuser")}:</b> {currentUser.is_superuser ? t("header.fields.yes") : t("header.fields.no")}
                 </span>
                 <span>
-                  <b>Organization:</b> {currentUser?.organization?.name || "-"}
+                  <b>{t("header.fields.organization")}:</b> {currentUser?.organization?.name || "-"}
                 </span>
               </div>
             </div>
@@ -426,7 +408,7 @@ export default function Profile() {
 
         <div className="profile-activity">
           <span>
-            <h1 className="profile-activity-title">Account Activity</h1>
+            <h1 className="profile-activity-title">{t("activity.title")}</h1>
             <div className="profile-activity-date">
               <Calendar size={14} />
               <span style={{ marginLeft: 6 }}>
@@ -434,7 +416,7 @@ export default function Profile() {
                 {toPrettyDate(accountActivity?.period?.end_date)}
               </span>
               <span style={{ marginLeft: 10, color: "#7a7a9f" }}>
-                · {accountActivity?.period?.days || "-"} days
+                · {accountActivity?.period?.days ? t("activity.periodDays", { count: accountActivity.period.days }) : "-"}
               </span>
             </div>
           </span>
@@ -452,50 +434,48 @@ export default function Profile() {
             <div className="card-icon">
               <Activity size={18} />
             </div>
-            <div className="card-title">Total Tokens</div>
+            <div className="card-title">{t("activity.cards.tokens.title")}</div>
             <div className="card-value">
               {fmt.format(accountActivity.summary.total_tokens)}
             </div>
             <div className="card-sub">
-              Avg/day{" "}
-              {fmt.format(Math.round(accountActivity.summary.avg_daily_tokens))}
+              {t("activity.cards.tokens.avg", { value: fmt.format(Math.round(accountActivity.summary.avg_daily_tokens)) })}
             </div>
           </div>
           <div className="activity-card gradient-blue">
             <div className="card-icon">
               <MessageSquare size={18} />
             </div>
-            <div className="card-title">Messages</div>
+            <div className="card-title">{t("activity.cards.messages.title")}</div>
             <div className="card-value">
               {fmt.format(accountActivity.summary.total_messages)}
             </div>
             <div className="card-sub">
-              Days active {accountActivity.summary.days_active}
+              {t("activity.cards.messages.daysActive", { count: accountActivity.summary.days_active })}
             </div>
           </div>
           <div className="activity-card gradient-teal">
             <div className="card-icon">
               <Repeat size={18} />
             </div>
-            <div className="card-title">Iterations</div>
+            <div className="card-title">{t("activity.cards.iterations.title")}</div>
             <div className="card-value">
               {fmt.format(accountActivity.summary.total_iterations)}
             </div>
             <div className="card-sub">
-              Tool calls {fmt.format(accountActivity.summary.total_tool_calls)}
+              {t("activity.cards.iterations.toolCalls", { count: fmt.format(accountActivity.summary.total_tool_calls) })}
             </div>
           </div>
           <div className="activity-card gradient-orange">
             <div className="card-icon">
               <Puzzle size={18} />
             </div>
-            <div className="card-title">Prompts</div>
+            <div className="card-title">{t("activity.cards.prompts.title")}</div>
             <div className="card-value">
               {fmt.format(accountActivity.summary.total_prompts)}
             </div>
             <div className="card-sub">
-              Last activity{" "}
-              {toPrettyDate(accountActivity.summary.last_activity_date)}
+              {t("activity.cards.prompts.lastActivity", { date: toPrettyDate(accountActivity.summary.last_activity_date) })}
             </div>
           </div>
         </div>
@@ -503,16 +483,13 @@ export default function Profile() {
         {/* Models usage chips */}
         <div className="models-usage">
           <div className="models-usage-title">
-            <BarChart2 size={18} /> <span>Models used</span>
+            <BarChart2 size={18} /> <span>{t("activity.models.title")}</span>
           </div>
           <div className="models-usage-grid">
             {accountActivity.models_used.map((m) => (
               <div className="model-chip" key={m.id}>
                 <div className="model-name">{m.name}</div>
-                <div className="model-stats">
-                  <span>{shortNum(m.tokens)} tokens</span>
-                  <span>· {m.messages} msgs</span>
-                </div>
+                <div className="model-stats">{t("activity.models.stats", { tokens: shortNum(m.tokens), messages: m.messages })}</div>
                 <div className="model-bar">
                   <div
                     className="model-bar-inner"
@@ -534,7 +511,7 @@ export default function Profile() {
         {/* Daily activity mini bars */}
         <div className="daily-activity">
           <div className="daily-activity-title">
-            <Zap size={18} /> <span>Daily tokens</span>
+            <Zap size={18} /> <span>{t("activity.daily.title")}</span>
           </div>
           <div className="daily-bars">
             {(() => {
@@ -546,7 +523,7 @@ export default function Profile() {
                 <div
                   className="daily-bar"
                   key={d.date}
-                  title={`${d.date}: ${fmt.format(d.tokens)} tokens`}
+                  title={t("activity.daily.barTitle", { date: d.date, tokens: fmt.format(d.tokens) })}
                 >
                   <div
                     className="daily-bar-inner"
@@ -573,7 +550,7 @@ export default function Profile() {
         <div className="platform-integrations">
           <div className="platform-integrations-header">
             <div className="platform-integrations-title">
-              <Settings size={18} /> <span>Platform Integrations</span>
+              <Settings size={18} /> <span>{t("integrations.title")}</span>
             </div>
             <Button
               variant="primary"
@@ -581,7 +558,7 @@ export default function Profile() {
               onClick={handleAddIntegration}
               leftIcon={<Plus size={16} />}
             >
-              Add integration
+              {t("integrations.add")}
             </Button>
           </div>
           {userIntegrations.length > 0 ? (
@@ -605,12 +582,12 @@ export default function Profile() {
                       }}
                       role="button"
                       tabIndex={0}
-                      title="Edit username or tools"
-                      aria-label="Edit integration"
+                      title={t("integrations.editUsernameOrTools")}
+                      aria-label={t("integrations.editIntegrationAria")}
                     >
                       <ExternalLink size={16} />
                       <span>
-                        {integration.integration?.name || "Unknown Platform"}
+                        {integration.integration?.name || t("integrations.unknown")}
                       </span>
                     </div>
                     <button
@@ -621,21 +598,21 @@ export default function Profile() {
                       disabled={updatingIntegrationIds.includes(integration.id)}
                       title={
                         integration.is_active
-                          ? "Click to deactivate"
-                          : "Click to activate"
+                          ? t("integrations.status.clickToDeactivate")
+                          : t("integrations.status.clickToActivate")
                       }
                       aria-pressed={integration.is_active}
                     >
                       {updatingIntegrationIds.includes(integration.id)
-                        ? "Updating…"
+                        ? t("integrations.status.updating")
                         : integration.is_active
-                        ? "Active"
-                        : "Inactive"}
+                        ? t("integrations.status.active")
+                        : t("integrations.status.inactive")}
                     </button>
                   </div>
                   <div className="integration-details">
                     <div className="integration-username">
-                      <span className="label">Username in platform:</span>
+                      <span className="label">{t("integrations.usernameInPlatform")}</span>
                       <span className="value">
                         {integration.external_user_id}
                       </span>
@@ -652,22 +629,25 @@ export default function Profile() {
                       }}
                       role="button"
                       tabIndex={0}
-                      title="Edit selected tools"
-                      aria-label="Edit selected tools"
+                      title={t("integrations.editUsernameOrTools")}
+                      aria-label={t("integrations.editUsernameOrTools")}
                       style={{ marginTop: 6 }}
                     >
                       <div
                         className="tools-pill"
-                        title="Number of selected tools"
-                      >
-                        <Puzzle size={14} />
-                        <span>
-                          {Array.isArray(integration.tools_selected)
+                        title={t("integrations.toolsSelected", { count: Array.isArray(integration.tools_selected)
                             ? integration.tools_selected.length
                             : Array.isArray(integration.selected_tools)
                             ? integration.selected_tools.length
-                            : 0}{" "}
-                          tools selected
+                            : 0 })}
+                      >
+                        <Puzzle size={14} />
+                        <span>
+                          {t("integrations.toolsSelected", { count: Array.isArray(integration.tools_selected)
+                            ? integration.tools_selected.length
+                            : Array.isArray(integration.selected_tools)
+                            ? integration.selected_tools.length
+                            : 0 })}
                         </span>
                       </div>
                     </div>
@@ -683,18 +663,17 @@ export default function Profile() {
                       }}
                       role="button"
                       tabIndex={0}
-                      title="Edit available tools"
-                      aria-label="Edit available tools"
+                      title={t("integrations.editUsernameOrTools")}
+                      aria-label={t("integrations.editUsernameOrTools")}
                       style={{ marginTop: 6 }}
                     >
                       <div
                         className="tools-pill"
-                        title="Number of available tools"
+                        title={t("integrations.toolsAvailable", { count: (integration.allowed_tools || []).length })}
                       >
                         <Puzzle size={14} />
                         <span>
-                          {(integration.allowed_tools || []).length} tools
-                          available
+                          {t("integrations.toolsAvailable", { count: (integration.allowed_tools || []).length })}
                         </span>
                       </div>
                     </div>
@@ -704,7 +683,7 @@ export default function Profile() {
             </div>
           ) : (
             <div className="no-integrations">
-              <p>No platform integrations configured yet.</p>
+              <p>{t("integrations.none")}</p>
             </div>
           )}
         </div>
@@ -723,10 +702,10 @@ export default function Profile() {
         />
         <ConfirmModal
           isOpen={isConfirmOpen}
-          title="Confirm status change"
-          message={`Are you sure you want to ${integrationToToggle?.is_active ? "deactivate" : "activate"} this integration?`}
-          confirmText={integrationToToggle?.is_active ? "Deactivate" : "Activate"}
-          cancelText="Cancel"
+          title={t("integrations.confirm.title")}
+          message={integrationToToggle?.is_active ? t("integrations.confirm.messageDeactivate") : t("integrations.confirm.messageActivate")}
+          confirmText={integrationToToggle?.is_active ? t("integrations.confirm.deactivate") : t("integrations.confirm.activate")}
+          cancelText={t("integrations.confirm.cancel")}
           onConfirm={handleConfirmToggle}
           onCancel={handleCancelToggle}
           loading={integrationToToggle ? updatingIntegrationIds.includes(integrationToToggle.id) : false}

@@ -1,0 +1,100 @@
+{
+  "header": {
+    "title": "Gestión de Usuarios",
+    "subtitle": "Administra usuarios, roles y límites de tokens",
+    "newUser": "Nuevo usuario"
+  },
+  "stats": {
+    "total": "Usuarios totales",
+    "active": "Usuarios activos",
+    "inactive": "Usuarios inactivos",
+    "admins": "Administradores",
+    "students": "Estudiantes"
+  },
+  "filters": {
+    "searchPlaceholder": "Buscar usuarios...",
+    "roles": {
+      "all": "Todos los roles",
+      "admin": "Administradores",
+      "student": "Estudiantes"
+    },
+    "status": {
+      "all": "Todos los estados",
+      "active": "Activo",
+      "inactive": "Inactivo"
+    }
+  },
+  "table": {
+    "headers": {
+      "user": "Usuario",
+      "role": "Rol",
+      "level": "Nivel",
+      "tokenLimit": "Límite de tokens",
+      "state": "Estado",
+      "actions": "Acciones"
+    },
+    "deactivateTitle": "Desactivar",
+    "activateTitle": "Activar",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "editTitle": "Editar usuario",
+    "perMonth": "/ mes"
+  },
+  "pagination": {
+    "summary": "Mostrando {{start}} a {{end}} de {{total}} registros",
+    "pageStatus": "Página {{page}} de {{totalPages}}"
+  },
+  "empty": {
+    "title": "No se encontraron usuarios",
+    "subtitle": "Intenta ajustar los filtros de búsqueda o añade nuevos usuarios."
+  },
+  "modal": {
+    "title": {
+      "edit": "Editar usuario",
+      "create": "Agregar nuevo usuario"
+    },
+    "fields": {
+      "fullName": "Nombre completo",
+      "username": "Usuario",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "joinDate": "Fecha de alta:",
+      "organization": "Organización",
+      "level": "Nivel",
+      "tokenLimit": "Límite de tokens (por mes):",
+      "role": "Rol",
+      "state": "Estado"
+    },
+    "placeholders": {
+      "fullName": "p. ej. Juan Pérez",
+      "username": "p. ej. jperez",
+      "email": "usuario@universidad.edu",
+      "password": "Contraseña",
+      "confirmPassword": "Confirmar contraseña"
+    },
+    "options": {
+      "role": {
+        "admin": "Administrador",
+        "student": "Estudiante"
+      },
+      "state": {
+        "active": "Activo",
+        "inactive": "Inactivo"
+      }
+    },
+    "errors": {
+      "passwordMismatch": "Las contraseñas no coinciden",
+      "save": "Error al guardar el usuario.",
+      "delete": "Error al eliminar usuario."
+    },
+    "delete": {
+      "title": "¿Eliminar usuario {{name}}?",
+      "warning": "Esta acción no se puede deshacer.",
+      "confirm": "¿Seguro que deseas eliminar este usuario?",
+      "deleting": "Eliminando...",
+      "delete": "Eliminar",
+      "cancel": "Cancelar"
+    }
+  }
+}

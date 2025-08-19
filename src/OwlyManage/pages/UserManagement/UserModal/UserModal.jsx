@@ -7,6 +7,7 @@ import ButtonClose from "../../../components/ButtonClose/ButtonClose";
 import ButtonDelete from "../../../components/ButtonDelete/ButtonDelete";
 import ButtonSave from "../../../components/ButtonSave/ButtonSave";
 import ButtonCancel from "../../../components/ButtonCancel/ButtonCancel";
+import { useTranslation } from "react-i18next";
 
 export default function UserModal({
   isOpen,
@@ -18,6 +19,7 @@ export default function UserModal({
   tokenLimits = {},
   levelOptions = [],
 }) {
+  const { t } = useTranslation('userManagement');
   // Align with rest of app: context may be the user object or an object with { user, access }
   const userCtx = React.useContext(UserContext);
   // const accessToken = userCtx?.access || userCtx?.user?.access || userCtx?.token;
@@ -122,7 +124,7 @@ export default function UserModal({
 
     // Validación de confirm password solo al crear
     if (!user && formData.password !== confirmPassword) {
-      setPasswordError("Passwords do not match");
+      setPasswordError(t('modal.errors.passwordMismatch'));
       return;
     }
 
@@ -133,7 +135,7 @@ export default function UserModal({
         (u) => u.email && u.email.trim().toLowerCase() === emailLower
       );
       if (exists) {
-        setError("Ya existe un usuario registrado con ese email.");
+        setError(t('modal.errors.emailExists'));
         setIsSubmitting(false);
         return;
       }
@@ -166,7 +168,7 @@ export default function UserModal({
       setPasswordError("");
       onClose();
     } catch (error) {
-      setError("Error al guardar el usuario.");
+      setError(t('modal.errors.save'));
       console.error("Error saving user:", error);
     } finally {
       setIsSubmitting(false);
@@ -184,7 +186,7 @@ export default function UserModal({
       await onDelete(user.id);
       onClose();
     } catch (error) {
-      setError("Error al eliminar usuario.");
+      setError(t('modal.errors.delete'));
       console.error("Error deleting user:", error);
     } finally {
       setIsDeleting(false);
@@ -229,16 +231,15 @@ export default function UserModal({
               {/* Botón X para cerrar */}
               <ButtonClose
                 onClick={() => setShowDeleteModal(false)}
-                ariaLabel="Cerrar advertencia"
+                ariaLabel={t('modal.delete.cancel')}
                 style={{ position: "absolute", top: 12, right: 14, zIndex: 2 }}
               />
               <div style={{ fontWeight: 600, fontSize: 18, marginBottom: 12 }}>
-                Delete user{" "}
-                <b>{formData.name || user?.name || user?.username}</b>?
+                {t('modal.delete.title', { name: (formData.name || user?.name || user?.username) })}
               </div>
               <div style={{ color: "#b91c1c", marginBottom: 24 }}>
-                This action <b>cannot be undone</b>.<br />
-                Are you sure you want to delete this user?
+                {t('modal.delete.warning')}<br />
+                {t('modal.delete.confirm')}
               </div>
               <div
                 style={{ display: "flex", gap: 16, justifyContent: "center" }}
@@ -246,14 +247,14 @@ export default function UserModal({
                 <ButtonCancel
                   onClick={() => setShowDeleteModal(false)}
                   disabled={isDeleting}
-                  ariaLabel="Cancel"
+                  ariaLabel={t('modal.delete.cancel')}
                 />
                 <ButtonDelete
                   onClick={handleConfirmDelete}
                   disabled={isDeleting}
-                  ariaLabel="Delete user"
+                  ariaLabel={t('modal.delete.delete')}
                 >
-                  {isDeleting ? "Deleting..." : "Delete"}
+                  {isDeleting ? t('modal.delete.deleting') : t('modal.delete.delete')}
                 </ButtonDelete>
               </div>
             </div>
@@ -264,13 +265,13 @@ export default function UserModal({
           <div className="user-mgmt-modal-title-section">
             <UserIcon size={20} aria-hidden="true" stroke="var(--primary)" />
             <h2 className="user-mgmt-modal-title">
-              {user ? "Edit user" : "Add new user"}
+              {user ? t('modal.title.edit') : t('modal.title.create')}
             </h2>
           </div>
           {!showDeleteModal && (
             <ButtonClose
               onClick={onClose}
-              ariaLabel="Close"
+              ariaLabel={t('modal.delete.cancel')}
               disabled={isSubmitting || isDeleting}
             />
           )}
@@ -281,13 +282,13 @@ export default function UserModal({
           <div className="form-custom-user">
             {/* Name Field */}
             <div className="item-custom">
-              <label className="label-custom">Full Name</label>
+              <label className="label-custom">{t('modal.fields.fullName')}</label>
               <input
                 type="text"
                 value={formData.name ?? ""}
                 onChange={(e) => handleFormChange("name", e.target.value)}
                 className="user-mgmt-filter-select"
-                placeholder="e.g. John Smith"
+                placeholder={t('modal.placeholders.fullName')}
                 required
                 disabled={isSubmitting || isDeleting}
               />
@@ -297,7 +298,7 @@ export default function UserModal({
             {!user && (
               <>
                 <div className="item-custom">
-                  <label className="label-custom">Username</label>
+                  <label className="label-custom">{t('modal.fields.username')}</label>
                   <input
                     type="text"
                     value={formData.username ?? ""}
@@ -305,25 +306,25 @@ export default function UserModal({
                       handleFormChange("username", e.target.value)
                     }
                     className="user-mgmt-filter-select"
-                    placeholder="e.g. jsmith"
+                    placeholder={t('modal.placeholders.username')}
                     required
                     disabled={isSubmitting || isDeleting}
                   />
                 </div>
                 <div className="item-custom">
-                  <label className="label-custom">Email</label>
+                  <label className="label-custom">{t('modal.fields.email')}</label>
                   <input
                     type="email"
                     value={formData.email ?? ""}
                     onChange={(e) => handleFormChange("email", e.target.value)}
                     className="user-mgmt-filter-select"
-                    placeholder="user@university.edu"
+                    placeholder={t('modal.placeholders.email')}
                     required
                     disabled={isSubmitting || isDeleting}
                   />
                 </div>
                 <div className="item-custom">
-                  <label className="label-custom">Password</label>
+                  <label className="label-custom">{t('modal.fields.password')}</label>
                   <div
                     style={{
                       position: "relative",
@@ -338,7 +339,7 @@ export default function UserModal({
                         handleFormChange("password", e.target.value)
                       }
                       className="user-mgmt-filter-select"
-                      placeholder="Password"
+                      placeholder={t('modal.placeholders.password')}
                       required
                       disabled={isSubmitting || isDeleting}
                       style={{ paddingRight: 36 }}
@@ -363,7 +364,7 @@ export default function UserModal({
                   </div>
                 </div>
                 <div className="item-custom">
-                  <label className="label-custom">Confirm Password</label>
+                  <label className="label-custom">{t('modal.fields.confirmPassword')}</label>
                   <div
                     style={{
                       position: "relative",
@@ -376,7 +377,7 @@ export default function UserModal({
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       className="user-mgmt-filter-select"
-                      placeholder="Confirm Password"
+                      placeholder={t('modal.placeholders.confirmPassword')}
                       required
                       disabled={isSubmitting || isDeleting}
                       style={{ paddingRight: 36 }}
@@ -422,7 +423,7 @@ export default function UserModal({
             {user && (
               <div className="item-custom item-inline">
                 <label className="label-custom" style={{ marginBottom: 0, width: "70%", padding: 0 }}>
-                  Fecha de alta:
+                  {t('modal.fields.joinDate')}
                 </label>
                 <div
                   className="user-mgmt-filter-select"
@@ -437,7 +438,7 @@ export default function UserModal({
 
             {/* Organización Field */}
             <div className="item-custom">
-              <label className="label-custom">Organization</label>
+              <label className="label-custom">{t('modal.fields.organization')}</label>
               <input
                 type="text"
                 className="user-mgmt-filter-select"
@@ -448,12 +449,12 @@ export default function UserModal({
             </div>
             {/* Level Field */}
             <div className="item-custom">
-              <label className="label-custom">Level</label>
+              <label className="label-custom">{t('modal.fields.level')}</label>
               <Combobox
                 value={formData.level}
                 options={levelOptions}
                 onChange={(val) => handleFormChange("level", val)}
-                label="Nivel"
+                label={t('modal.fields.level')}
                 className="combobox-full"
               />
             </div>
@@ -464,7 +465,7 @@ export default function UserModal({
                 className="label-custom"
                 style={{ marginBottom: 0, width: "70%", padding: 0 }}
               >
-                Token Limit (per month):{" "}
+                {t('modal.fields.tokenLimit')}{" "}
               </label>
               <div
                 className="user-mgmt-filter-select"
@@ -486,17 +487,17 @@ export default function UserModal({
 
             {/* is_staff Field */}
             <div className="item-custom">
-              <label className="label-custom">Role</label>
+              <label className="label-custom">{t('modal.fields.role')}</label>
               <Combobox
                 value={formData.is_staff ? "admin" : "student"}
                 options={[
-                  { value: "admin", label: "Administrator" },
-                  { value: "student", label: "Student" },
+                  { value: "admin", label: t('modal.options.role.admin') },
+                  { value: "student", label: t('modal.options.role.student') },
                 ]}
                 onChange={(val) =>
                   handleFormChange("is_staff", val === "admin")
                 }
-                label="Role"
+                label={t('modal.fields.role')}
                 disabled={isSubmitting || isDeleting}
                 className="combobox-full"
               />
@@ -504,17 +505,17 @@ export default function UserModal({
 
             {/* Activo Field (Combobox) */}
             <div className="item-custom">
-              <label className="label-custom">State</label>
+              <label className="label-custom">{t('modal.fields.state')}</label>
               <Combobox
                 value={formData.is_active ? "active" : "inactive"}
                 options={[
-                  { value: "active", label: "Active" },
-                  { value: "inactive", label: "Inactive" },
+                  { value: "active", label: t('modal.options.state.active') },
+                  { value: "inactive", label: t('modal.options.state.inactive') },
                 ]}
                 onChange={(val) =>
                   handleFormChange("is_active", val === "active")
                 }
-                label="State"
+                label={t('modal.fields.state')}
                 disabled={isSubmitting || isDeleting}
                 className="combobox-full"
               />
@@ -529,18 +530,18 @@ export default function UserModal({
                 disabled={isSubmitting || isDeleting}
                 style={{ marginRight: 8 }}
               >
-                {isDeleting ? "Deleting..." : "Delete"}
+                {isDeleting ? t('modal.delete.deleting') : t('modal.delete.delete')}
               </ButtonDelete>
             )}
             <div className="actions-footer">
               <ButtonCancel
                 onClick={onClose}
-                ariaLabel="Cancel"
+                ariaLabel={t('modal.delete.cancel')}
                 disabled={isSubmitting || isDeleting}
               />
               <ButtonSave
                 type="submit"
-                ariaLabel="Save"
+                ariaLabel={user ? t('common:buttons.update') : t('common:buttons.save')}
                 isEdit={!!user}
                 isLoading={isSubmitting}
                 disabled={

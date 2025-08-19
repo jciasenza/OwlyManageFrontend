@@ -1,0 +1,130 @@
+{
+  "header": {
+    "editProfileTooltip": "Edit my profile",
+    "userFallback": "User",
+    "fields": {
+      "created": "Created",
+      "active": "Active",
+      "staff": "Staff",
+      "superuser": "Superuser",
+      "organization": "Organization",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "tokens": {
+      "consumption": "Your usage:"
+    }
+  },
+  "activity": {
+    "title": "Account Activity",
+    "periodDays": "{{count}} days",
+    "dateRange": {
+      "1d": "Last day",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "365d": "Last year"
+    },
+    "cards": {
+      "tokens": {
+        "title": "Total Tokens",
+        "avg": "Avg/day {{value}}"
+      },
+      "messages": {
+        "title": "Messages",
+        "daysActive": "Days active {{count}}"
+      },
+      "iterations": {
+        "title": "Iterations",
+        "toolCalls": "Tool calls {{count}}"
+      },
+      "prompts": {
+        "title": "Prompts",
+        "lastActivity": "Last activity {{date}}"
+      }
+    },
+    "models": {
+      "title": "Models used",
+      "stats": "{{tokens}} tokens · {{messages}} msgs"
+    },
+    "daily": {
+      "title": "Daily tokens",
+      "barTitle": "{{date}}: {{tokens}} tokens"
+    }
+  },
+  "integrations": {
+    "title": "Platform Integrations",
+    "add": "Add integration",
+    "unknown": "Unknown Platform",
+    "editUsernameOrTools": "Edit username or tools",
+    "editIntegrationAria": "Edit integration",
+    "usernameInPlatform": "Username in platform:",
+    "toolsSelected": "{{count}} tools selected",
+    "toolsAvailable": "{{count}} tools available",
+    "none": "No platform integrations configured yet.",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "updating": "Updating…",
+      "clickToActivate": "Click to activate",
+      "clickToDeactivate": "Click to deactivate"
+    },
+    "confirm": {
+      "title": "Confirm status change",
+      "messageActivate": "Are you sure you want to activate this integration?",
+      "messageDeactivate": "Are you sure you want to deactivate this integration?",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "cancel": "Cancel"
+    },
+    "modal": {
+      "editTitle": "Edit Integration",
+      "newTitle": "New Integration",
+      "steps": {
+        "integration": "Integration",
+        "tools": "Tools",
+        "user": "User"
+      },
+      "labels": {
+        "usernameInPlatform": "Username in platform",
+        "organization": "Organization",
+        "externalUsername": "External username on the platform"
+      },
+      "placeholders": {
+        "enterUsername": "Enter the username",
+        "searchTools": "Search tools…",
+        "searchTool": "Search tool…",
+        "externalUsernameEg": "e.g., username on the platform"
+      },
+      "bulk": {
+        "selectAll": "Select all",
+        "clear": "Clear"
+      },
+      "loading": {
+        "loading": "Loading…",
+        "saving": "Saving…",
+        "loadingIntegrations": "Loading integrations…",
+        "loadingTools": "Loading tools…"
+      },
+      "empty": {
+        "noIntegrations": "No integrations available",
+        "noTools": "No tools to display",
+        "noToolsForIntegration": "No tools available for this integration."
+      },
+      "errors": {
+        "loadIntegrations": "Failed to load available integrations.",
+        "loadTools": "Failed to load available tools.",
+        "loadEdit": "Failed to load integration details.",
+        "create": "Could not create the integration. Please verify and try again.",
+        "update": "Could not update the integration. Please verify and try again."
+      },
+      "footer": {
+        "back": "Back",
+        "cancel": "Cancel",
+        "next": "Next",
+        "add": "Add",
+        "saveChanges": "Save changes"
+      }
+    }
+  }
+}

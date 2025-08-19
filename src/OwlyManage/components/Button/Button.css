@@ -17,9 +17,21 @@
 }
 
 /* Sizes */
-.owly-btn--sm { height: 2rem; padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
-.owly-btn--md { height: 2.5rem; padding: 0.5rem 1rem; font-size: 0.875rem; }
-.owly-btn--lg { height: 3rem; padding: 0.75rem 1.25rem; font-size: 1rem; }
+.owly-btn--sm {
+  height: 2rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+}
+.owly-btn--md {
+  height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+.owly-btn--lg {
+  height: 3rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+}
 
 /* Variants */
 .owly-btn--primary {
@@ -37,6 +49,7 @@
   color: var(--foreground);
   border-color: var(--border);
 }
+
 .owly-btn--secondary:hover:not(:disabled) {
   background-color: var(--muted-hover);
   transform: translateY(-1px);
@@ -48,6 +61,7 @@
   color: var(--destructive-foreground);
   border-color: var(--destructive);
 }
+
 .owly-btn--destructive:hover:not(:disabled) {
   filter: brightness(0.95);
   transform: translateY(-1px);
@@ -76,16 +90,38 @@
 }
 
 /* Block */
-.owly-btn--block { width: 100%; }
+.owly-btn--block {
+  width: 100%;
+}
 
 /* Loading */
-.owly-btn--loading { position: relative; opacity: 0.8; pointer-events: none; }
-.owly-btn--loading .owly-btn__label { opacity: 0.9; }
+.owly-btn--loading {
+  position: relative;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.owly-btn--loading .owly-btn__label {
+  opacity: 0.9;
+}
 
 /* Icons */
-.owly-btn__icon { display: inline-flex; width: 1rem; height: 1rem; flex-shrink: 0; }
-.owly-btn__icon--left { margin-right: 0.25rem; }
-.owly-btn__icon--right { margin-left: 0.25rem; }
+.owly-btn__icon {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.owly-btn__icon--left {
+  margin-right: 0.25rem;
+}
+.owly-btn__icon--right {
+  margin-left: 0.25rem;
+}
 
 /* Disabled */
-.owly-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.owly-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}

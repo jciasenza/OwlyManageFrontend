@@ -1,0 +1,130 @@
+{
+  "header": {
+    "editProfileTooltip": "Editar mi perfil",
+    "userFallback": "Usuario",
+    "fields": {
+      "created": "Creado",
+      "active": "Activo",
+      "staff": "Staff",
+      "superuser": "Superusuario",
+      "organization": "Organización",
+      "yes": "Sí",
+      "no": "No"
+    },
+    "tokens": {
+      "consumption": "Tu consumo:"
+    }
+  },
+  "activity": {
+    "title": "Actividad de la cuenta",
+    "periodDays": "{{count}} días",
+    "dateRange": {
+      "1d": "Último día",
+      "7d": "Últimos 7 días",
+      "30d": "Últimos 30 días",
+      "90d": "Últimos 90 días",
+      "365d": "Último año"
+    },
+    "cards": {
+      "tokens": {
+        "title": "Tokens totales",
+        "avg": "Prom/día {{value}}"
+      },
+      "messages": {
+        "title": "Mensajes",
+        "daysActive": "Días activo {{count}}"
+      },
+      "iterations": {
+        "title": "Iteraciones",
+        "toolCalls": "Llamadas a herramientas {{count}}"
+      },
+      "prompts": {
+        "title": "Prompts",
+        "lastActivity": "Última actividad {{date}}"
+      }
+    },
+    "models": {
+      "title": "Modelos usados",
+      "stats": "{{tokens}} tokens · {{messages}} msgs"
+    },
+    "daily": {
+      "title": "Tokens diarios",
+      "barTitle": "{{date}}: {{tokens}} tokens"
+    }
+  },
+  "integrations": {
+    "title": "Integraciones de la plataforma",
+    "add": "Agregar integración",
+    "unknown": "Plataforma desconocida",
+    "editUsernameOrTools": "Editar usuario o herramientas",
+    "editIntegrationAria": "Editar integración",
+    "usernameInPlatform": "Usuario en la plataforma:",
+    "toolsSelected": "{{count}} herramientas seleccionadas",
+    "toolsAvailable": "{{count}} herramientas disponibles",
+    "none": "Aún no hay integraciones configuradas.",
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "updating": "Actualizando…",
+      "clickToActivate": "Clic para activar",
+      "clickToDeactivate": "Clic para desactivar"
+    },
+    "confirm": {
+      "title": "Confirmar cambio de estado",
+      "messageActivate": "¿Seguro que quieres activar esta integración?",
+      "messageDeactivate": "¿Seguro que quieres desactivar esta integración?",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "cancel": "Cancelar"
+    },
+    "modal": {
+      "editTitle": "Editar integración",
+      "newTitle": "Nueva integración",
+      "steps": {
+        "integration": "Integración",
+        "tools": "Herramientas",
+        "user": "Usuario"
+      },
+      "labels": {
+        "usernameInPlatform": "Usuario en la plataforma",
+        "organization": "Organización",
+        "externalUsername": "Usuario externo en la plataforma"
+      },
+      "placeholders": {
+        "enterUsername": "Ingresa el usuario",
+        "searchTools": "Buscar herramientas…",
+        "searchTool": "Buscar herramienta…",
+        "externalUsernameEg": "p. ej., usuario en la plataforma"
+      },
+      "bulk": {
+        "selectAll": "Seleccionar todo",
+        "clear": "Limpiar"
+      },
+      "loading": {
+        "loading": "Cargando…",
+        "saving": "Guardando…",
+        "loadingIntegrations": "Cargando integraciones…",
+        "loadingTools": "Cargando herramientas…"
+      },
+      "empty": {
+        "noIntegrations": "No hay integraciones disponibles",
+        "noTools": "No hay herramientas para mostrar",
+        "noToolsForIntegration": "No hay herramientas disponibles para esta integración."
+      },
+      "errors": {
+        "loadIntegrations": "No se pudieron cargar las integraciones disponibles.",
+        "loadTools": "No se pudieron cargar las herramientas disponibles.",
+        "loadEdit": "No se pudieron cargar los detalles de la integración.",
+        "create": "No se pudo crear la integración. Verifica y vuelve a intentar.",
+        "update": "No se pudo actualizar la integración. Verifica y vuelve a intentar."
+      },
+      "footer": {
+        "back": "Atrás",
+        "cancel": "Cancelar",
+        "next": "Siguiente",
+        "add": "Agregar",
+        "saveChanges": "Guardar cambios"
+      }
+    }
+  }
+}

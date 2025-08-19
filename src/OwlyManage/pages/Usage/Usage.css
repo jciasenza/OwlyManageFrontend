@@ -129,19 +129,19 @@
 .usage-top-users-card .usage-table-title {
   flex: 0 0 auto;
 }
+
 .usage-top-users-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
 }
-.usage-top-users-list {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between; /* distribute items evenly */
-  gap: 0.5rem;
-  min-height: 0; /* allow flex child to shrink inside card */
+
+@media (max-width: 1500px) {
+  .usage-top-users-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
 }
 
 /* Top user item */
@@ -156,9 +156,11 @@
   border: 1px solid var(--border);
   transition: all 0.2s ease;
 }
+
 .usage-top-user-item:hover {
   border-color: var(--primary);
 }
+
 .usage-top-user-avatar {
   width: 2.5rem;
   height: 2.5rem;
@@ -226,6 +228,7 @@
   color: var(--muted-foreground);
   pointer-events: none;
 }
+
 
 @media (max-width: 900px) {
   .usage-charts {
@@ -301,6 +304,18 @@
     justify-content: center;
     align-items: center;
   }
+
+  /* Stack controls and make them full width on small screens */
+  .usage-chart-controls {
+    gap: 0.5rem;
+  }
+  .usage-chart-controls-flex {
+    gap: 0.5rem;
+  }
+  .usage-chart-controls .usage-combobox-medium,
+  .usage-chart-controls .usage-combobox-small {
+    width: 100% !important;
+  }
 }
 
 .usage-chart-card {
@@ -319,6 +334,25 @@
   font-weight: 600;
   color: #1f2937;
   margin-bottom: 0.5rem;
+}
+
+/* Controls row for secondary chart */
+.usage-chart-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.usage-chart-controls-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.usage-chart-controls .usage-combobox-medium,
+.usage-chart-controls .usage-combobox-small {
+  margin-bottom: 0; /* avoid extra bottom spacing inside controls */
 }
 
 .usage-table-section {
