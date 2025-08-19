@@ -20,12 +20,22 @@ i18n
       loadPath: '/locales/{{lng}}/{{ns}}.json',
     },
     detection: {
-      // order and from where user language should be detected
-      order: ['querystring', 'localStorage', 'cookie', 'navigator', 'htmlTag'],
+      // Prefer explicit selections; do NOT use browser navigator to avoid auto-switching to Spanish
+      order: ['localStorage', 'querystring', 'cookie', 'htmlTag'],
       // keys or params to lookup language from
       lookupQuerystring: 'lng',
       caches: ['localStorage', 'cookie'],
     },
   });
+
+// Ensure first load defaults to English if no stored preference
+try {
+  const stored = (typeof window !== 'undefined') && window.localStorage ? window.localStorage.getItem('i18nextLng') : null;
+  if (!stored) {
+    i18n.changeLanguage('en');
+  }
+} catch (_) {
+  // ignore storage errors
+}
 
 export default i18n;
