@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import "./ForgotPassword.css";
+import { useTranslation } from "react-i18next";
+import Button from "../../OwlyManage/components/Button/Button";
 
 function ForgotPassword({ onCancel }) {
+  const { t } = useTranslation("auth");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("");
 
@@ -20,39 +23,40 @@ function ForgotPassword({ onCancel }) {
       });
       const data = await response.json();
       if (response.ok) {
-        setStatus(
-          data.message ||
-            "If an account with that email exists, you will receive instructions to reset your password."
-        );
+        setStatus(data.message || t("forgot.status_ok"));
       } else {
-        setStatus(data.message || "Could not send recovery email.");
+        setStatus(data.message || t("forgot.status_fail"));
       }
     } catch {
-      setStatus("Network error while trying to recover password.");
+      setStatus(t("forgot.status_network"));
     }
   };
 
   return (
     <div className="forgot-password-container">
       <form className="forgot-password-form" onSubmit={handleSubmit}>
-        <p>
-          Enter your email address and we will send you a link to reset your
-          password.
-        </p>
+        <p>{t("forgot.intro")}</p>
         <div className="forgot-password-actions">
           <input
             className="forgot-password-input"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Your email"
+            placeholder={t("forgot.email_placeholder")}
             required
           />
           <div className="forgot-password-buttons">
-            <button type="submit">Send</button>
-            <button type="button" onClick={onCancel}>
-              Cancel
-            </button>
+            <Button type="submit" variant="primary" size="md">
+              {t("forgot.send")}
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={onCancel}
+            >
+              {t("forgot.cancel")}
+            </Button>
           </div>
         </div>
         {status && <div className="forgot-password-status">{status}</div>}

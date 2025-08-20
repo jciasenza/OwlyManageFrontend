@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginForm.css";
 import { setUserCookie } from "../../context/cookieUtils";
+import Button from "../../OwlyManage/components/Button/Button";
+import { useTranslation } from "react-i18next";
 
 
 export default function LoginForm({
@@ -10,6 +12,7 @@ export default function LoginForm({
   onRegisterLink,
   useProd = true
 }) {
+  const { t } = useTranslation('auth');
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -32,24 +35,24 @@ export default function LoginForm({
       const data = await response.json();
 
       if (!response.ok) {
-        let errorMsg = "Login failed. Please check your username and password.";
+        let errorMsg = t('login.errors.login_failed');
         if (response.status === 401 || response.status === 403) {
-          errorMsg = "Invalid credentials. Please try again.";
+          errorMsg = t('login.errors.invalid_credentials');
         } else if (response.status >= 500) {
-          errorMsg = "Server error. Please try again later.";
+          errorMsg = t('login.errors.server_error');
         } else if (response.status === 0) {
-          errorMsg = "Network error. Please check your connection.";
+          errorMsg = t('login.errors.network_error');
         } else if (typeof data === "object" && data !== null && !Array.isArray(data)) {
           const fieldLabels = {
-            username: "Username",
-            password: "Password",
+            username: t('register.fieldLabels.username'),
+            password: t('register.fieldLabels.password'),
           };
           const messages = Object.entries(data).flatMap(([field, msgs]) => {
             // Si es non_field_errors con mensaje español de credenciales, reemplaza por inglés
             if (field === "non_field_errors" && Array.isArray(msgs)) {
               return msgs.map(msg =>
                 msg.includes("No es posible iniciar sesión")
-                  ? "Invalid credentials. Please try again."
+                  ? t('login.errors.invalid_credentials')
                   : msg
               );
             }
@@ -83,18 +86,18 @@ export default function LoginForm({
         if (onAuthenticated) onAuthenticated(userObj);
         navigate("/app", { replace: true });
       } else {
-        setError("No access token received. Please try again.");
+        setError(t('login.errors.no_token'));
       }
     } catch (err) {
-      setError("Network or server error. Please try again later.");
+      setError(t('login.errors.server_error'));
     }
   };
 
   return (
     <div>
-      <h2>Login Owly</h2>
+      <h2>{t('login.title')}</h2>
       <p className="register-text">
-        If you haven't created an account yet, please{" "}
+        {t('login.cta_register_prefix')} {" "}
         <button
           type="button"
           className="as-link"
@@ -103,15 +106,15 @@ export default function LoginForm({
             if (onRegisterLink) onRegisterLink();
           }}
         >
-          register
+          {t('login.cta_register_link')}
         </button>{" "}
-        first.
+        {t('login.cta_register_suffix')}
       </p>
       <form className="login-form" onSubmit={handleSubmit}>
         <input
           type="text"
           name="username"
-          placeholder="Username or Email"
+          placeholder={t('login.username_placeholder')}
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           required
@@ -121,7 +124,7 @@ export default function LoginForm({
           <input
             type={showPassword ? "text" : "password"}
             name="password"
-            placeholder="Password"
+            placeholder={t('login.password_placeholder')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -130,7 +133,7 @@ export default function LoginForm({
           <button
             type="button"
             className="password-toggle-btn-auth"
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t('reset.fields.password_label') : t('reset.fields.password_label')}
             onClick={() => setShowPassword((v) => !v)}
             tabIndex={0}
           >
@@ -177,9 +180,9 @@ export default function LoginForm({
             justifyContent: "center"
           }}>{error}</div>
         )}
-        <button type="submit" className="login-button">
-          Login
-        </button>
+        <Button type="submit" variant="primary" size="md">
+          {t('login.submit')}
+        </Button>
       </form>
       
     </div>

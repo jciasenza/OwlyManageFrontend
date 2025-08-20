@@ -10,7 +10,7 @@ i18n
   .init({
     fallbackLng: 'en',
     supportedLngs: ['en', 'es'],
-    ns: ['header', 'sidebar', 'dashboard', 'integrations', 'permissions', 'common', 'userLevels', 'usage', 'userManagement', 'profile'],
+    ns: ['header', 'sidebar', 'dashboard', 'integrations', 'permissions', 'common', 'userLevels', 'usage', 'userManagement', 'profile', 'auth'],
     defaultNS: 'header',
     load: 'languageOnly',
     // Disable i18next debug logs by default. Enable only if REACT_APP_I18N_DEBUG=true

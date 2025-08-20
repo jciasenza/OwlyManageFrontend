@@ -9,11 +9,14 @@ import ResetPassword from "./ResetPassword/ResetPassword";
 import owlyLogo from "../OwlyManage/assets/owly-logo.png";
 import { UserContext } from "../UserContext";
 import { clearAllAuthData } from "../context/cookieUtils";
+import { useTranslation } from "react-i18next";
+import LanguageFlagSwitcher from "./LanguageFlagSwitcher";
 
 export default function Authenticator({ setUser, onAuthenticated }) {
   const navigate = useNavigate();
   const params = useParams();
   const user = useContext(UserContext);
+  const { t } = useTranslation('auth');
 
   // Redirige a /app si el usuario está logueado y es staff
   useEffect(() => {
@@ -33,6 +36,7 @@ export default function Authenticator({ setUser, onAuthenticated }) {
     return (
       <div className="chatbot-auth-bg">
         <div className="chatbot-auth-box">
+          <LanguageFlagSwitcher />
           <img src={owlyLogo} alt="Owly Logo" />
           <ResetPassword
             uid={uid}
@@ -48,6 +52,7 @@ export default function Authenticator({ setUser, onAuthenticated }) {
     return (
       <div className="chatbot-auth-bg">
         <div className="chatbot-auth-box">
+          <LanguageFlagSwitcher />
           <img src={owlyLogo} alt="Owly Logo" />
           <Register onBack={() => navigate("/login")} />
         </div>
@@ -59,6 +64,7 @@ export default function Authenticator({ setUser, onAuthenticated }) {
     return (
       <div className="chatbot-auth-bg">
         <div className="chatbot-auth-box">
+          <LanguageFlagSwitcher />
           <img src={owlyLogo} alt="Owly Logo" />
           <ForgotPassword onCancel={() => navigate("/login")} />
         </div>
@@ -70,6 +76,7 @@ export default function Authenticator({ setUser, onAuthenticated }) {
     return (
       <div className="chatbot-auth-bg">
         <div className="chatbot-auth-box">
+          <LanguageFlagSwitcher />
           <img src={owlyLogo} alt="Owly Logo" />
           <LoginForm
             setUser={setUser}
@@ -83,7 +90,7 @@ export default function Authenticator({ setUser, onAuthenticated }) {
               onClick={() => navigate("/forgot_password")}
               style={{ marginTop: 8 }}
             >
-              Forgot your password?
+              {t('login.forgot')}
             </button>
           </div>
         </div>

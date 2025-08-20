@@ -13,6 +13,7 @@
   border-radius: 12px;
   text-align: center;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  position: relative;
 }
 
 .chatbot-auth-box img {
@@ -126,4 +127,47 @@
   height: 24px;
   margin: 0;
 }
-  
+
+/* Language switcher in the top-right corner */
+.auth-lang-switcher {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.auth-lang-switcher .lang-btn {
+  /* Override generic .chatbot-auth-box button styles */
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+  line-height: 1;
+  font-size: 20px; /* emoji size */
+}
+
+.auth-lang-switcher .lang-btn:hover,
+.auth-lang-switcher .lang-btn:focus {
+  background: transparent !important;
+  outline: none;
+}
+
+/* Prevent parent hover rule from coloring the flag button */
+.chatbot-auth-box .auth-lang-switcher .lang-btn:hover {
+  background: transparent !important;
+}
+
+.auth-lang-switcher__flag {
+  width: 25px !important;
+  height: 25px !important;
+}

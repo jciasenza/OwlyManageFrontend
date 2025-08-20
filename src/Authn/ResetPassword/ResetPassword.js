@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from "react";
 import "./ResetPassword.css";
+import { useTranslation } from "react-i18next";
+import Button from "../../OwlyManage/components/Button/Button";
 
 export default function ResetPassword({ onCancel, uid, token }) {
+  const { t } = useTranslation('auth');
   const [new_password, setNewPassword] = useState("");
   const [new_password_confirm, setNewPasswordConfirm] = useState("");
   const [error, setError] = useState("");
@@ -26,17 +29,18 @@ export default function ResetPassword({ onCancel, uid, token }) {
   if (!uid || !token) {
     return (
       <div className="reset-container">
-        <h2 className="reset-title">Reset Password</h2>
+        <h2 className="reset-title">{t('reset.title')}</h2>
         <div className="reset-error">
-          Invalid or missing reset link. Please request a new password reset.
+          {t('reset.invalid_link')}
         </div>
-        <button
-          className="reset-login-btn"
+        <Button
+          variant="primary"
+          size="md"
           onClick={onCancel}
           style={{ marginTop: 16 }}
         >
-          Go to login
-        </button>
+          {t('reset.go_login')}
+        </Button>
       </div>
     );
   }
@@ -44,7 +48,7 @@ export default function ResetPassword({ onCancel, uid, token }) {
   const handleResetPassword = async (e) => {
     e.preventDefault();
     if (!new_password || !new_password_confirm) {
-      setError("Complete all fields");
+      setError(t('reset.errors.complete_all'));
       return;
     }
     try {
@@ -66,9 +70,9 @@ export default function ResetPassword({ onCancel, uid, token }) {
         const data = await response.json();
         if (typeof data === "object" && data !== null && !Array.isArray(data)) {
           const fieldLabels = {
-            new_password: "Password",
-            new_password_confirm: "Confirm password",
-            password: "Password",
+            new_password: t('reset.errors.fieldLabels.new_password'),
+            new_password_confirm: t('reset.errors.fieldLabels.new_password_confirm'),
+            password: t('reset.errors.fieldLabels.password'),
           };
           const mensajes = Object.entries(data).flatMap(([field, msgs]) => {
             const label = fieldLabels[field] || field;
@@ -80,13 +84,13 @@ export default function ResetPassword({ onCancel, uid, token }) {
         } else if (data.message) {
           setError(data.message);
         } else {
-          setError("Error during password reset. Please try again.");
+          setError(t('reset.errors.generic_try_again'));
         }
         return;
       }
       const data = await response.json();
       if (response.ok) {
-        setSuccess(data.message || data.detail || "Password has been reset successfully.");
+        setSuccess(data.message || data.detail || t('reset.success.reset_ok'));
         
         // Iniciar cuenta regresiva de 3 segundos
         setCountdown(3);
@@ -96,39 +100,40 @@ export default function ResetPassword({ onCancel, uid, token }) {
         setError(data.message || data.detail || JSON.stringify(data));
       }
     } catch (err) {
-      setError("Error during password reset");
+      setError(t('reset.errors.generic'));
     }
   };
 
   return (
     <div className="reset-container">
-      <h2 className="reset-title">Reset Password</h2>
+      <h2 className="reset-title">{t('reset.title')}</h2>
       {success ? (
         <div className="reset-success-block">
           <div className="reset-success">{success}</div>
           <p style={{ fontSize: '14px', color: '#666', marginTop: '8px' }}>
             {countdown !== null ? 
-              `Redirecting to login in ${countdown} seconds...` : 
-              "You will be redirected to login in a few seconds..."
+              t('reset.redirect_in', { seconds: countdown }) : 
+              t('reset.redirect_wait')
             }
           </p>
-          <button
-            className="reset-login-btn"
+          <Button
+            variant="primary"
+            size="md"
             onClick={onCancel}
             style={{ marginTop: 16 }}
           >
-            Go to login now
-          </button>
+            {t('reset.go_login_now')}
+          </Button>
         </div>
       ) : (
         <>
-          <p className="reset-text">Please enter your new password</p>
+          <p className="reset-text">{t('reset.intro')}</p>
           <form onSubmit={handleResetPassword} className="reset-form">
-            <label htmlFor="password">Password:</label>
+            <label htmlFor="password">{t('reset.fields.password_label')}</label>
             <div className="password-input-wrapper-reset">
               <input
                 type={showPassword ? "text" : "password"}
-                placeholder="Password"
+                placeholder={t('reset.fields.password_placeholder')}
                 value={new_password}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="reset-input-password"
@@ -137,7 +142,7 @@ export default function ResetPassword({ onCancel, uid, token }) {
               <button
                 type="button"
                 className="password-toggle-btn-auth"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={t('reset.fields.password_label')}
                 onClick={() => setShowPassword((v) => !v)}
                 tabIndex={0}
               >
@@ -172,11 +177,11 @@ export default function ResetPassword({ onCancel, uid, token }) {
                 )}
               </button>
             </div>
-            <label htmlFor="password_confirm">Confirm password:</label>
+            <label htmlFor="password_confirm">{t('reset.fields.password_confirm_label')}</label>
             <div className="password-input-wrapper-reset">
               <input
                 type={showPasswordConfirm ? "text" : "password"}
-                placeholder="Confirm password"
+                placeholder={t('reset.fields.password_confirm_placeholder')}
                 value={new_password_confirm}
                 onChange={(e) => setNewPasswordConfirm(e.target.value)}
                 className="reset-input-password"
@@ -185,9 +190,7 @@ export default function ResetPassword({ onCancel, uid, token }) {
               <button
                 type="button"
                 className="password-toggle-btn-auth"
-                aria-label={
-                  showPasswordConfirm ? "Hide password" : "Show password"
-                }
+                aria-label={t('reset.fields.password_confirm_label')}
                 onClick={() => setShowPasswordConfirm((v) => !v)}
                 tabIndex={0}
               >
@@ -234,16 +237,18 @@ export default function ResetPassword({ onCancel, uid, token }) {
               error && <div className="reset-error">{error}</div>
             )}
             <div className="reset-buttons">
-              <button type="submit" className="reset-button">
-                Confirm
-              </button>
-              <button
+              <Button type="submit" variant="primary" size="md" className="reset-button">
+                {t('reset.confirm')}
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
+                size="md"
                 className="reset-button"
                 onClick={() => onCancel()}
               >
-                Cancel
-              </button>
+                {t('reset.cancel')}
+              </Button>
             </div>
           </form>
         </>

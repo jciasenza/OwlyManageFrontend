@@ -59,25 +59,7 @@ body {
 }
 
 /* Base button styles */
-.owly-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s;
-  border: 1px solid transparent;
-  cursor: pointer;
-  outline: none;
-  text-decoration: none;
-}
 
-.owly-btn:disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
 
 .owly-btn-primary {
   background-color: var(--primary);

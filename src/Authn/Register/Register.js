@@ -2,9 +2,12 @@ import React, { useState } from "react";
 import "./Register.css";
 import { useNavigate } from "react-router-dom";
 import { setUserCookie } from "../../context/cookieUtils";
+import { useTranslation } from "react-i18next";
+import Button from "../../OwlyManage/components/Button/Button";
 
 export default function Register({ onBack }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('auth');
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -18,7 +21,7 @@ export default function Register({ onBack }) {
   const handleRegister = async (e) => {
     e.preventDefault();
     if (!username || !password || !email || !passwordConfirm) {
-      setError("Complete all fields");
+      setError(t('register.errors.complete_all'));
       return;
     }
     try {
@@ -43,11 +46,11 @@ export default function Register({ onBack }) {
         if (typeof data === "object" && data !== null && !Array.isArray(data)) {
           // Diccionario para mapear los nombres de campo a su label
           const fieldLabels = {
-            username: "Username",
-            name: "Full name",
-            email: "Email",
-            password: "Password",
-            password_confirm: "Confirm password",
+            username: t('register.fieldLabels.username'),
+            name: t('register.fieldLabels.name'),
+            email: t('register.fieldLabels.email'),
+            password: t('register.fieldLabels.password'),
+            password_confirm: t('register.fieldLabels.password_confirm'),
           };
           // Junta todos los mensajes formateados: 'Label: mensaje'
           const mensajes = Object.entries(data).flatMap(([field, msgs]) => {
@@ -87,20 +90,20 @@ export default function Register({ onBack }) {
         navigate("/");
       } else {
         // Si no devuelve tokens, solo muestra mensaje y redirige a login
-        setSuccess("Usuario registrado, por favor inicia sesión.");
+        setSuccess(t('register.success.registered'));
         navigate("/login");
       }
     } catch (err) {
-      setError("Error during registration");
+      setError(t('register.errors.generic'));
     }
   };
 
   return (
     <div className="register-container">
-      <h2 className="register-title">Register Owly</h2>
+      <h2 className="register-title">{t('register.title')}</h2>
 
       <p className="register-text">
-        Already have an account? Please{" "}
+        {t('register.cta_login_prefix')} {" "}
         <button
           type="button"
           className="as-link"
@@ -108,41 +111,41 @@ export default function Register({ onBack }) {
             if (onBack) onBack();
           }}
         >
-          log in
+          {t('register.cta_login_link')}
         </button>
       </p>
       <form onSubmit={handleRegister} className="register-form">
-        <label htmlFor="username">Username:</label>
+        <label htmlFor="username">{t('register.fields.username_label')}</label>
         <input
           type="text"
-          placeholder="Username"
+          placeholder={t('register.fields.username_placeholder')}
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           className="register-input"
           required
         />
-        <label htmlFor="name">Full name:</label>
+        <label htmlFor="name">{t('register.fields.name_label')}</label>
         <input
           type="text"
-          placeholder="Full name"
+          placeholder={t('register.fields.name_placeholder')}
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="register-input"
         />
-        <label htmlFor="email">Email:</label>
+        <label htmlFor="email">{t('register.fields.email_label')}</label>
         <input
           type="email"
-          placeholder="Email"
+          placeholder={t('register.fields.email_placeholder')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="register-input"
           required
         />
-        <label htmlFor="password">Password:</label>
+        <label htmlFor="password">{t('register.fields.password_label')}</label>
         <div className="password-input-wrapper-register">
           <input
             type={showPassword ? "text" : "password"}
-            placeholder="Password"
+            placeholder={t('register.fields.password_placeholder')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="register-input-password"
@@ -151,7 +154,7 @@ export default function Register({ onBack }) {
           <button
             type="button"
             className="password-toggle-btn-auth"
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={t('register.fields.password_label')}
             onClick={() => setShowPassword((v) => !v)}
             tabIndex={0}
           >
@@ -186,11 +189,11 @@ export default function Register({ onBack }) {
             )}
           </button>
         </div>
-        <label htmlFor="password_confirm">Confirm password:</label>
+        <label htmlFor="password_confirm">{t('register.fields.password_confirm_label')}</label>
         <div className="password-input-wrapper-register">
           <input
             type={showPasswordConfirm ? "text" : "password"}
-            placeholder="Confirm password"
+            placeholder={t('register.fields.password_confirm_placeholder')}
             value={passwordConfirm}
             onChange={(e) => setPasswordConfirm(e.target.value)}
             className="register-input-password"
@@ -199,7 +202,7 @@ export default function Register({ onBack }) {
           <button
             type="button"
             className="password-toggle-btn-auth"
-            aria-label={showPasswordConfirm ? "Hide password" : "Show password"}
+            aria-label={t('register.fields.password_confirm_label')}
             onClick={() => setShowPasswordConfirm((v) => !v)}
             tabIndex={0}
           >
@@ -247,9 +250,9 @@ export default function Register({ onBack }) {
         )}
         {success && <div className="register-success">{success}</div>}
         <div className="register-buttons">
-          <button type="submit" className="register-button">
-            Register
-          </button>
+          <Button type="submit" variant="primary" size="md" className="register-button">
+            {t('register.submit')}
+          </Button>
         </div>
       </form>
     </div>
