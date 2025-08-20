@@ -25,8 +25,12 @@ export const getSSOModeFromUrl = () => {
  * @returns {string} URL completa para iniciar SSO
  */
 export const buildSSOUrl = (useProd = true, responseMode = 'redirect') => {
-  // Determinar si estamos en producción basado en hostname si useProd no se especifica
-  const isProduction = useProd !== false && window.location.hostname.includes('owly.aulasneo.com');
+  // Determinar si estamos en producción de forma dinámica sin hardcodear dominios
+  const isProduction = useProd !== false && (
+    process.env.NODE_ENV === 'production' ||
+    window.location.protocol === 'https:' ||
+    (!window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1'))
+  );
   
   // Usar variables de entorno si están disponibles, sino usar URLs por defecto
   const rawBase = isProduction
