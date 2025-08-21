@@ -146,16 +146,36 @@ export default function Integrations() {
   // Create handler for organization_platform
   const handleCreateOrganizationPlatform = async (formData) => {
     try {
+      // Validate other_urls: allow empty -> {}, non-empty must be valid JSON
+      let otherUrlsObj = {};
+      if (typeof formData.other_urls === "string") {
+        const str = formData.other_urls.trim();
+        if (str) {
+          try {
+            otherUrlsObj = JSON.parse(str);
+          } catch (e) {
+            const err = new Error("Invalid JSON for other_urls");
+            err.response = {
+              data: {
+                other_urls: [ t('modal.errors.invalidJson') ],
+              },
+            };
+            throw err;
+          }
+        }
+      } else if (
+        formData.other_urls && typeof formData.other_urls === "object"
+      ) {
+        otherUrlsObj = formData.other_urls;
+      }
+
       const payload = {
         base_url: formData.base_url,
         secret_key: formData.secret_key,
         client_id: formData.client_id,
         callback_url: formData.callback_url,
-        // Enviar other_urls como objeto; si viene como string JSON, parsearlo; si vacío, {}
-        other_urls:
-          typeof formData.other_urls === "string"
-            ? (formData.other_urls.trim() ? JSON.parse(formData.other_urls) : {})
-            : (formData.other_urls || {}),
+        // other_urls validado arriba
+        other_urls: otherUrlsObj,
         is_active: Boolean(formData.is_active),
         integration: typeof formData.platform === "string" ? Number(formData.platform) : formData.platform,
         organization: user?.organization_id,

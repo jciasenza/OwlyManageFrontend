@@ -421,11 +421,18 @@ export default function IntegrationModal({
             <textarea
               value={formData.other_urls}
               onChange={(e) => handleChange("other_urls", e.target.value)}
-              className="integration-modal-input"
+              className={`integration-modal-input${
+                fieldErrors.other_urls ? " integration-modal-input-error" : ""
+              }`}
               placeholder={t('modal.fields.otherUrlsPlaceholder')}
               rows={5}
               style={{ fontFamily: "monospace", resize: "vertical" }}
             />
+            {fieldErrors.other_urls && (
+              <div className="integration-modal-error">
+                {fieldErrors.other_urls[0]}
+              </div>
+            )}
           </div>
           <div className={`integration-modal-actions ${mode === "configure" && onDelete ? "has-delete" : ""}`}>
             {mode === "configure" && onDelete && (
