@@ -193,6 +193,8 @@ export default function UserManagement() {
   const divisor = canonicalPageSize || maxSeenPageSize || (users.length || 1);
   const totalPages = Math.max(1, Math.ceil((pagination.count || 0) / divisor));
   const visibleUsers = users;
+  // Detect Safari (exclude Chrome on iOS and Android)
+  const isSafari = typeof navigator !== 'undefined' && /safari/i.test(navigator.userAgent) && !/chrome|android/i.test(navigator.userAgent);
 
   const getRoleInfo = (role) => roleConfig[role] || roleConfig.student;
   const getRoleLabel = (role) => (role === 'admin' ? t('modal.options.role.admin') : t('modal.options.role.student'));
@@ -402,8 +404,9 @@ export default function UserManagement() {
                             <span
                               className="badge"
                               style={{
-                                backgroundColor: `${roleInfo.color}20`,
+                                backgroundColor: isSafari ? 'transparent' : `${roleInfo.color}20`,
                                 color: roleInfo.color,
+                                WebkitTextFillColor: roleInfo.color,
                               }}
                             >
                               {getRoleLabel(roleKey)}

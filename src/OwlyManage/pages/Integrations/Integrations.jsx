@@ -93,7 +93,15 @@ export default function Integrations() {
     setIsSavingConfig(true);
     try {
       // PATCH configuración de plataforma por PK
-      const payload = { ...configPayload, organization: user?.organization_id };
+      // Enviar únicamente other_urls como objeto (JSONField)
+      const payload = {
+        ...configPayload,
+        other_urls:
+          typeof configPayload?.other_urls === "string"
+            ? (configPayload.other_urls.trim() ? JSON.parse(configPayload.other_urls) : {})
+            : (configPayload?.other_urls || {}),
+        organization: user?.organization_id,
+      };
       if (configData && configData.id) {
         await customFetch.patch(
           `/api/integrations/organization_platform/${configData.id}/`,
@@ -143,7 +151,11 @@ export default function Integrations() {
         secret_key: formData.secret_key,
         client_id: formData.client_id,
         callback_url: formData.callback_url,
-        others_url: formData.others_url,
+        // Enviar other_urls como objeto; si viene como string JSON, parsearlo; si vacío, {}
+        other_urls:
+          typeof formData.other_urls === "string"
+            ? (formData.other_urls.trim() ? JSON.parse(formData.other_urls) : {})
+            : (formData.other_urls || {}),
         is_active: Boolean(formData.is_active),
         integration: typeof formData.platform === "string" ? Number(formData.platform) : formData.platform,
         organization: user?.organization_id,

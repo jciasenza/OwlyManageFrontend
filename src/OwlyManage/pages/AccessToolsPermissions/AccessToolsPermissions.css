@@ -172,11 +172,25 @@
 .btn-delete {
   background-color: var(--destructive);
   color: var(--destructive-foreground);
+  /* Safari: remove native button styles and prevent background bleed */
+  appearance: none;
+  -webkit-appearance: none;
+  background-clip: padding-box;
 }
 
 .btn-delete:hover {
   opacity: 0.9;
   transform: translateY(-1px);
+}
+
+/* Ensure icon is visible on destructive background in Safari */
+.btn-delete svg {
+  stroke: var(--destructive-foreground) !important;
+  fill: transparent !important;
+}
+.btn-delete svg path {
+  stroke: var(--destructive-foreground) !important;
+  fill: transparent !important;
 }
 
 .icon-pencil {
@@ -196,9 +210,23 @@
 }
 
 .filter-blue {
-  background-color: rgba(59, 130, 246, 0.1);
-  color: rgb(59, 130, 246);
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  /* Ensure readable contrast and stable rendering in Safari */
+  appearance: none;
+  -webkit-appearance: none;
+  background-clip: padding-box;
+  mix-blend-mode: normal;
+  background-color: rgba(59, 130, 246, 0.16) !important; /* stronger contrast */
+  color: rgb(29, 78, 216) !important; /* #1d4ed8 */
+  -webkit-text-fill-color: rgb(29, 78, 216) !important; /* Safari enforce text color */
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  background-image: none !important; /* avoid gradients interfering */
+}
+
+@media (prefers-color-scheme: dark) {
+  .filter-blue {
+    background-color: rgba(59, 130, 246, 0.22) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+  }
 }
 
 /* Card styles */

@@ -27,13 +27,13 @@
     "integrationNoName": "It doesn't have any integration",
     "fields": {
       "baseUrl": "Base URL",
-      "baseUrlPlaceholder": "http://www.example.com",
+      "baseUrlPlaceholder": "example.com",
       "secretKey": "Secret Key",
       "clientId": "Client ID",
       "callbackUrl": "Callback URL",
-      "callbackUrlPlaceholder": "http://www.example.com/callback",
+      "callbackUrlPlaceholder": "https://example.com/callback",
       "otherUrls": "Others URL (JSON)",
-      "otherUrlsPlaceholder": "{\"url1\": \"https://example.com/api1\", \"url2\": \"https://example.com/api2\"}"
+      "otherUrlsPlaceholder": "{\n  \"scope\": [],\n  \"cms_url\": \"https://studio.campus.example.com\",\n  \"lms_url\": \"https://campus.example.com\"\n}"
     },
     "errors": {
       "required": "This field is required.",

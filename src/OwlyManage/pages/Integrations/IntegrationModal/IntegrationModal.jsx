@@ -225,12 +225,36 @@ export default function IntegrationModal({
     
     try {
       if (mode === "add") {
-        await onSave(formData, handleBackendErrors);
+        // En modo add, también validar y parsear other_urls a objeto JSON si viene como string
+        let otherUrlsParsed = {};
+        if (typeof formData.other_urls === "string" && formData.other_urls.trim() !== "") {
+          try {
+            otherUrlsParsed = JSON.parse(formData.other_urls);
+            if (otherUrlsParsed === null || typeof otherUrlsParsed !== "object" || Array.isArray(otherUrlsParsed)) {
+              throw new Error("other_urls must be a JSON object");
+            }
+          } catch (e) {
+            setFieldErrors((prev) => ({
+              ...prev,
+              other_urls: [t('modal.errors.invalidJson')],
+            }));
+            return;
+          }
+        } else if (typeof formData.other_urls === "object" && formData.other_urls !== null) {
+          otherUrlsParsed = formData.other_urls;
+        }
+
+        const payloadAdd = {
+          ...formData,
+          other_urls: otherUrlsParsed,
+        };
+
+        await onSave(payloadAdd, handleBackendErrors);
         onClose();
       } else {
         // Solo pasar campos de config en configure
         // Parse other_urls JSON string into object; validate before sending
-        let otherUrlsParsed = null;
+        let otherUrlsParsed = {};
         if (typeof formData.other_urls === "string" && formData.other_urls.trim() !== "") {
           try {
             otherUrlsParsed = JSON.parse(formData.other_urls);

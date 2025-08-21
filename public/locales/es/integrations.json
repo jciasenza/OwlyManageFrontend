@@ -27,17 +27,17 @@
     "integrationNoName": "No tiene integración",
     "fields": {
       "baseUrl": "URL base",
-      "baseUrlPlaceholder": "http://www.ejemplo.com",
+      "baseUrlPlaceholder": "example.com",
       "secretKey": "Clave secreta",
       "clientId": "ID de cliente",
       "callbackUrl": "URL de callback",
-      "callbackUrlPlaceholder": "http://www.ejemplo.com/callback",
+      "callbackUrlPlaceholder": "https://example.com/callback",
       "otherUrls": "Otras URLs (JSON)",
-      "otherUrlsPlaceholder": "{\"url1\": \"https://ejemplo.com/api1\", \"url2\": \"https://ejemplo.com/api2\"}"
+      "otherUrlsPlaceholder": "{\n  \"scope\": [],\n  \"cms_url\": \"https://studio.campus.example.com\",\n  \"lms_url\": \"https://campus.example.com\"\n}"
     },
     "errors": {
       "required": "Este campo es requerido.",
-      "invalidJson": "JSON inválido. Proporciona un objeto JSON válido (p. ej. {\"url1\": \"https://...\"}).",
+      "invalidJson": "JSON inválido. Proporciona un objeto JSON válido (p. ej. {\"cms_url\": \"https://...\"}).",
       "general": "Ocurrió un error. Inténtalo nuevamente."
     },
     "delete": {
