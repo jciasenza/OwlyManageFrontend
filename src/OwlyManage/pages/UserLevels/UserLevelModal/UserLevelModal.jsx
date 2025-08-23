@@ -13,7 +13,6 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
   const currentUserOrganization = userCtx?.organization || userCtx?.user?.organization_id || userCtx?.organization_id;
   
   const [formData, setFormData] = useState({
-    code: "",
     name: "",
     token_limit: "",
   });
@@ -25,13 +24,11 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
     if (isOpen) {
       if (level) {
         setFormData({
-          code: level.code || "",
           name: level.name || "",
           token_limit: level.token_limit?.toString() || "",
         });
       } else {
         setFormData({
-          code: "",
           name: "",
           token_limit: "",
         });
@@ -59,12 +56,6 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
 
   const validateForm = () => {
     const newErrors = {};
-
-    if (!formData.code.trim()) {
-      newErrors.code = t('modal.errors.codeRequired');
-    } else if (formData.code.length > 20) {
-      newErrors.code = t('modal.errors.codeMax');
-    }
 
     if (!formData.name.trim()) {
       newErrors.name = t('modal.errors.nameRequired');
@@ -95,7 +86,6 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
     setIsLoading(true);
     try {
       const submitData = {
-        code: formData.code.trim(),
         name: formData.name.trim(),
         token_limit: parseInt(formData.token_limit),
         organization: currentUserOrganization?.id || currentUserOrganization || null,
@@ -178,25 +168,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
             </div>
           )}
 
-          <div className="user-level-modal-field">
-            <label htmlFor="code" className="user-level-modal-label">
-              {t('modal.fields.code')} *
-            </label>
-            <input
-              type="text"
-              id="code"
-              name="code"
-              value={formData.code}
-              onChange={handleInputChange}
-              className={`user-level-modal-input ${errors.code ? "error" : ""}`}
-              placeholder={t('modal.fields.codePlaceholder')}
-              disabled={isLoading}
-              maxLength={20}
-            />
-            {errors.code && (
-              <span className="user-level-modal-error">{errors.code}</span>
-            )}
-          </div>
+          {/* Code is system-managed: hidden and non-editable */}
 
           <div className="user-level-modal-field">
             <label htmlFor="name" className="user-level-modal-label">

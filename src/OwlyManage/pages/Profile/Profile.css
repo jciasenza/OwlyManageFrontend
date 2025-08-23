@@ -81,6 +81,20 @@
   outline-offset: 2px;
 }
 
+/* Disable hover/focus effects when editing is not allowed */
+.profile-avatar.no-hover {
+  cursor: default !important;
+  transition: none;
+}
+.profile-avatar.no-hover:hover,
+.profile-avatar.no-hover:focus {
+  transform: none !important;
+  box-shadow: 0 2px 10px 0 rgba(80, 80, 120, 0.08) !important;
+}
+.profile-avatar.no-hover:focus-visible {
+  outline: none !important;
+}
+
 /* Tooltip using data-tooltip */
 .profile-avatar::after {
   content: attr(data-tooltip);
@@ -117,6 +131,14 @@
 .profile-avatar:focus::after,
 .profile-avatar:focus::before {
   opacity: 1;
+}
+
+/* And keep tooltip hidden for no-hover state */
+.profile-avatar.no-hover:hover::after,
+.profile-avatar.no-hover:hover::before,
+.profile-avatar.no-hover:focus::after,
+.profile-avatar.no-hover:focus::before {
+  opacity: 0 !important;
 }
 
 .profile-info-main h2 {

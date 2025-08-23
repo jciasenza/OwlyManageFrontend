@@ -48,8 +48,7 @@ export default function UserLevels() {
   const filteredLevels = levels.filter((level) => {
     const matchesSearch =
       !searchTerm ||
-      (level.name && level.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (level.code && level.code.toLowerCase().includes(searchTerm.toLowerCase()));
+      (level.name && level.name.toLowerCase().includes(searchTerm.toLowerCase()))
 
     const matchesToken =
       tokenFilter === "all" ||
@@ -244,7 +243,6 @@ export default function UserLevels() {
                 <thead className="table-horizontal-lines">
                   <tr>
                     <th>{t('page.table.level')}</th>
-                    <th>{t('page.table.code')}</th>
                     <th>{t('page.table.tokenLimit')}</th>
                     <th>{t('page.table.usersCount')}</th>
                     <th>{t('page.table.created')}</th>
@@ -273,12 +271,6 @@ export default function UserLevels() {
                             </p>
                           </div>
                         </div>
-                      </td>
-
-                      <td>
-                        <span className="badge filter-blue">
-                          {level.code}
-                        </span>
                       </td>
 
                       <td className="user-levels-table-token">

@@ -295,6 +295,8 @@ export default function Profile() {
   const currentUser = normalizeUserShape(
     (Array.isArray(users) && users.find((u) => u.email === user.email)) || user
   );
+  // Permisos: solo staff/superuser puede editar su perfil
+  const canEditProfile = !!(currentUser?.is_staff || currentUser?.is_superuser);
 
   // Helpers de formato
   const fmt = new Intl.NumberFormat();
@@ -313,19 +315,23 @@ export default function Profile() {
         <div className="profile-header">
           <div className="profile-info-header">
             <div
-              className="profile-avatar"
-              role="button"
-              tabIndex={0}
-              title={t("header.editProfileTooltip")}
-              data-tooltip={t("header.editProfileTooltip")}
-              onClick={() => setIsModalOpen(true)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setIsModalOpen(true);
-                }
-              }}
-              style={{ cursor: "pointer" }}
+              className={`profile-avatar ${!canEditProfile ? "no-hover" : ""}`}
+              role={canEditProfile ? "button" : undefined}
+              tabIndex={canEditProfile ? 0 : -1}
+              title={canEditProfile ? t("header.editProfileTooltip") : undefined}
+              data-tooltip={canEditProfile ? t("header.editProfileTooltip") : undefined}
+              onClick={canEditProfile ? () => setIsModalOpen(true) : undefined}
+              onKeyDown={
+                canEditProfile
+                  ? (e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setIsModalOpen(true);
+                      }
+                    }
+                  : undefined
+              }
+              style={{ cursor: canEditProfile ? "pointer" : "default" }}
             >
               <User size={44} />
             </div>
@@ -348,6 +354,7 @@ export default function Profile() {
                     const used = accountActivity?.summary?.total_tokens || 0;
                     const total = Number(tokens) || 0;
                     const pct = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
+                    console.log("pct", pct, used, total);
                     // Color sólido que va de verde (120) a rojo (0) según porcentaje
                     const hue = 120 - (pct * 1.2);
                     const barColor = `hsl(${Math.max(0, Math.min(120, hue))}, 70%, 45%)`;
@@ -710,15 +717,17 @@ export default function Profile() {
           onCancel={handleCancelToggle}
           loading={integrationToToggle ? updatingIntegrationIds.includes(integrationToToggle.id) : false}
         />
-        <UserModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          user={currentUser}
-          users={users}
-          tokenLimits={tokenLimits}
-          levelOptions={levelOptions}
-          onSave={handleSaveProfile}
-        />
+        {canEditProfile && (
+          <UserModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            user={currentUser}
+            users={users}
+            tokenLimits={tokenLimits}
+            levelOptions={levelOptions}
+            onSave={handleSaveProfile}
+          />
+        )}
       </div>
     </div>
   );
