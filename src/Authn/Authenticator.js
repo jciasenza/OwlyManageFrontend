@@ -18,6 +18,15 @@ export default function Authenticator({ setUser, onAuthenticated }) {
   const user = useContext(UserContext);
   const { t } = useTranslation('auth');
 
+  // Si estamos en pantallas de autenticación sin usuario, ocultar el chat inmediatamente
+  useEffect(() => {
+    const path = window.location.pathname;
+    const isAuthScreen = ["/", "/login", "/register", "/forgot_password"].some(p => path.startsWith(p)) || path.includes('/reset_password/');
+    if (!user && isAuthScreen) {
+      try { window.owlyTeardownChatNow?.(); } catch (_) {}
+    }
+  }, [user]);
+
   // Redirige a /app si el usuario está logueado y es staff
   useEffect(() => {
     if (user && user.is_staff === true) {
@@ -123,6 +132,18 @@ export async function logoutUser({ setUser, token } = {}) {
   // Limpiar completamente todos los datos de autenticación
   clearAllAuthData();
 
+  // Teardown inmediato del chat embebido
+  try { window.owlyTeardownChatNow?.(); } catch (_) {}
+
+  // Reintentos cortos para capturar re-render tardío del embed (durante navegación)
+  try {
+    const start = Date.now();
+    const interval = setInterval(() => {
+      try { window.owlyTeardownChatNow?.(); } catch (_) {}
+      if (Date.now() - start > 2500) clearInterval(interval);
+    }, 200);
+  } catch (_) {}
+
   // Notificar logout a otras partes de la app (SSO simple)
   try {
     // Hijos (iframes)
@@ -143,4 +164,15 @@ export async function logoutUser({ setUser, token } = {}) {
   }
 
   if (setUser) setUser(null);
+
+  // Forzar recarga dura para asegurar que el embed no persista en memoria
+  // Pequeño delay para permitir que el teardown/envíos postMessage se apliquen
+  setTimeout(() => {
+    try {
+      // Volver a la pantalla raíz de autenticación con recarga completa
+      window.location.replace("/");
+    } catch (_) {
+      window.location.href = "/";
+    }
+  }, 150);
 }
