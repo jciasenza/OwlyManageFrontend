@@ -119,41 +119,12 @@ export default function Sidebar({ isOpen, onClose }) {
                 className={({ isActive }) =>
                   "owly-sidebar-nav-link" + (isActive ? " active" : "")
                 }
-                onClick={(e) => {
+                onClick={() => {
                   if (item.name === "Chat with Owly") {
-                    // Ensure script is present and request open/maximize immediately
-                    try { if (typeof window !== 'undefined' && typeof window.owlyOpenChatNow === 'function') { window.owlyOpenChatNow(); } } catch (_) {}
-                    // Trigger chat open/maximize while allowing navigation to the route
-                    try {
-                      const frames = Array.from(document.querySelectorAll('iframe'));
-                      const payloads = [
-                        { type: 'owly-chat-open', isOpen: true, isMaximized: true },
-                        { type: 'OPEN_CHAT', maximize: true },
-                        { type: 'MAXIMIZE_CHAT' },
-                      ];
-                      frames.forEach((f) => {
-                        try {
-                          const src = f.getAttribute('src') || '';
-                          const origin = src ? new URL(src).origin : '*';
-                          if (f.contentWindow) {
-                            payloads.forEach((p) => {
-                              try { f.contentWindow.postMessage(p, origin); } catch (_) {}
-                              try { f.contentWindow.postMessage(p, '*'); } catch (_) {}
-                            });
-                          }
-                        } catch (_) {}
-                      });
-                      const api = (window && (window.OwlyChat || window.owlyChat || window.owly)) || null;
-                      if (api) {
-                        try { api.open?.(); } catch (_) {}
-                        try { api.maximize?.(); } catch (_) {}
-                        try { api.show?.(); } catch (_) {}
-                      }
-                    } catch (_) {}
+                    navigate('/app/chat');
+                    return;
                   }
-                  if (window.innerWidth < 1024) {
-                    onClose();
-                  }
+                  if (window.innerWidth < 1024) { onClose?.(); }
                 }}
               >
                 {item.name === "Chat with Owly" ? (

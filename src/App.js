@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { UserContext } from "./UserContext";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import OwlyManage from "./OwlyManage/OwlyManage";
 import Authenticator from "./Authn/Authenticator";
 import PrivateRoute from "./PrivateRoute";
@@ -101,153 +101,8 @@ if (typeof window !== "undefined") {
   });
 }
 
-// Immediate chat teardown to be used on logout
-function teardownChatNow() {
-  try {
-    const HIDE_STYLE_ID = 'owly-chat-hide-style';
-    const payloads = [
-      { type: 'owly-chat-open', isOpen: false, isMaximized: false },
-      { type: 'CLOSE_CHAT' },
-      { type: 'MINIMIZE_CHAT' },
-      { type: 'OWLY_CHAT_HIDE' },
-    ];
-    const frames = Array.from(document.querySelectorAll('iframe'));
-    frames.forEach((f) => {
-      try {
-        const src = f.getAttribute('src') || '';
-        const origin = src ? new URL(src).origin : '*';
-        if (f.contentWindow) {
-          payloads.forEach((p) => {
-            try { f.contentWindow.postMessage(p, origin); } catch (_) {}
-            try { f.contentWindow.postMessage(p, '*'); } catch (_) {}
-          });
-        }
-      } catch (_) {}
-    });
-    payloads.forEach((p) => { try { window.postMessage(p, '*'); } catch (_) {} });
-
-    // Remove chat script
-    const script = document.getElementById('owly-chat-embed-script');
-    if (script && script.parentNode) script.parentNode.removeChild(script);
-    
-    // Remove chat iframes
-    Array.from(document.querySelectorAll('iframe')).forEach((f) => {
-      const src = f.getAttribute('src') || '';
-      if (src.includes('chat.owly.aulasneo.com') || src.includes('owly-chat')) {
-        try { f.remove(); } catch (_) {}
-      }
-    });
-    // Remove containers in light DOM
-    Array.from(document.querySelectorAll('[data-owly-chat], .owly-chat-container, #owly-chat-container'))
-      .forEach((el) => { try { el.remove(); } catch (_) {} });
-    // Remove containers inside open Shadow DOMs
-    try {
-      const walker = document.createTreeWalker(document, NodeFilter.SHOW_ELEMENT);
-      const selectors = ['[data-owly-chat]', '.owly-chat-container', '#owly-chat-container'];
-      const visitShadow = (root) => {
-        try {
-          selectors.forEach((sel) => {
-            root.querySelectorAll(sel).forEach((el) => { try { el.remove(); } catch (_) {} });
-          });
-        } catch (_) {}
-      };
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (node && node.shadowRoot) visitShadow(node.shadowRoot);
-      }
-    } catch (_) {}
-
-    // Add defensive hide style
-    if (!document.getElementById(HIDE_STYLE_ID)) {
-      const style = document.createElement('style');
-      style.id = HIDE_STYLE_ID;
-      style.textContent = `
-        iframe[src*="chat.owly.aulasneo.com"],
-        [data-owly-chat],
-        .owly-chat-container,
-        #owly-chat-container { display: none !important; visibility: hidden !important; }
-      `;
-      document.head.appendChild(style);
-    }
-  } catch (_) {}
-}
-
-// Expose teardown for debugging/manual calls if needed
-if (typeof window !== 'undefined') {
-  window.owlyTeardownChatNow = teardownChatNow;
-}
-
-// Ensure chat script present and request open/maximize
-async function ensureChatAndOpen() {
-  try {
-    const CHAT_SCRIPT_ID = 'owly-chat-embed-script';
-    const CHAT_SRC = 'https://chat.owly.aulasneo.com/owly-chatbot-embed.min.js';
-    const CHAT_BASE_ORIGIN = 'https://chat.owly.aulasneo.com';
-
-    // 1) Ensure script exists
-    const injectScript = () => new Promise((resolve) => {
-      let s = document.getElementById(CHAT_SCRIPT_ID);
-      if (s) return resolve(true);
-      s = document.createElement('script');
-      s.id = CHAT_SCRIPT_ID;
-      s.src = CHAT_SRC;
-      s.async = true;
-      s.onload = () => resolve(true);
-      s.onerror = () => resolve(false);
-      document.body.appendChild(s);
-    });
-    await injectScript();
-
-    // 2) Helper to broadcast open/maximize
-    const broadcastOpen = () => {
-      const payloads = [
-        { type: 'owly-chat-open', isOpen: true, isMaximized: true },
-        { type: 'OPEN_CHAT', maximize: true },
-        { type: 'MAXIMIZE_CHAT' },
-      ];
-      // Window level (only '*', since this window's origin is not the chat origin)
-      payloads.forEach((p) => { try { window.postMessage(p, '*'); } catch (_) {} });
-      // Iframes
-      Array.from(document.querySelectorAll('iframe')).forEach((f) => {
-        try {
-          const src = f.getAttribute('src') || '';
-          const origin = src ? new URL(src).origin : '*';
-          if (f.contentWindow) payloads.forEach((p) => {
-            // Prefer strict origin for our chat iframes
-            const target = origin.includes('chat.owly.aulasneo.com') ? CHAT_BASE_ORIGIN : origin;
-            try { f.contentWindow.postMessage(p, target); } catch (_) {}
-            try { f.contentWindow.postMessage(p, '*'); } catch (_) {}
-          });
-        } catch (_) {}
-      });
-      // Try DOM clicks as last resort
-      const selectors = [
-        '[data-owly-chat-launcher]', '.owly-chat-launcher', '.owly-chat-button',
-        'button[aria-label*="Owly" i]', 'button[aria-label*="chat" i]', '#owly-chat-launcher',
-      ];
-      selectors.forEach((sel) => { const el = document.querySelector(sel); if (el) { try { el.click(); } catch (_) {} } });
-    };
-
-    // 3) Retry a few times to catch late iframe injection
-    let attempts = 0;
-    const maxAttempts = 15;
-    const interval = setInterval(() => {
-      attempts += 1;
-      broadcastOpen();
-      if (attempts >= maxAttempts) clearInterval(interval);
-    }, 150);
-    // Fire once immediately
-    broadcastOpen();
-  } catch (_) {}
-}
-
-// Expose opener globally
-if (typeof window !== 'undefined') {
-  window.owlyOpenChatNow = ensureChatAndOpen;
-  window.owlyChatBaseOrigin = 'https://chat.owly.aulasneo.com';
-}
-
 export default function App() {
+  const location = useLocation();
   const [userAutenticate, setUserAutenticate] = useState(() => {
     // Al iniciar, intenta leer el usuario de la cookie
     try {
@@ -319,8 +174,7 @@ export default function App() {
   // Función para ejecutar logout interno
   const handleInternalLogout = () => {
     try {
-      // Teardown chat immediately (no espera a efectos)
-      try { teardownChatNow(); } catch (_) {}
+      // Ya no necesitamos teardown del chat - se maneja automáticamente por React
 
       // Limpiar cookie(s) de usuario de forma dinámica
       deleteClientCookies([
@@ -624,112 +478,9 @@ export default function App() {
     return () => {
       window.removeEventListener("message", handleMessage);
     };
-  }, [userAutenticate]);
+  }, [userAutenticate, location.pathname]);
 
-  // Conditionally load/unload chat embed based on authentication
-  useEffect(() => {
-    const CHAT_SCRIPT_ID = 'owly-chat-embed-script';
-    const CHAT_SRC = 'https://chat.owly.aulasneo.com/owly-chatbot-embed.min.js';
-    const HIDE_STYLE_ID = 'owly-chat-hide-style';
-    const isAuthenticated = !!(
-      userAutenticate &&
-      (userAutenticate.access || userAutenticate.email || userAutenticate.username)
-    );
-
-    const removeChatArtifacts = () => {
-      // Attempt to close/minimize via messaging
-      try {
-        const payloads = [
-          { type: 'owly-chat-open', isOpen: false, isMaximized: false },
-          { type: 'CLOSE_CHAT' },
-          { type: 'MINIMIZE_CHAT' },
-          { type: 'OWLY_CHAT_HIDE' },
-        ];
-        const frames = Array.from(document.querySelectorAll('iframe'));
-        frames.forEach((f) => {
-          try {
-            const src = f.getAttribute('src') || '';
-            const origin = src ? new URL(src).origin : '*';
-            if (f.contentWindow) {
-              payloads.forEach((p) => {
-                try { f.contentWindow.postMessage(p, origin); } catch (_) {}
-                try { f.contentWindow.postMessage(p, '*'); } catch (_) {}
-              });
-            }
-          } catch (_) {}
-        });
-        payloads.forEach((p) => { try { window.postMessage(p, '*'); } catch (_) {} });
-      } catch (_) {}
-
-      // Remove script
-      const existing = document.getElementById(CHAT_SCRIPT_ID);
-      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-      // Remove any chat iframes added by the embed
-      const iframes = Array.from(document.querySelectorAll('iframe'));
-      iframes.forEach((f) => {
-        const src = f.getAttribute('src') || '';
-        if (src.includes('chat.owly.aulasneo.com') || src.includes('owly-chat')) {
-          try { f.remove(); } catch (_) {}
-        }
-      });
-      // Remove known containers in light DOM
-      const containers = Array.from(document.querySelectorAll('[data-owly-chat], .owly-chat-container, #owly-chat-container'));
-      containers.forEach((el) => { try { el.remove(); } catch (_) {} });
-      // Remove containers inside open Shadow DOMs
-      try {
-        const walker = document.createTreeWalker(document, NodeFilter.SHOW_ELEMENT);
-        const selectors = ['[data-owly-chat]', '.owly-chat-container', '#owly-chat-container'];
-        const visitShadow = (root) => {
-          try {
-            selectors.forEach((sel) => {
-              root.querySelectorAll(sel).forEach((el) => { try { el.remove(); } catch (_) {} });
-            });
-          } catch (_) {}
-        };
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          if (node && node.shadowRoot) visitShadow(node.shadowRoot);
-        }
-      } catch (_) {}
-
-      // Add a defensive hide style while logged out
-      if (!document.getElementById(HIDE_STYLE_ID)) {
-        const style = document.createElement('style');
-        style.id = HIDE_STYLE_ID;
-        style.textContent = `
-          iframe[src*="chat.owly.aulasneo.com"],
-          [data-owly-chat],
-          .owly-chat-container,
-          #owly-chat-container { display: none !important; visibility: hidden !important; }
-        `;
-        document.head.appendChild(style);
-      }
-    };
-
-    if (isAuthenticated) {
-      // Inject script if not present
-      if (!document.getElementById(CHAT_SCRIPT_ID)) {
-        const s = document.createElement('script');
-        s.id = CHAT_SCRIPT_ID;
-        s.src = CHAT_SRC;
-        s.async = true;
-        document.body.appendChild(s);
-      }
-      // Remove defensive hide style (if any)
-      const hide = document.getElementById(HIDE_STYLE_ID);
-      if (hide && hide.parentNode) hide.parentNode.removeChild(hide);
-    } else {
-      // Not authenticated: ensure chat is not shown
-      removeChatArtifacts();
-    }
-
-    // Cleanup when component unmounts
-    return () => {
-      if (!isAuthenticated) {
-        removeChatArtifacts();
-      }
-    };
-  }, [userAutenticate]);
+  // Limpieza: todo el código anterior de widget no funcionó
 
   // Sincroniza el contexto y las rutas
   return (

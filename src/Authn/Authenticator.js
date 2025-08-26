@@ -18,14 +18,6 @@ export default function Authenticator({ setUser, onAuthenticated }) {
   const user = useContext(UserContext);
   const { t } = useTranslation('auth');
 
-  // Si estamos en pantallas de autenticación sin usuario, ocultar el chat inmediatamente
-  useEffect(() => {
-    const path = window.location.pathname;
-    const isAuthScreen = ["/", "/login", "/register", "/forgot_password"].some(p => path.startsWith(p)) || path.includes('/reset_password/');
-    if (!user && isAuthScreen) {
-      try { window.owlyTeardownChatNow?.(); } catch (_) {}
-    }
-  }, [user]);
 
   // Redirige a /app si el usuario está logueado y es staff
   useEffect(() => {
