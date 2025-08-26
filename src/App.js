@@ -84,7 +84,6 @@ function deleteCookieDynamic(name) {
 
 function deleteClientCookies(list) {
   const cookies = list && list.length ? list : ["autenticator_user"];
-  // console.log("[Owly Manage] Deleting client cookies (dynamic domains):", cookies);
   cookies.forEach(deleteCookieDynamic);
 }
 
@@ -152,7 +151,6 @@ export default function App() {
         // Borrar cookies del cliente de forma dinámica
         deleteClientCookies([
           "autenticator_user",
-          "authenticator_user",
           "edx-user-info",
         ]);
 
@@ -174,12 +172,9 @@ export default function App() {
   // Función para ejecutar logout interno
   const handleInternalLogout = () => {
     try {
-      // Ya no necesitamos teardown del chat - se maneja automáticamente por React
-
       // Limpiar cookie(s) de usuario de forma dinámica
       deleteClientCookies([
         "autenticator_user",
-        "authenticator_user",
         "edx-user-info",
       ]);
 
@@ -206,7 +201,6 @@ export default function App() {
         const ssoResult = handleSSOCallback();
         
         if (ssoResult && ssoResult.success) {
-          // console.log('[DEBUG] SSO Callback successful:', ssoResult);
           
           // Convertir estructura de ssoUtils a formato esperado por App.js
           const ssoUserData = {
@@ -270,7 +264,6 @@ export default function App() {
         ) {
           deleteClientCookies([
             "autenticator_user",
-            "authenticator_user",
             "edx-user-info",
           ]);
           handleInternalLogout();
@@ -312,7 +305,6 @@ export default function App() {
           ) {
             deleteClientCookies([
               "autenticator_user",
-              "authenticator_user",
               "edx-user-info",
             ]);
             handleInternalLogout();
@@ -361,7 +353,6 @@ export default function App() {
     const handleCrossFrameSSO = (event) => {
       // Escuchar eventos de SSO desde owly-frontend
       if (event.data?.type === 'owly-trigger-sso' || event.data?.type === 'trigger-sso-login') {
-        // console.log('[Owly Manage] Received SSO trigger from parent frame');
         
         // Importar dinámicamente initiateSSOLogin para evitar dependencia permanente
         import('./utils/ssoUtils').then(({ initiateSSOLogin }) => {
@@ -443,7 +434,6 @@ export default function App() {
             : null;
 
         if (currentUser) {
-          // console.log("Sending user to chat application:", currentUser);
           event.source.postMessage(
             {
               type: "USER_RESPONSE",
@@ -452,7 +442,6 @@ export default function App() {
             event.origin
           );
         } else {
-          // console.log("No user found, sending NO_USER response");
           event.source.postMessage(
             {
               type: "NO_USER",
@@ -479,8 +468,6 @@ export default function App() {
       window.removeEventListener("message", handleMessage);
     };
   }, [userAutenticate, location.pathname]);
-
-  // Limpieza: todo el código anterior de widget no funcionó
 
   // Sincroniza el contexto y las rutas
   return (
