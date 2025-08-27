@@ -100,26 +100,48 @@ if (typeof window !== "undefined") {
   });
 }
 
+// Función helper para obtener usuario con prioridad sso_user_data > autenticator_user
+function getUserFromCookies() {
+  try {
+    // Prioridad 1: sso_user_data
+    const ssoUserData = getCookie("sso_user_data");
+    if (ssoUserData) {
+      const parsed = JSON.parse(decodeURIComponent(ssoUserData));
+      if (parsed && typeof parsed === "object" && (parsed.email || parsed.username)) {
+        return parsed;
+      }
+    }
+
+    // Prioridad 2: autenticator_user (fallback)
+    const cookie = getCookie("autenticator_user");
+    if (cookie) {
+      const parsed = JSON.parse(decodeURIComponent(cookie));
+      if (parsed && typeof parsed === "object" && (parsed.email || parsed.username)) {
+        return parsed;
+      }
+    }
+  } catch (error) {
+    console.warn("Error parsing user cookies:", error);
+    // Limpiar cookies corruptas
+    deleteCookieDynamic("sso_user_data");
+    deleteCookieDynamic("autenticator_user");
+  }
+  return null;
+}
+
 export default function App() {
   const location = useLocation();
   const [userAutenticate, setUserAutenticate] = useState(() => {
     // Al iniciar, intenta leer el usuario de la cookie
     try {
-      const cookie = getCookie("autenticator_user");
+      const cookie = getUserFromCookies();
       if (cookie) {
-        const parsed = JSON.parse(decodeURIComponent(cookie));
-        // Validar que tenga al menos los campos básicos
-        if (
-          parsed &&
-          typeof parsed === "object" &&
-          (parsed.email || parsed.username)
-        ) {
-          return parsed;
-        }
+        return cookie;
       }
     } catch (error) {
       console.warn("Error parsing user cookie, clearing it:", error);
-      // Si hay error en el parsing, limpiar la cookie corrupta (dinámico)
+      // Si hay error en el parsing, limpiar las cookies corruptas (dinámico)
+      deleteCookieDynamic("sso_user_data");
       deleteCookieDynamic("autenticator_user");
     }
     return null;
@@ -329,7 +351,7 @@ export default function App() {
   useEffect(() => {
     // Si no hay usuario tras 500ms, pide el usuario a la app principal
     setTimeout(() => {
-      const cookie = getCookie("autenticator_user");
+      const cookie = getUserFromCookies();
       if (!cookie && window.parent !== window) {
         window.parent.postMessage({ type: "REQUEST_USER" }, "*");
       }
@@ -386,30 +408,19 @@ export default function App() {
   useEffect(() => {
     const interval = setInterval(() => {
       try {
-        const cookie = getCookie("autenticator_user");
-        const parsed = cookie ? JSON.parse(decodeURIComponent(cookie)) : null;
-
-        // Validar integridad de los datos
-        if (
-          parsed &&
-          typeof parsed === "object" &&
-          !(parsed.email || parsed.username)
-        ) {
-          console.warn("Invalid user data detected, clearing cookie");
-          deleteCookieDynamic("autenticator_user");
-          setUserAutenticate(null);
-          return;
+        const cookie = getUserFromCookies();
+        if (cookie) {
+          setUserAutenticate((prev) => {
+            if (JSON.stringify(prev) !== JSON.stringify(cookie)) {
+              return cookie;
+            }
+            return prev;
+          });
         }
-
-        setUserAutenticate((prev) => {
-          if (JSON.stringify(prev) !== JSON.stringify(parsed)) {
-            return parsed;
-          }
-          return prev;
-        });
       } catch (error) {
         console.warn("Error parsing cookie during sync:", error);
-        // Limpiar cookie corrupta (dinámico)
+        // Limpiar cookies corruptas (dinámico)
+        deleteCookieDynamic("sso_user_data");
         deleteCookieDynamic("autenticator_user");
         setUserAutenticate(null);
       }
@@ -429,8 +440,8 @@ export default function App() {
       if (event.data && event.data.type === "REQUEST_USER") {
         // Responder con el usuario actual
         const currentUser =
-          userAutenticate || getCookie("autenticator_user")
-            ? JSON.parse(decodeURIComponent(getCookie("autenticator_user")))
+          userAutenticate || getUserFromCookies()
+            ? getUserFromCookies()
             : null;
 
         if (currentUser) {
@@ -456,6 +467,10 @@ export default function App() {
           window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1";
         const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+        // Establecer tanto sso_user_data como autenticator_user para compatibilidad
+        document.cookie = `sso_user_data=${encodeURIComponent(
+          JSON.stringify(event.data.user)
+        )};${domain}path=/;secure;SameSite=None`;
         document.cookie = `autenticator_user=${encodeURIComponent(
           JSON.stringify(event.data.user)
         )};${domain}path=/;secure;SameSite=None`;

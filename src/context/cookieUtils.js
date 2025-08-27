@@ -17,8 +17,31 @@ let ssoAutoDisabled = false;
 const SSO_COOLDOWN = 30000; // 30 seconds
 const MAX_BACKEND_FAILURES = 3;
 
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(";").shift();
+  return null;
+}
+
+// Función para obtener datos de usuario desde sso_user_data (prioridad) o autenticator_user (fallback)
 export function getUserCookie() {
   try {
+    // Prioridad 1: Buscar en sso_user_data
+    const ssoUserData = getCookie("sso_user_data");
+    if (ssoUserData) {
+      const userData = JSON.parse(decodeURIComponent(ssoUserData));
+      
+      // Validar integridad básica de los datos
+      if (userData && typeof userData === 'object' && (userData.email || userData.username)) {
+        debugLog('[DEBUG] User data loaded from sso_user_data cookie');
+        return userData;
+      } else {
+        console.warn('Invalid user data in sso_user_data cookie, trying autenticator_user');
+      }
+    }
+
+    // Prioridad 2: Fallback a autenticator_user (compatibilidad)
     const value = `; ${document.cookie}`;
     const parts = value.split(`; autenticator_user=`);
     if (parts.length === 2) {
@@ -26,15 +49,16 @@ export function getUserCookie() {
       
       // Validar integridad básica de los datos
       if (userData && typeof userData === 'object' && (userData.email || userData.username)) {
+        debugLog('[DEBUG] User data loaded from autenticator_user cookie (fallback)');
         return userData;
       } else {
-        console.warn('Invalid user data in cookie, clearing it');
+        console.warn('Invalid user data in autenticator_user cookie, clearing both');
         removeUserCookie();
         return null;
       }
     }
   } catch (error) {
-    console.warn('Error parsing user cookie:', error);
+    console.warn('Error parsing user cookies:', error);
     removeUserCookie();
     return null;
   }
@@ -57,12 +81,18 @@ export function validateUserData(userData) {
 export function setUserCookie(user) {
   const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
   const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+  
+  // Establecer tanto sso_user_data como autenticator_user para compatibilidad
+  document.cookie = `sso_user_data=${encodeURIComponent(JSON.stringify(user))};${domain}path=/;secure;SameSite=None`;
   document.cookie = `autenticator_user=${encodeURIComponent(JSON.stringify(user))};${domain}path=/;secure;SameSite=None`;
 }
 
 export function removeUserCookie() {
   const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
   const domain = isLocalhost ? "" : "domain=.aulasneo.com;";
+  
+  // Limpiar ambas cookies
+  document.cookie = `sso_user_data=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
   document.cookie = `autenticator_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; ${domain}path=/; secure; SameSite=None`;
 }
 
@@ -112,6 +142,7 @@ export function clearAllAuthData() {
   // Limpiar todas las cookies relacionadas con autenticación
   const cookiesToClear = [
     'autenticator_user',
+    'sso_user_data', // Agregar nueva cookie SSO
     'auth_token',
     'access_token',
     'refresh_token',
