@@ -61,7 +61,7 @@ export default function Profile() {
   });
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
-  const [tokenLimits, setTokenLimits] = useState({});
+  const [creditLimits, setCreditLimits] = useState({});
   const [userIntegrations, setUserIntegrations] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddIntegrationOpen, setIsAddIntegrationOpen] = useState(false);
@@ -178,7 +178,7 @@ export default function Profile() {
       }
     };
 
-    const fetchLevelsAndTokenLimits = async () => {
+    const fetchLevelsAndCreditLimits = async () => {
       try {
         const res = await customFetch.get(
           "/api/levels/",
@@ -197,12 +197,12 @@ export default function Profile() {
 
         const limits = {};
         data.forEach((level) => {
-          limits[level.id] = level.token_limit;
+          limits[level.id] = level.credit_limit;
         });
-        setTokenLimits(limits);
+        setCreditLimits(limits);
       } catch (error) {
         setLevelOptions([]);
-        setTokenLimits({});
+        setCreditLimits({});
       }
     };
 
@@ -226,7 +226,7 @@ export default function Profile() {
 
     if (user && user.access) {
       fetchUsers();
-      fetchLevelsAndTokenLimits();
+      fetchLevelsAndCreditLimits();
       fetchUserIntegrations();
     }
   }, [user]);
@@ -367,16 +367,16 @@ export default function Profile() {
                 const barColor = `hsl(${Math.max(0, Math.min(120, hue))}, 70%, 45%)`;
                 return (
                   <div className="profile-consumption">
-                    <span className="profile-tokens-badge" title={`${fmt.format(used)} / ${fmt.format(total)} (${pct}%)`}>
-                      <div className="tokens-progress">
-                        <div className="tokens-progress-bar">
+                    <span className="profile-credits-badge" title={`${fmt.format(used)} / ${fmt.format(total)} (${pct}%)`}>
+                      <div className="credits-progress">
+                        <div className="credits-progress-bar">
                           <div
-                            className="tokens-progress-bar-inner"
+                            className="credits-progress-bar-inner"
                             style={{ width: `${pct}%`, backgroundColor: barColor }}
                           />
                         </div>
-                        <div className="tokens-progress-text">
-                          {t("header.tokens.consumption")} {fmt.format(used)} / {fmt.format(total)} ({pct}%)
+                        <div className="credits-progress-text">
+                          {t("header.credits.consumption")} {fmt.format(used)} / {fmt.format(total)} ({pct}%)
                         </div>
                       </div>
                     </span>
@@ -436,12 +436,12 @@ export default function Profile() {
             <div className="card-icon">
               <Activity size={18} />
             </div>
-            <div className="card-title">{t("activity.cards.tokens.title")}</div>
+            <div className="card-title">{t("activity.cards.credits.title")}</div>
             <div className="card-value">
               {fmt.format(accountActivity.summary.total_credits)}
             </div>
             <div className="card-sub">
-              {t("activity.cards.tokens.avg", { value: fmt.format(Math.round(accountActivity.summary.avg_daily_credits)) })}
+              {t("activity.cards.credits.avg", { value: fmt.format(Math.round(accountActivity.summary.avg_daily_credits)) })}
             </div>
           </div>
           <div className="activity-card gradient-blue">
@@ -491,7 +491,7 @@ export default function Profile() {
             {accountActivity.models_used.map((m) => (
               <div className="model-chip" key={m.id}>
                 <div className="model-name">{m.name}</div>
-                <div className="model-stats">{t("activity.models.stats", { tokens: shortNum(m.credits), messages: m.messages })}</div>
+                <div className="model-stats">{t("activity.models.stats", { credits: shortNum(m.credits), messages: m.messages })}</div>
                 <div className="model-bar">
                   <div
                     className="model-bar-inner"
@@ -525,7 +525,7 @@ export default function Profile() {
                 <div
                   className="daily-bar"
                   key={d.date}
-                  title={t("activity.daily.barTitle", { date: d.date, tokens: fmt.format(d.credits) })}
+                  title={t("activity.daily.barTitle", { date: d.date, credits: fmt.format(d.credits) })}
                 >
                   <div
                     className="daily-bar-inner"
@@ -718,7 +718,7 @@ export default function Profile() {
             onClose={() => setIsModalOpen(false)}
             user={currentUser}
             users={users}
-            tokenLimits={tokenLimits}
+            creditLimits={creditLimits}
             levelOptions={levelOptions}
             onSave={handleSaveProfile}
           />

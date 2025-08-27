@@ -11,7 +11,7 @@
       "yes": "Yes",
       "no": "No"
     },
-    "tokens": {
+    "credits": {
       "consumption": "Your usage:"
     }
   },
@@ -26,7 +26,7 @@
       "365d": "Last year"
     },
     "cards": {
-      "tokens": {
+      "credits": {
         "title": "Total Credits",
         "avg": "Avg/day {{value}}"
       },
@@ -45,11 +45,11 @@
     },
     "models": {
       "title": "Models used",
-      "stats": "{{tokens}} credits · {{messages}} msgs"
+      "stats": "{{credits}} credits · {{messages}} msgs"
     },
     "daily": {
       "title": "Daily credits",
-      "barTitle": "{{date}}: {{tokens}} credits"
+      "barTitle": "{{date}}: {{credits}} credits"
     }
   },
   "integrations": {

@@ -1,7 +1,7 @@
 {
   "page": {
-    "title": "Uso de Tokens",
-    "subtitle": "Analiza el consumo de tokens y los patrones de uso",
+    "title": "Uso de Creditos",
+    "subtitle": "Analiza el consumo de creditos y los patrones de uso",
     "loading": "Cargando estadísticas...",
     "errorPrefix": "Error al cargar las estadísticas:",
     "retry": "Reintentar",
@@ -14,20 +14,20 @@
     "agentsLabel": "Agentes",
     "agentsAll": "Todos los agentes",
     "stats": {
-      "totalTokens": "Tokens Totales",
+      "totalCredits": "Creditos Totales",
       "activeUsers": "Usuarios Activos",
       "averagePerUser": "Promedio por Usuario",
       "totalMessages": "Mensajes Totales",
       "totalIterations": "Iteraciones Totales",
       "toolCalls": "Llamadas a Herramientas",
       "totalPrompts": "Prompts Totales",
-      "avgTokensPerIteration": "Prom. Tokens/Iteración"
+      "avgCreditsPerIteration": "Prom. Creditos/Iteración"
     },
     "charts": {
       "dailyUsageTrend": "Tendencia de Uso Diario",
       "dailyBreakdown": "Desglose diario",
       "view": {
-        "tokens": "Tokens",
+        "credits": "Creditos",
         "users": "Usuarios",
         "messages": "Mensajes"
       },
@@ -61,7 +61,7 @@
       "index": "#",
       "name": "Nombre",
       "email": "Email",
-      "tokens": "Tokens",
+      "credits": "Creditos",
       "messages": "Mensajes",
       "iterations": "Iteraciones",
       "toolCalls": "Llamadas de Herramienta",

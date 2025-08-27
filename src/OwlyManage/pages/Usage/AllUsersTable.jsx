@@ -156,7 +156,7 @@ export default function AllUsersTable({ onBack, agentId }) {
                 <th className="usage-th-index">#</th>
                 {renderSortableHeader('name', t('allUsers.table.name'))}
                 {renderSortableHeader('email', t('allUsers.table.email'))}
-                {renderSortableHeader('credits', t('allUsers.table.tokens'), 'right')}
+                {renderSortableHeader('credits', t('allUsers.table.credits'), 'right')}
                 {renderSortableHeader('final_responses', t('allUsers.table.messages'), 'right')}
                 {renderSortableHeader('iterations', t('allUsers.table.iterations'), 'right')}
                 {renderSortableHeader('tool_calls', t('allUsers.table.toolCalls'), 'right')}

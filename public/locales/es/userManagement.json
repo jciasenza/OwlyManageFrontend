@@ -1,7 +1,7 @@
 {
   "header": {
     "title": "Gestión de Usuarios",
-    "subtitle": "Administra usuarios, roles y límites de tokens",
+    "subtitle": "Administra usuarios, roles y límites de créditos",
     "newUser": "Nuevo usuario"
   },
   "stats": {
@@ -29,7 +29,7 @@
       "user": "Usuario",
       "role": "Rol",
       "level": "Nivel",
-      "tokenLimit": "Límite de tokens",
+      "creditLimit": "Límite de créditos",
       "state": "Estado",
       "actions": "Acciones"
     },
@@ -38,7 +38,8 @@
     "active": "Activo",
     "inactive": "Inactivo",
     "editTitle": "Editar usuario",
-    "perMonth": "/ mes"
+    "perMonth": "/ mes",
+    "perDay": "/ día"
   },
   "pagination": {
     "summary": "Mostrando {{start}} a {{end}} de {{total}} registros",
@@ -62,7 +63,8 @@
       "joinDate": "Fecha de alta:",
       "organization": "Organización",
       "level": "Nivel",
-      "tokenLimit": "Límite de tokens (por mes):",
+      "creditLimit": "Límite de créditos (por día):",
+      "creditLimitPerMonth": "Límite de créditos (por mes):",
       "role": "Rol",
       "state": "Estado"
     },

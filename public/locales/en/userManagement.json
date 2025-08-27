@@ -1,7 +1,7 @@
 {
   "header": {
     "title": "User Management",
-    "subtitle": "Manage users, roles, and token limits",
+    "subtitle": "Manage users, roles, and credit limits",
     "newUser": "New User"
   },
   "stats": {
@@ -29,7 +29,7 @@
       "user": "User",
       "role": "Role",
       "level": "Level",
-      "tokenLimit": "Token Limit",
+      "creditLimit": "Credit Limit",
       "state": "State",
       "actions": "Actions"
     },
@@ -38,7 +38,8 @@
     "active": "Active",
     "inactive": "Inactive",
     "editTitle": "Edit user",
-    "perMonth": "/ month"
+    "perMonth": "/ month",
+    "perDay": "/ day"
   },
   "pagination": {
     "summary": "Showing {{start}} to {{end}} of {{total}} entries",
@@ -62,7 +63,8 @@
       "joinDate": "Join date:",
       "organization": "Organization",
       "level": "Level",
-      "tokenLimit": "Token Limit (per month):",
+      "creditLimit": "Credit Limit (per day):",
+      "creditLimitPerMonth": "Credit Limit (per month):",
       "role": "Role",
       "state": "State"
     },

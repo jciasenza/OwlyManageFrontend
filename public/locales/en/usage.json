@@ -14,20 +14,20 @@
     "agentsLabel": "Agents",
     "agentsAll": "All agents",
     "stats": {
-      "totalTokens": "Total Credits",
+      "totalCredits": "Total Credits",
       "activeUsers": "Active Users",
       "averagePerUser": "Average per User",
       "totalMessages": "Total Messages",
       "totalIterations": "Total Iterations",
       "toolCalls": "Tool Calls",
       "totalPrompts": "Total Prompts",
-      "avgTokensPerIteration": "Avg Credits/Iteration"
+      "avgCreditsPerIteration": "Avg Credits/Iteration"
     },
     "charts": {
       "dailyUsageTrend": "Daily Usage Trend",
       "dailyBreakdown": "Daily Breakdown",
       "view": {
-        "tokens": "Credits",
+        "credits": "Credits",
         "users": "Users",
         "messages": "Messages"
       },
@@ -61,7 +61,7 @@
       "index": "#",
       "name": "Name",
       "email": "Email",
-      "tokens": "Credits",
+      "credits": "Credits",
       "messages": "Messages",
       "iterations": "Iterations",
       "toolCalls": "Tool Calls",

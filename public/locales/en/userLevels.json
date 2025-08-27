@@ -5,14 +5,14 @@
     "buttonNew": "New Level",
     "sectionTitle": "Levels",
     "searchPlaceholder": "Search levels...",
-    "filterAllToken": "All Credit Limits",
+    "filterAllcredit": "All Credit Limits",
     "filterLow": "Low (≤ 10)",
     "filterMedium": "Medium (11-50)",
     "filterHigh": "High (> 50 or Unlimited)",
     "table": {
       "level": "Level",
       "code": "Code",
-      "tokenLimit": "Credit Limit",
+      "creditLimit": "Credit Limit",
       "usersCount": "Users Count",
       "created": "Created",
       "actions": "Actions"
@@ -22,7 +22,7 @@
     "stats": {
       "totalLevels": "Total Levels",
       "totalUsers": "Total Users",
-      "avgTokenLimit": "Avg Credit Limit",
+      "avgcreditLimit": "Avg Credit Limit",
       "activeLevels": "Active Levels"
     }
   },
@@ -33,10 +33,10 @@
       "code": "Code",
       "name": "Name",
       "organization": "Organization",
-      "tokenLimit": "Credit Limit (per month)",
+      "creditLimit": "Credit Limit (per day)",
       "codePlaceholder": "e.g., level_1, basic, premium",
       "namePlaceholder": "e.g., Basic Level, Premium Level",
-      "tokenPlaceholder": "e.g., 10, 50, 100 (leave empty for Unlimited)"
+      "creditPlaceholder": "e.g., 10, 50, 100 (leave empty for Unlimited)"
     },
     "errors": {
       "general": "An error occurred. Please try again.",
@@ -45,8 +45,8 @@
       "codeMax": "Code must be 20 characters or less",
       "nameRequired": "Name is required",
       "nameMax": "Name must be 50 characters or less",
-      "tokenRequired": "Credit limit is required",
-      "tokenPositive": "Credit limit must be a non-negative number"
+      "creditRequired": "Credit limit is required",
+      "creditPositive": "Credit limit must be a non-negative number"
     },
     "delete": {
       "title": "Delete User Level",
@@ -59,7 +59,7 @@
       "confirmDeleteLevel": "Confirm delete user level"
     },
     "badges": {
-      "perMonth": "/ month",
+      "perDay": "/ day",
       "users": "users",
       "unlimited": "Unlimited"
     }

@@ -40,7 +40,7 @@ export default function UserLevels() {
   }, [user]);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [tokenFilter, setTokenFilter] = useState("all");
+  const [creditFilter, setcreditFilter] = useState("all");
   const [isLevelModalOpen, setIsLevelModalOpen] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState(null);
 
@@ -53,13 +53,13 @@ export default function UserLevels() {
     const limit = level.credit_limit;
     const numeric = typeof limit === "number" ? limit : null; // null => Unlimited
 
-    const matchesToken =
-      tokenFilter === "all" ||
-      (tokenFilter === "low" && numeric !== null && numeric <= 10) ||
-      (tokenFilter === "medium" && numeric !== null && numeric > 10 && numeric <= 50) ||
-      (tokenFilter === "high" && (numeric === null || numeric > 50));
+    const matchescredit =
+      creditFilter === "all" ||
+      (creditFilter === "low" && numeric !== null && numeric <= 10) ||
+      (creditFilter === "medium" && numeric !== null && numeric > 10 && numeric <= 50) ||
+      (creditFilter === "high" && (numeric === null || numeric > 50));
 
-    return matchesSearch && matchesToken;
+    return matchesSearch && matchescredit;
   });
 
   const handleEditLevel = (level) => {
@@ -193,7 +193,7 @@ export default function UserLevels() {
           iconColor="#15803d"
         />
         <UserStatCard
-          label={t('page.stats.avgTokenLimit')}
+          label={t('page.stats.avgcreditLimit')}
           value={avgCreditLimit.toLocaleString()}
           Icon={TrendingUp}
           iconColor="#f59e42"
@@ -226,10 +226,10 @@ export default function UserLevels() {
             </div>
 
             <Combobox
-              value={tokenFilter}
-              onChange={setTokenFilter}
+              value={creditFilter}
+              onChange={setcreditFilter}
               options={[
-                { value: "all", label: t('page.filterAllToken') },
+                { value: "all", label: t('page.filterAllcredit') },
                 { value: "low", label: t('page.filterLow') },
                 { value: "medium", label: t('page.filterMedium') },
                 { value: "high", label: t('page.filterHigh') },
@@ -247,7 +247,7 @@ export default function UserLevels() {
                 <thead className="table-horizontal-lines">
                   <tr>
                     <th>{t('page.table.level')}</th>
-                    <th>{t('page.table.tokenLimit')}</th>
+                    <th>{t('page.table.creditLimit')}</th>
                     <th>{t('page.table.usersCount')}</th>
                     <th>{t('page.table.created')}</th>
                     <th>{t('page.table.actions')}</th>
@@ -277,12 +277,12 @@ export default function UserLevels() {
                         </div>
                       </td>
 
-                      <td className="user-levels-table-token">
+                      <td className="user-levels-table-credit">
                         <span
                           className={`badge ${getCreditLimitBadgeClass(level.credit_limit ?? null)}`}
                           style={{ fontWeight: 600 }}
                         >
-                          {level.credit_limit === null ? t('modal.badges.unlimited') : `${(level.credit_limit || 0).toLocaleString()} ${t('modal.badges.perMonth')}`}
+                          {level.credit_limit === null ? t('modal.badges.unlimited') : `${(level.credit_limit || 0).toLocaleString()} ${t('modal.badges.perDay')}`}
                         </span>
                       </td>
 

@@ -1,18 +1,18 @@
 {
   "page": {
     "title": "Niveles de Usuario",
-    "subtitle": "Gestiona niveles de usuario y límites de tokens",
+    "subtitle": "Gestiona niveles de usuario y límites de credits",
     "buttonNew": "Nuevo Nivel",
     "sectionTitle": "Niveles",
     "searchPlaceholder": "Buscar niveles...",
-    "filterAllToken": "Todos los límites de tokens",
+    "filterAllcredit": "Todos los límites de credits",
     "filterLow": "Bajo (≤ 1K)",
     "filterMedium": "Medio (1K-5K)",
     "filterHigh": "Alto (> 5K)",
     "table": {
       "level": "Nivel",
       "code": "Código",
-      "tokenLimit": "Límite de tokens",
+      "creditLimit": "Límite de credits",
       "usersCount": "Usuarios",
       "created": "Creado",
       "actions": "Acciones"
@@ -22,7 +22,7 @@
     "stats": {
       "totalLevels": "Niveles totales",
       "totalUsers": "Usuarios totales",
-      "avgTokenLimit": "Límite de tokens promedio",
+      "avgcreditLimit": "Límite de credits promedio",
       "activeLevels": "Niveles activos"
     }
   },
@@ -33,10 +33,10 @@
       "code": "Código",
       "name": "Nombre",
       "organization": "Organización",
-      "tokenLimit": "Límite de tokens (por mes)",
+      "creditLimit": "Límite de credits (por día)",
       "codePlaceholder": "ej., level_1, basic, premium",
       "namePlaceholder": "ej., Nivel Básico, Nivel Premium",
-      "tokenPlaceholder": "ej., 1000, 5000, 10000"
+      "creditPlaceholder": "ej., 1000, 5000, 10000"
     },
     "errors": {
       "general": "Ocurrió un error. Inténtalo de nuevo.",
@@ -45,8 +45,8 @@
       "codeMax": "El código debe tener 20 caracteres o menos",
       "nameRequired": "El nombre es obligatorio",
       "nameMax": "El nombre debe tener 50 caracteres o menos",
-      "tokenRequired": "El límite de tokens es obligatorio",
-      "tokenPositive": "El límite de tokens debe ser un número positivo"
+      "creditRequired": "El límite de credits es obligatorio",
+      "creditPositive": "El límite de credits debe ser un número positivo"
     },
     "delete": {
       "title": "Eliminar nivel de usuario",
@@ -59,7 +59,7 @@
       "confirmDeleteLevel": "Confirmar eliminación de nivel de usuario"
     },
     "badges": {
-      "perMonth": "/ mes",
+      "perDay": "/ día",
       "users": "usuarios"
     }
   }
