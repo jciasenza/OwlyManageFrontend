@@ -162,6 +162,11 @@
   margin-bottom: 0.2rem;
 }
 
+/* Spacing for the restored consumption bar under the email row */
+.profile-consumption {
+  margin-top: 6px;
+}
+
 .profile-teams {
   margin-top: 0.5rem;
   font-size: 1.01rem;

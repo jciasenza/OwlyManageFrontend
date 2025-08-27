@@ -48,13 +48,16 @@ export default function UserLevels() {
   const filteredLevels = levels.filter((level) => {
     const matchesSearch =
       !searchTerm ||
-      (level.name && level.name.toLowerCase().includes(searchTerm.toLowerCase()))
+      (level.name && level.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+    const limit = level.credit_limit;
+    const numeric = typeof limit === "number" ? limit : null; // null => Unlimited
 
     const matchesToken =
       tokenFilter === "all" ||
-      (tokenFilter === "low" && level.token_limit <= 1000) ||
-      (tokenFilter === "medium" && level.token_limit > 1000 && level.token_limit <= 5000) ||
-      (tokenFilter === "high" && level.token_limit > 5000);
+      (tokenFilter === "low" && numeric !== null && numeric <= 10) ||
+      (tokenFilter === "medium" && numeric !== null && numeric > 10 && numeric <= 50) ||
+      (tokenFilter === "high" && (numeric === null || numeric > 50));
 
     return matchesSearch && matchesToken;
   });
@@ -130,16 +133,17 @@ export default function UserLevels() {
     }
   };
 
-  const getTokenLimitBadgeClass = (tokenLimit) => {
-    if (tokenLimit <= 1000) return "filter-blue";
-    if (tokenLimit <= 5000) return "filter-green";
-    if (tokenLimit <= 10000) return "filter-yellow";
-    return "filter-purple";
+  const getCreditLimitBadgeClass = (creditLimit) => {
+    if (creditLimit === null || creditLimit > 100) return "filter-purple"; // Unlimited or very high
+    if (creditLimit <= 10) return "filter-blue";
+    if (creditLimit <= 50) return "filter-green";
+    return "filter-yellow";
   };
 
   const totalUsers = levels.reduce((sum, level) => sum + (level.users_count || 0), 0);
-  const avgTokenLimit = levels.length > 0 
-    ? Math.round(levels.reduce((sum, level) => sum + (level.token_limit || 0), 0) / levels.length)
+  const numericLimits = levels.map(l => (typeof l.credit_limit === 'number' ? l.credit_limit : null)).filter(v => v !== null);
+  const avgCreditLimit = numericLimits.length > 0
+    ? Math.round(numericLimits.reduce((sum, v) => sum + v, 0) / numericLimits.length)
     : 0;
 
   if (loading) {
@@ -190,7 +194,7 @@ export default function UserLevels() {
         />
         <UserStatCard
           label={t('page.stats.avgTokenLimit')}
-          value={avgTokenLimit.toLocaleString()}
+          value={avgCreditLimit.toLocaleString()}
           Icon={TrendingUp}
           iconColor="#f59e42"
         />
@@ -275,10 +279,10 @@ export default function UserLevels() {
 
                       <td className="user-levels-table-token">
                         <span
-                          className={`badge ${getTokenLimitBadgeClass(level.token_limit)}`}
+                          className={`badge ${getCreditLimitBadgeClass(level.credit_limit ?? null)}`}
                           style={{ fontWeight: 600 }}
                         >
-                          {(level.token_limit || 0).toLocaleString()} {t('modal.badges.perMonth')}
+                          {level.credit_limit === null ? t('modal.badges.unlimited') : `${(level.credit_limit || 0).toLocaleString()} ${t('modal.badges.perMonth')}`}
                         </span>
                       </td>
 

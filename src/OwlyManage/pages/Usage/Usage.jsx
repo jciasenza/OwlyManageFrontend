@@ -41,6 +41,7 @@ export default function Usage() {
     if (!active || !payload || payload.length === 0) return null;
     const labelMap = {
       tokens: t('page.charts.view.tokens'),
+      credits: t('page.charts.view.tokens'),
       users: t('page.charts.view.users'),
       messages: t('page.charts.view.messages'),
     };
@@ -130,7 +131,7 @@ export default function Usage() {
   const secondaryChartData = React.useMemo(() => {
     if (!statsData || !Array.isArray(statsData.daily_trend)) return [];
     const src = statsData.daily_trend;
-    const key = secondaryView;
+    const key = secondaryView === 'tokens' ? 'credits' : secondaryView;
     if (secondaryMode === 'trend') {
       return src.map(d => ({ date: d.date, [key]: d[key] }));
     }
@@ -179,7 +180,7 @@ export default function Usage() {
   const secondaryAvg = React.useMemo(() => {
     if (!Array.isArray(secondaryChartData) || secondaryChartData.length === 0) return 0;
     if (secondaryMode === 'dod') return 0;
-    const key = secondaryView;
+    const key = secondaryView === 'tokens' ? 'credits' : secondaryView;
     let sum = 0;
     let count = 0;
     for (const d of secondaryChartData) {
@@ -323,9 +324,9 @@ export default function Usage() {
       {/* Stats Cards */}
       <div className="usage-stats">
         {[ 
-          { label: t('page.stats.totalTokens'), value: statsData.total_tokens.toLocaleString(), change: statsData.total_tokens_change },
+          { label: t('page.stats.totalTokens'), value: statsData.total_credits.toLocaleString(), change: statsData.total_credits_change },
           { label: t('page.stats.activeUsers'), value: statsData.active_users, change: statsData.active_users_change },
-          { label: t('page.stats.averagePerUser'), value: Math.round(statsData.average_per_user), change: statsData.average_per_user_change },
+          { label: t('page.stats.averagePerUser'), value: Math.round(statsData.average_credits_per_user), change: statsData.average_credits_per_user_change },
           { label: t('page.stats.totalMessages'), value: statsData.total_messages.toLocaleString(), change: statsData.total_messages_change }
         ].map((stat, index) => {
           return (
@@ -350,7 +351,7 @@ export default function Usage() {
           { label: t('page.stats.totalIterations'), value: statsData.total_iterations.toLocaleString() },
           { label: t('page.stats.toolCalls'), value: statsData.total_tool_calls.toLocaleString() },
           { label: t('page.stats.totalPrompts'), value: statsData.total_prompts.toLocaleString() },
-          { label: t('page.stats.avgTokensPerIteration'), value: Math.round(statsData.avg_tokens_per_iteration) }
+          { label: t('page.stats.avgTokensPerIteration'), value: Math.round(statsData.avg_credits_per_iteration) }
         ].map((stat, index) => {
           return (
             <div
@@ -400,7 +401,7 @@ export default function Usage() {
                   <Tooltip content={renderTooltip} />
                   <Area
                     type="monotone"
-                    dataKey={viewType}
+                    dataKey={viewType === 'tokens' ? 'credits' : viewType}
                     stroke="var(--primary)"
                     fill="hsl(262, 83%, 95%)"
                     strokeWidth={2}
@@ -482,7 +483,7 @@ export default function Usage() {
                   <Tooltip content={renderTooltip} />
                   <ReferenceLine y={secondaryMode === 'dod' ? 0 : secondaryAvg} stroke="var(--muted-foreground)" strokeDasharray="3 3" />
                   <Bar
-                    dataKey={secondaryView}
+                    dataKey={secondaryView === 'tokens' ? 'credits' : secondaryView}
                     fill={secondaryMode === 'dod' ? '#9ca3af' : `url(#grad-${secondaryView})`}
                     radius={[6, 6, 0, 0]}
                   >
@@ -528,13 +529,13 @@ export default function Usage() {
                     </div>
                     <div className="usage-top-user-right">
                       <div className="usage-table-tokens">
-                        {user.total_tokens.toLocaleString()}
+                        {user.total_credits.toLocaleString()}
                       </div>
                       <div className="usage-table-messages">
                         {user.total_messages} messages
                       </div>
                       <div className="usage-table-messages usage-top-user-avg">
-                        Avg: {user.avg_daily_tokens} tokens/day
+                        Avg: {user.avg_daily_credits} credits/day
                       </div>
                     </div>
                   </div>
