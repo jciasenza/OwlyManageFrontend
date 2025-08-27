@@ -139,7 +139,7 @@ export default function UserLevels() {
 
   const totalUsers = levels.reduce((sum, level) => sum + (level.users_count || 0), 0);
   const avgTokenLimit = levels.length > 0 
-    ? Math.round(levels.reduce((sum, level) => sum + level.token_limit, 0) / levels.length)
+    ? Math.round(levels.reduce((sum, level) => sum + (level.token_limit || 0), 0) / levels.length)
     : 0;
 
   if (loading) {
@@ -278,7 +278,7 @@ export default function UserLevels() {
                           className={`badge ${getTokenLimitBadgeClass(level.token_limit)}`}
                           style={{ fontWeight: 600 }}
                         >
-                          {level.token_limit.toLocaleString()} {t('modal.badges.perMonth')}
+                          {(level.token_limit || 0).toLocaleString()} {t('modal.badges.perMonth')}
                         </span>
                       </td>
 
