@@ -79,13 +79,13 @@ jobs:
           # Set defaults based on chosen environment
           if [[ "${{ inputs.environment }}" == "dev" ]]; then
             echo "S3_PREFIX=dev/" >> $GITHUB_ENV
-            echo 'CF_INVALIDATION_PATHS="/dev/*"' >> $GITHUB_ENV
+            echo 'CF_INVALIDATION_PATHS=/dev/*' >> $GITHUB_ENV
             if [[ -n "${CLOUDFRONT_DISTRIBUTION_ID_DEV}" ]]; then
               echo "CLOUDFRONT_DISTRIBUTION_ID=${CLOUDFRONT_DISTRIBUTION_ID_DEV}" >> $GITHUB_ENV
             fi
           else
             echo "S3_PREFIX=" >> $GITHUB_ENV
-            echo 'CF_INVALIDATION_PATHS="/*"' >> $GITHUB_ENV
+            echo 'CF_INVALIDATION_PATHS=/*' >> $GITHUB_ENV
           fi
 
           # Override with explicit prefix if provided
@@ -94,15 +94,22 @@ jobs:
             # Derive sensible default invalidation from prefix if none provided later
             PREFIX='${{ inputs.prefix }}'
             if [[ "$PREFIX" == */ ]]; then
-              echo "CF_INVALIDATION_PATHS=\"/$PREFIX*\"" >> $GITHUB_ENV
+              echo "CF_INVALIDATION_PATHS=/$PREFIX*" >> $GITHUB_ENV
             else
-              echo "CF_INVALIDATION_PATHS=\"/$PREFIX/*\"" >> $GITHUB_ENV
+              echo "CF_INVALIDATION_PATHS=/$PREFIX/*" >> $GITHUB_ENV
             fi
           fi
 
           # Override invalidation paths if provided
           if [[ -n "${{ inputs.invalidate_paths }}" ]]; then
-            echo "CF_INVALIDATION_PATHS=${{ inputs.invalidate_paths }}" >> $GITHUB_ENV
+            VAL='${{ inputs.invalidate_paths }}'
+            # Strip surrounding double quotes if present
+            VAL=${VAL%\"}
+            VAL=${VAL#\"}
+            # Strip surrounding single quotes if present
+            VAL=${VAL%\'}
+            VAL=${VAL#\'}
+            echo "CF_INVALIDATION_PATHS=$VAL" >> $GITHUB_ENV
           fi
 
           # Skip invalidation flag
@@ -115,14 +122,14 @@ jobs:
           echo "Branch: ${GITHUB_REF_NAME}"
           if [[ "${GITHUB_REF_NAME}" == "dev" ]]; then
             echo "S3_PREFIX=dev/" >> $GITHUB_ENV
-            echo 'CF_INVALIDATION_PATHS="/dev/*"' >> $GITHUB_ENV
+            echo 'CF_INVALIDATION_PATHS=/dev/*' >> $GITHUB_ENV
             # If you have a separate CloudFront distribution for dev, use it
             if [[ -n "${CLOUDFRONT_DISTRIBUTION_ID_DEV}" ]]; then
               echo "CLOUDFRONT_DISTRIBUTION_ID=${CLOUDFRONT_DISTRIBUTION_ID_DEV}" >> $GITHUB_ENV
             fi
           else
             echo "S3_PREFIX=" >> $GITHUB_ENV
-            echo 'CF_INVALIDATION_PATHS="/*"' >> $GITHUB_ENV
+            echo 'CF_INVALIDATION_PATHS=/*' >> $GITHUB_ENV
           fi
 
       - name: Sync to S3
@@ -141,4 +148,4 @@ jobs:
           echo "Creating CloudFront invalidation for distribution $CLOUDFRONT_DISTRIBUTION_ID"
           aws cloudfront create-invalidation \
             --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
-            --paths $CF_INVALIDATION_PATHS
+            --paths "$CF_INVALIDATION_PATHS"
