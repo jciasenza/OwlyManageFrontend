@@ -14,7 +14,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
   
   const [formData, setFormData] = useState({
     name: "",
-    token_limit: "",
+    credit_limit: "",
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -25,12 +25,12 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
       if (level) {
         setFormData({
           name: level.name || "",
-          token_limit: level.token_limit?.toString() || "",
+          credit_limit: (level.credit_limit ?? "").toString(),
         });
       } else {
         setFormData({
           name: "",
-          token_limit: "",
+          credit_limit: "",
         });
       }
       setErrors({});
@@ -63,12 +63,11 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
       newErrors.name = t('modal.errors.nameMax');
     }
 
-    if (!formData.token_limit.trim()) {
-      newErrors.token_limit = t('modal.errors.tokenRequired');
-    } else {
-      const tokenLimit = parseInt(formData.token_limit);
-      if (isNaN(tokenLimit) || tokenLimit <= 0) {
-        newErrors.token_limit = t('modal.errors.tokenPositive');
+    // Credit limit is optional: empty => Unlimited (null)
+    if (formData.credit_limit.trim() !== "") {
+      const creditLimit = parseInt(formData.credit_limit, 10);
+      if (isNaN(creditLimit) || creditLimit < 0) {
+        newErrors.credit_limit = t('modal.errors.tokenPositive');
       }
     }
 
@@ -87,7 +86,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
     try {
       const submitData = {
         name: formData.name.trim(),
-        token_limit: parseInt(formData.token_limit),
+        credit_limit: formData.credit_limit.trim() === "" ? null : parseInt(formData.credit_limit, 10),
         organization: currentUserOrganization?.id || currentUserOrganization || null,
       };
 
@@ -205,22 +204,22 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
           </div>
 
           <div className="user-level-modal-field">
-            <label htmlFor="token_limit" className="user-level-modal-label">
-              {t('modal.fields.tokenLimit')} *
+            <label htmlFor="credit_limit" className="user-level-modal-label">
+              {t('modal.fields.tokenLimit')}
             </label>
             <input
               type="number"
-              id="token_limit"
-              name="token_limit"
-              value={formData.token_limit}
+              id="credit_limit"
+              name="credit_limit"
+              value={formData.credit_limit}
               onChange={handleInputChange}
-              className={`user-level-modal-input ${errors.token_limit ? "error" : ""}`}
+              className={`user-level-modal-input ${errors.credit_limit ? "error" : ""}`}
               placeholder={t('modal.fields.tokenPlaceholder')}
               disabled={isLoading}
-              min="1"
+              min="0"
             />
-            {errors.token_limit && (
-              <span className="user-level-modal-error">{errors.token_limit}</span>
+            {errors.credit_limit && (
+              <span className="user-level-modal-error">{errors.credit_limit}</span>
             )}
           </div>
 

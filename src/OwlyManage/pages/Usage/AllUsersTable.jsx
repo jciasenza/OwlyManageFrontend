@@ -156,7 +156,7 @@ export default function AllUsersTable({ onBack, agentId }) {
                 <th className="usage-th-index">#</th>
                 {renderSortableHeader('name', t('allUsers.table.name'))}
                 {renderSortableHeader('email', t('allUsers.table.email'))}
-                {renderSortableHeader('tokens_consumed', t('allUsers.table.tokens'), 'right')}
+                {renderSortableHeader('credits', t('allUsers.table.tokens'), 'right')}
                 {renderSortableHeader('final_responses', t('allUsers.table.messages'), 'right')}
                 {renderSortableHeader('iterations', t('allUsers.table.iterations'), 'right')}
                 {renderSortableHeader('tool_calls', t('allUsers.table.toolCalls'), 'right')}
@@ -174,7 +174,7 @@ export default function AllUsersTable({ onBack, agentId }) {
                   <td className="usage-td">{((page - 1) * ITEMS_PER_PAGE) + idx + 1}</td>
                   <td className="usage-td usage-td-strong">{u.user?.name || '-'}</td>
                   <td className="usage-td usage-td-muted">{u.user?.email || '-'}</td>
-                  <td className="usage-td usage-td-right usage-td-strong">{u.tokens_consumed?.toLocaleString() || '-'}</td>
+                  <td className="usage-td usage-td-right usage-td-strong">{u.credits?.toLocaleString() || '-'}</td>
                   <td className="usage-td usage-td-right">{u.final_responses || '-'}</td>
                   <td className="usage-td usage-td-right">{u.iterations || '-'}</td>
                   <td className="usage-td usage-td-right">{u.tool_calls || '-'}</td>

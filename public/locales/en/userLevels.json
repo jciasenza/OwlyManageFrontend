@@ -1,18 +1,18 @@
 {
   "page": {
     "title": "User Levels",
-    "subtitle": "Manage user levels and token limits",
+    "subtitle": "Manage user levels and credit limits",
     "buttonNew": "New Level",
     "sectionTitle": "Levels",
     "searchPlaceholder": "Search levels...",
-    "filterAllToken": "All Token Limits",
-    "filterLow": "Low (≤ 1K)",
-    "filterMedium": "Medium (1K-5K)",
-    "filterHigh": "High (> 5K)",
+    "filterAllToken": "All Credit Limits",
+    "filterLow": "Low (≤ 10)",
+    "filterMedium": "Medium (11-50)",
+    "filterHigh": "High (> 50 or Unlimited)",
     "table": {
       "level": "Level",
       "code": "Code",
-      "tokenLimit": "Token Limit",
+      "tokenLimit": "Credit Limit",
       "usersCount": "Users Count",
       "created": "Created",
       "actions": "Actions"
@@ -22,7 +22,7 @@
     "stats": {
       "totalLevels": "Total Levels",
       "totalUsers": "Total Users",
-      "avgTokenLimit": "Avg Token Limit",
+      "avgTokenLimit": "Avg Credit Limit",
       "activeLevels": "Active Levels"
     }
   },
@@ -33,10 +33,10 @@
       "code": "Code",
       "name": "Name",
       "organization": "Organization",
-      "tokenLimit": "Token Limit (per month)",
+      "tokenLimit": "Credit Limit (per month)",
       "codePlaceholder": "e.g., level_1, basic, premium",
       "namePlaceholder": "e.g., Basic Level, Premium Level",
-      "tokenPlaceholder": "e.g., 1000, 5000, 10000"
+      "tokenPlaceholder": "e.g., 10, 50, 100 (leave empty for Unlimited)"
     },
     "errors": {
       "general": "An error occurred. Please try again.",
@@ -45,8 +45,8 @@
       "codeMax": "Code must be 20 characters or less",
       "nameRequired": "Name is required",
       "nameMax": "Name must be 50 characters or less",
-      "tokenRequired": "Token limit is required",
-      "tokenPositive": "Token limit must be a positive number"
+      "tokenRequired": "Credit limit is required",
+      "tokenPositive": "Credit limit must be a non-negative number"
     },
     "delete": {
       "title": "Delete User Level",
@@ -60,7 +60,8 @@
     },
     "badges": {
       "perMonth": "/ month",
-      "users": "users"
+      "users": "users",
+      "unlimited": "Unlimited"
     }
   }
 }

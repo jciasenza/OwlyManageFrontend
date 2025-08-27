@@ -41,14 +41,20 @@ export default function Profile() {
   const [accountActivity, setAccountActivity] = useState({
     period: { start_date: null, end_date: null, days: null },
     summary: {
-      total_tokens: 0,
+      total_credits: 0,
       total_messages: 0,
       total_iterations: 0,
       total_tool_calls: 0,
       total_prompts: 0,
       days_active: 0,
-      avg_daily_tokens: 0,
+      avg_daily_credits: 0,
       last_activity_date: null,
+    },
+    today: {
+      date: null,
+      credits_used: 0,
+      credit_limit: 0,
+      credits_remaining: 0,
     },
     models_used: [],
     daily: [],
@@ -338,56 +344,45 @@ export default function Profile() {
             <div className="profile-info-main">
               <h2>
                 {currentUser.name || currentUser.username || t("header.userFallback")}
-                {/* Badge de nivel: nombre y tokens */}
-                {currentUser.level &&
-                  (() => {
-                    const lvl = levelOptions.find(
-                      (l) => l.value === currentUser.level
-                    );
-                    const lvlName = lvl ? lvl.label : currentUser.level;
-                    const tokens =
-                      tokenLimits[currentUser.level] ??
-                      tokenLimits[String(currentUser.level)] ??
-                      currentUser.tokenLimit ??
-                      "";
-
-                    const used = accountActivity?.summary?.total_tokens || 0;
-                    const total = Number(tokens) || 0;
-                    const pct = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
-                    console.log("pct", pct, used, total);
-                    // Color sólido que va de verde (120) a rojo (0) según porcentaje
-                    const hue = 120 - (pct * 1.2);
-                    const barColor = `hsl(${Math.max(0, Math.min(120, hue))}, 70%, 45%)`;
-
-                    return (
-                      <>
-                        <span
-                          className={`user-badge filter-${currentUser.level}`}
-                        >
-                          {lvlName}
-                        </span>
-                        {total > 0 && (
-                          <span className="profile-tokens-badge" title={`${fmt.format(used)} / ${fmt.format(total)} (${pct}%)`}>
-                            <div className="tokens-progress">
-                              <div className="tokens-progress-bar">
-                                <div
-                                  className="tokens-progress-bar-inner"
-                                  style={{ width: `${pct}%`, backgroundColor: barColor }}
-                                />
-                              </div>
-                              <div className="tokens-progress-text">
-                                {t("header.tokens.consumption")} {fmt.format(used)} / {fmt.format(total)} ({pct}%)
-                              </div>
-                            </div>
-                          </span>
-                        )}
-                      </>
-                    );
-                  })()}
               </h2>
               <div className="profile-email">
-                <Mail size={18} /> {currentUser.email}
+                <Mail size={18} />
+                {currentUser.level && (() => {
+                  const lvl = levelOptions.find((l) => l.value === currentUser.level);
+                  const lvlName = lvl ? lvl.label : currentUser.level;
+                  return (
+                    <span className={`user-badge filter-${currentUser.level}`}>
+                      {lvlName}
+                    </span>
+                  );
+                })()}
+                {currentUser.email}
               </div>
+              {(() => {
+                const used = Number(accountActivity?.today?.credits_used || 0);
+                const total = Number(accountActivity?.today?.credit_limit || 0);
+                if (!total || total <= 0) return null;
+                const pct = Math.min(100, Math.round((used / total) * 100));
+                const hue = 120 - pct * 1.2; // green -> red
+                const barColor = `hsl(${Math.max(0, Math.min(120, hue))}, 70%, 45%)`;
+                return (
+                  <div className="profile-consumption">
+                    <span className="profile-tokens-badge" title={`${fmt.format(used)} / ${fmt.format(total)} (${pct}%)`}>
+                      <div className="tokens-progress">
+                        <div className="tokens-progress-bar">
+                          <div
+                            className="tokens-progress-bar-inner"
+                            style={{ width: `${pct}%`, backgroundColor: barColor }}
+                          />
+                        </div>
+                        <div className="tokens-progress-text">
+                          {t("header.tokens.consumption")} {fmt.format(used)} / {fmt.format(total)} ({pct}%)
+                        </div>
+                      </div>
+                    </span>
+                  </div>
+                );
+              })()}
               {/* Campos extra */}
               <div className="profile-extra-info">
                 <span>
@@ -443,10 +438,10 @@ export default function Profile() {
             </div>
             <div className="card-title">{t("activity.cards.tokens.title")}</div>
             <div className="card-value">
-              {fmt.format(accountActivity.summary.total_tokens)}
+              {fmt.format(accountActivity.summary.total_credits)}
             </div>
             <div className="card-sub">
-              {t("activity.cards.tokens.avg", { value: fmt.format(Math.round(accountActivity.summary.avg_daily_tokens)) })}
+              {t("activity.cards.tokens.avg", { value: fmt.format(Math.round(accountActivity.summary.avg_daily_credits)) })}
             </div>
           </div>
           <div className="activity-card gradient-blue">
@@ -496,15 +491,15 @@ export default function Profile() {
             {accountActivity.models_used.map((m) => (
               <div className="model-chip" key={m.id}>
                 <div className="model-name">{m.name}</div>
-                <div className="model-stats">{t("activity.models.stats", { tokens: shortNum(m.tokens), messages: m.messages })}</div>
+                <div className="model-stats">{t("activity.models.stats", { tokens: shortNum(m.credits), messages: m.messages })}</div>
                 <div className="model-bar">
                   <div
                     className="model-bar-inner"
                     style={{
                       width: `${Math.min(
                         100,
-                        (m.tokens /
-                          (accountActivity.summary.total_tokens || 1)) *
+                        (m.credits /
+                          (accountActivity.summary.total_credits || 1)) *
                           100
                       )}%`,
                     }}
@@ -523,21 +518,21 @@ export default function Profile() {
           <div className="daily-bars">
             {(() => {
               const max = Math.max(
-                ...accountActivity.daily.map((d) => d.tokens),
+                ...accountActivity.daily.map((d) => d.credits),
                 1
               );
               return accountActivity.daily.map((d) => (
                 <div
                   className="daily-bar"
                   key={d.date}
-                  title={t("activity.daily.barTitle", { date: d.date, tokens: fmt.format(d.tokens) })}
+                  title={t("activity.daily.barTitle", { date: d.date, tokens: fmt.format(d.credits) })}
                 >
                   <div
                     className="daily-bar-inner"
                     style={{
                       height: `${Math.max(
                         8,
-                        Math.round((d.tokens / max) * 100)
+                        Math.round((d.credits / max) * 100)
                       )}%`,
                     }}
                   />

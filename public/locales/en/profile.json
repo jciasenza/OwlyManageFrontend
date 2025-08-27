@@ -27,7 +27,7 @@
     },
     "cards": {
       "tokens": {
-        "title": "Total Tokens",
+        "title": "Total Credits",
         "avg": "Avg/day {{value}}"
       },
       "messages": {
@@ -45,11 +45,11 @@
     },
     "models": {
       "title": "Models used",
-      "stats": "{{tokens}} tokens · {{messages}} msgs"
+      "stats": "{{tokens}} credits · {{messages}} msgs"
     },
     "daily": {
-      "title": "Daily tokens",
-      "barTitle": "{{date}}: {{tokens}} tokens"
+      "title": "Daily credits",
+      "barTitle": "{{date}}: {{tokens}} credits"
     }
   },
   "integrations": {
