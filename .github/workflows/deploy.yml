@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     env:
       AWS_REGION: us-east-1
