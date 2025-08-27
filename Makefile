@@ -8,6 +8,7 @@
 
 SHELL := /bin/bash
 .SHELLFLAGS := -eo pipefail -c
+.ONESHELL:
 
 # Config
 AWS_REGION ?= us-east-1
@@ -55,29 +56,27 @@ sync:
 	aws s3 sync "$(BUILD_DIR)" "s3://$(BUCKET)/$$PREF" \
 		--region "$(AWS_REGION)" \
 		--delete \
-		--acl public-read \
 		--cache-control "public, max-age=31536000" \
 		--exclude index.html; \
 	echo "Uploading index.html with no-cache"; \
 	aws s3 cp "$(BUILD_DIR)/index.html" "s3://$(BUCKET)/$${PREF}index.html" \
 		--region "$(AWS_REGION)" \
-		--acl public-read \
 		--cache-control "no-cache, no-store, must-revalidate"
 
 .PHONY: invalidate
 invalidate:
-	@if [[ -z "$(DIST_ID)" || "$(INVALIDATE)" != "1" ]]; then \
+	@if [ -z "$(DIST_ID)" ] || [ "$(INVALIDATE)" != "1" ]; then \
 		echo "Skipping CloudFront invalidation (DIST_ID empty or INVALIDATE=$(INVALIDATE))"; \
-		exit 0; \
+	else \
+		command -v aws >/dev/null || { echo "aws CLI not found"; exit 127; }; \
+		PREF=$$($( _normalize_prefix )); \
+		if [ -n "$$PREF" ]; then PATHS="/$$PREF*"; else PATHS="/*"; fi; \
+		echo "Invalidating distribution $(DIST_ID) paths: $$PATHS"; \
+		aws cloudfront create-invalidation \
+			--region "$(AWS_REGION)" \
+			--distribution-id "$(DIST_ID)" \
+			--paths "$$PATHS"; \
 	fi
-	@command -v aws >/dev/null || { echo "aws CLI not found"; exit 127; }
-	PREF=$$($( _normalize_prefix )); \
-	if [[ -n "$$PREF" ]]; then PATHS="/$$PREF*"; else PATHS="/*"; fi; \
-	echo "Invalidating distribution $(DIST_ID) paths: $$PATHS"; \
-	aws cloudfront create-invalidation \
-		--region "$(AWS_REGION)" \
-		--distribution-id "$(DIST_ID)" \
-		--paths "$$PATHS"
 
 .PHONY: deploy
 deploy: build sync invalidate
