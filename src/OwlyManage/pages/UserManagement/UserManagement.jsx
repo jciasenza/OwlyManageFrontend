@@ -21,7 +21,7 @@ export default function UserManagement() {
   const { t } = useTranslation('userManagement');
   const [users, setUsers] = useState([]);
   const [levelOptions, setLevelOptions] = useState([]);
-  const [tokenLimits, setTokenLimits] = useState({});
+  const [creditLimits, setcreditLimits] = useState({});
   const user = useContext(UserContext);
   const [pagination, setPagination] = useState({ count: 0, next: null, previous: null });
   const [page, setPage] = useState(1);
@@ -78,7 +78,7 @@ export default function UserManagement() {
     }
   }, [page, searchTerm, staffFilter, statusFilter, canonicalPageSize, maxSeenPageSize]);
 
-  const fetchLevelsAndTokenLimits = useCallback(async () => {
+  const fetchLevelsAndcreditLimits = useCallback(async () => {
     try {
       const res = await customFetch.get(
         "/api/levels/",
@@ -97,12 +97,12 @@ export default function UserManagement() {
 
       const limits = {};
       data.forEach((level) => {
-        limits[level.id] = level.token_limit;
+        limits[level.id] = level.credit_limit;
       });
-      setTokenLimits(limits);
+      setcreditLimits(limits);
     } catch (error) {
       setLevelOptions([]);
-      setTokenLimits({});
+      setcreditLimits({});
     }
   }, [user]);
 
@@ -137,13 +137,13 @@ export default function UserManagement() {
   useEffect(() => {
     const initializeData = async () => {
       if (user && user.access) {
-        await fetchLevelsAndTokenLimits();
+        await fetchLevelsAndcreditLimits();
         await fetchUsers();
         fetchUserStatsCounts();
       }
     };
     initializeData();
-  }, [user, fetchLevelsAndTokenLimits, fetchUsers, fetchUserStatsCounts]);
+  }, [user, fetchLevelsAndcreditLimits, fetchUsers, fetchUserStatsCounts]);
 
   // Refetch when filters or page change (server-side filtering across ALL users)
   useEffect(() => {
@@ -362,7 +362,7 @@ export default function UserManagement() {
                     <th>{t('table.headers.user')}</th>
                     <th>{t('table.headers.role')}</th>
                     <th>{t('table.headers.level')}</th>
-                    <th>{t('table.headers.tokenLimit')}</th>
+                    <th>{t('table.headers.creditLimit')}</th>
                     <th>{t('table.headers.state')}</th>
                     <th>{t('table.headers.actions')}</th>
                   </tr>
@@ -436,12 +436,12 @@ export default function UserManagement() {
                           <span className="th-waffle-flags">
                             {(() => {
                               // Normalizar el acceso: intentar tanto número como string
-                              const tokenLimit =
-                                tokenLimits[user.level] ||
-                                tokenLimits[String(user.level)];
-                              return tokenLimit?.toLocaleString() || 0;
+                              const creditLimit =
+                                creditLimits[user.level] ||
+                                creditLimits[String(user.level)];
+                              return creditLimit?.toLocaleString() || 0;
                             })()} {" "}
-                            {t('table.perMonth')}
+                            {t('table.perDay')}
                           </span>
                         </td>
 
@@ -554,7 +554,7 @@ export default function UserManagement() {
         user={selectedUser}
         onSave={handleSaveUser}
         users={users}
-        tokenLimits={tokenLimits}
+        creditLimits={creditLimits}
         levelOptions={levelOptions} // Pasar levelOptions como prop
       />
     </div>

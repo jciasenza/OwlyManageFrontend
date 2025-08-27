@@ -218,7 +218,7 @@
 }
 
 @media (max-width: 640px) {
-  /* Further reduce to essentials: hide Index (#1), Tokens (4), Messages (5) */
+  /* Further reduce to essentials: hide Index (#1), Credits (4), Messages (5) */
   .usage-users-table-wrapper thead th:nth-child(1),
   .usage-users-table-wrapper tbody td:nth-child(1),
   .usage-users-table-wrapper thead th:nth-child(4),

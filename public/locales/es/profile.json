@@ -11,7 +11,7 @@
       "yes": "Sí",
       "no": "No"
     },
-    "tokens": {
+    "credits": {
       "consumption": "Tu consumo:"
     }
   },
@@ -26,8 +26,8 @@
       "365d": "Último año"
     },
     "cards": {
-      "tokens": {
-        "title": "Tokens totales",
+      "credits": {
+        "title": "creditos totales",
         "avg": "Prom/día {{value}}"
       },
       "messages": {
@@ -45,11 +45,11 @@
     },
     "models": {
       "title": "Modelos usados",
-      "stats": "{{tokens}} tokens · {{messages}} msgs"
+      "stats": "{{credits}} creditos · {{messages}} msgs"
     },
     "daily": {
-      "title": "Tokens diarios",
-      "barTitle": "{{date}}: {{tokens}} tokens"
+      "title": "creditos diarios",
+      "barTitle": "{{date}}: {{credits}} creditos"
     }
   },
   "integrations": {

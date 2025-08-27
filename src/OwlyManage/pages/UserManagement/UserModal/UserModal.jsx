@@ -16,13 +16,12 @@ export default function UserModal({
   onSave,
   onDelete,
   users,
-  tokenLimits = {},
+  creditLimits = {},
   levelOptions = [],
 }) {
   const { t } = useTranslation('userManagement');
   // Align with rest of app: context may be the user object or an object with { user, access }
   const userCtx = React.useContext(UserContext);
-  // const accessToken = userCtx?.access || userCtx?.user?.access || userCtx?.token;
   const currentUserOrganization =
     userCtx?.organization ||
     userCtx?.user?.organization_id ||
@@ -42,7 +41,7 @@ export default function UserModal({
       is_active: true,
       date_joined: "",
       is_staff: false,
-      tokenLimit: 1000,
+      creditLimit: 1000,
     };
   });
 
@@ -56,15 +55,15 @@ export default function UserModal({
     }
   }, [user]);
 
-  // Actualiza tokenLimit automáticamente al cambiar el nivel
+  // Actualiza creditLimit automáticamente al cambiar el nivel
   useEffect(() => {
-    if (tokenLimits && formData.level) {
+    if (creditLimits && formData.level) {
       const limit =
-        tokenLimits[formData.level] ?? tokenLimits[String(formData.level)];
+        creditLimits[formData.level] ?? creditLimits[String(formData.level)];
       if (limit != null) {
         setFormData((prev) => ({
           ...prev,
-          tokenLimit: limit,
+          creditLimit: limit,
         }));
       }
     }
@@ -93,7 +92,7 @@ export default function UserModal({
           is_active: user.is_active !== undefined ? user.is_active : true,
           date_joined: user.date_joined || "",
           is_staff: user.is_staff === true,
-          tokenLimit: user.tokenLimit || 1000,
+          creditLimit: user.creditLimit || 1000,
         });
       } else {
         setFormData({
@@ -107,7 +106,7 @@ export default function UserModal({
           is_active: true,
           date_joined: "",
           is_staff: false,
-          tokenLimit: 1000,
+          creditLimit: 1000,
         });
       }
     }
@@ -153,7 +152,7 @@ export default function UserModal({
         level: formData.level,
         is_active: formData.is_active,
         is_staff: formData.is_staff,
-        tokenLimit: formData.tokenLimit,
+        creditLimit: formData.creditLimit,
         organization: organizationId,
       };
 
@@ -422,7 +421,7 @@ export default function UserModal({
             {/* Fecha de alta (solo edición) */}
             {user && (
               <div className="item-custom item-inline">
-                <label className="label-custom" style={{ marginBottom: 0, width: "70%", padding: 0 }}>
+                <label className="label-custom" style={{ width: "100%", padding: 0 }}>
                   {t('modal.fields.joinDate')}
                 </label>
                 <div
@@ -459,13 +458,13 @@ export default function UserModal({
               />
             </div>
 
-            {/* Token Limit Field (solo lectura) */}
+            {/* Credit Limit Field (solo lectura) */}
             <div className="item-custom item-inline">
               <label
                 className="label-custom"
-                style={{ marginBottom: 0, width: "70%", padding: 0 }}
+                style={{ width: "100%", padding: 0 }}
               >
-                {t('modal.fields.tokenLimit')}{" "}
+                {t('modal.fields.creditLimit')}{" "}
               </label>
               <div
                 className="user-mgmt-filter-select"
@@ -478,8 +477,8 @@ export default function UserModal({
               >
                 {(() => {
                   const val =
-                    tokenLimits?.[formData.level] ??
-                    tokenLimits?.[String(formData.level)];
+                    creditLimits?.[formData.level] ??
+                    creditLimits?.[String(formData.level)];
                   return val != null ? val : "0";
                 })()}
               </div>
