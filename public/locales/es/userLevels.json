@@ -1,18 +1,18 @@
 {
   "page": {
     "title": "Niveles de Usuario",
-    "subtitle": "Gestiona niveles de usuario y límites de credits",
+    "subtitle": "Gestiona niveles de usuario y límites de creditos",
     "buttonNew": "Nuevo Nivel",
     "sectionTitle": "Niveles",
     "searchPlaceholder": "Buscar niveles...",
-    "filterAllcredit": "Todos los límites de credits",
+    "filterAllcredit": "Todos los límites de creditos",
     "filterLow": "Bajo (≤ 1K)",
     "filterMedium": "Medio (1K-5K)",
     "filterHigh": "Alto (> 5K)",
     "table": {
       "level": "Nivel",
       "code": "Código",
-      "creditLimit": "Límite de credits",
+      "creditLimit": "Límite de creditos",
       "usersCount": "Usuarios",
       "created": "Creado",
       "actions": "Acciones"
@@ -22,7 +22,7 @@
     "stats": {
       "totalLevels": "Niveles totales",
       "totalUsers": "Usuarios totales",
-      "avgcreditLimit": "Límite de credits promedio",
+      "avgcreditLimit": "Límite de creditos promedio",
       "activeLevels": "Niveles activos"
     }
   },
@@ -33,7 +33,7 @@
       "code": "Código",
       "name": "Nombre",
       "organization": "Organización",
-      "creditLimit": "Límite de credits (por día)",
+      "creditLimit": "Límite de creditos (por día)",
       "codePlaceholder": "ej., level_1, basic, premium",
       "namePlaceholder": "ej., Nivel Básico, Nivel Premium",
       "creditPlaceholder": "ej., 1000, 5000, 10000"
@@ -45,8 +45,8 @@
       "codeMax": "El código debe tener 20 caracteres o menos",
       "nameRequired": "El nombre es obligatorio",
       "nameMax": "El nombre debe tener 50 caracteres o menos",
-      "creditRequired": "El límite de credits es obligatorio",
-      "creditPositive": "El límite de credits debe ser un número positivo"
+      "creditRequired": "El límite de creditos es obligatorio",
+      "creditPositive": "El límite de creditos debe ser un número positivo"
     },
     "delete": {
       "title": "Eliminar nivel de usuario",

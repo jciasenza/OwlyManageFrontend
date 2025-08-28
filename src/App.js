@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { UserContext } from "./UserContext";
+import { ProfileProvider } from "./ProfileContext";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import OwlyManage from "./OwlyManage/OwlyManage";
 import Authenticator from "./Authn/Authenticator";
@@ -487,7 +488,8 @@ export default function App() {
   // Sincroniza el contexto y las rutas
   return (
     <UserContext.Provider value={userAutenticate}>
-      <Routes>
+      <ProfileProvider>
+        <Routes>
         {/* Ruta pública: login (también en /login) */}
         <Route
           path="/"
@@ -528,7 +530,8 @@ export default function App() {
 
         {/* Cualquier otra ruta redirige a / */}
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        </Routes>
+      </ProfileProvider>
     </UserContext.Provider>
   );
 }

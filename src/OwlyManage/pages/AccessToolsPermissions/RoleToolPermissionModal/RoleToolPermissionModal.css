@@ -201,3 +201,92 @@
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
 }
+
+/* Read-only styles */
+.rtp-readonly-value {
+  padding: 8px 12px;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  color: #495057;
+  font-size: 14px;
+  min-height: 20px;
+}
+
+.rtp-tool-item-readonly {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.rtp-tool-item-readonly .rtp-tool-icon {
+  color: #6c757d;
+}
+
+/* Creation date styles */
+.rtp-creation-date {
+  text-align: right;
+  padding-top: 8px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.rtp-creation-label {
+  font-weight: 500;
+}
+
+.rtp-creation-value {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* Field row styles */
+.rtp-field-row {
+  display: flex;
+  gap: 16px;
+}
+
+.rtp-field-half {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* Separator line */
+.rtp-separator {
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+/* Remove background from specific readonly values */
+.rtp-field-row .rtp-readonly-value {
+  background-color: transparent;
+  border: none;
+  padding: 8px 0;
+}
+
+/* Label-value inline styles */
+.rtp-label-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.rtp-label-inline {
+  font-weight: 500;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.rtp-value-inline {
+  color: var(--foreground);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--muted-foreground);
+}

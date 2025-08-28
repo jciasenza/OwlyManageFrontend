@@ -12,7 +12,7 @@
     "emptyDesc": "Try adjusting the search filters or add new permissions.",
     "table": {
       "name": "Name",
-      "displayName": "Display Name",
+      "displayName": "Id name",
       "integration": "Integration",
       "tools": "Tools",
       "created": "Creation Date",
@@ -41,16 +41,19 @@
     "closeAria": "Close",
     "createTitle": "Create Permission",
     "editTitle": "Edit Permission",
+    "viewTitle": "Permission Details",
     "fields": {
-      "integration": "Integration *",
+      "integration": "Integration",
       "integrationLabel": "Integration",
       "integrationPlaceholder": "Select integration",
-      "name": "Name *",
+      "name": "Name: ",
       "namePlaceholder": "e.g., admin, viewer",
-      "displayName": "Display Name *",
+      "displayName": "Id name: ",
       "displayNamePlaceholder": "e.g., Admin Role",
-      "organization": "Organization",
-      "tools": "Tools *",
+      "organization": "Organization: ",
+      "tools": "Tools: ",
+      "created": "Creation Date",
+      "noToolsAssigned": "No tools assigned",
       "noToolsForIntegration": "No tools found for this integration.",
       "selectIntegrationFirst": "Please select an integration first."
     },
@@ -71,7 +74,7 @@
       "validation": {
         "integration": "Integration is required",
         "name": "Name is required",
-        "displayName": "Display name is required",
+        "displayName": "Id name is required",
         "tools": "Select at least one tool"
       }
     },

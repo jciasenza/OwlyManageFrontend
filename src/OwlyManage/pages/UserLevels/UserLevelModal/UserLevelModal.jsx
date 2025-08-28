@@ -67,7 +67,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
     if (formData.credit_limit.trim() !== "") {
       const creditLimit = parseInt(formData.credit_limit, 10);
       if (isNaN(creditLimit) || creditLimit < 0) {
-        newErrors.credit_limit = t('modal.errors.tokenPositive');
+        newErrors.credit_limit = t('modal.errors.creditPositive');
       }
     }
 
@@ -205,7 +205,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
 
           <div className="user-level-modal-field">
             <label htmlFor="credit_limit" className="user-level-modal-label">
-              {t('modal.fields.tokenLimit')}
+              {t('modal.fields.creditLimit')}
             </label>
             <input
               type="number"
@@ -214,7 +214,7 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
               value={formData.credit_limit}
               onChange={handleInputChange}
               className={`user-level-modal-input ${errors.credit_limit ? "error" : ""}`}
-              placeholder={t('modal.fields.tokenPlaceholder')}
+              placeholder={t('modal.fields.creditPlaceholder')}
               disabled={isLoading}
               min="0"
             />

@@ -22,6 +22,7 @@ import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import "./Profile.css";
 import "../UserManagement/UserManagement.css";
 import { UserContext } from "../../../UserContext";
+import { useProfile } from "../../../ProfileContext";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,7 @@ export default function Profile() {
   const userContext = useContext(UserContext);
   const setUser = userContext.setUser || (() => {});
   const { t } = useTranslation("profile");
+  const { dateRange, updateDateRange } = useProfile();
 
   // Fusionar userContext.user con userContext para asegurar que access esté presente
   // Usar useMemo para evitar bucles infinitos en useEffect
@@ -239,13 +241,12 @@ export default function Profile() {
     { value: "90d", label: t("activity.dateRange.90d") },
     { value: "365d", label: t("activity.dateRange.365d") },
   ];
-  const [dateRange, setDateRange] = useState("30d");
 
   const handleDateRangeChange = (val) => {
-    setDateRange(val);
-    // Hook para actualizar Account Activity desde backend cuando haya endpoint
-    // const days = parseInt(val);
-    // fetchAccountActivity(days);
+    updateDateRange(val);
+    // Actualizar Account Activity con el nuevo rango
+    const days = parseInt(val);
+    fetchAccountActivity(days);
   };
 
   // Abrir modal para agregar integración
@@ -347,6 +348,7 @@ export default function Profile() {
               </h2>
               <div className="profile-email">
                 <Mail size={18} />
+                {currentUser.email}
                 {currentUser.level && (() => {
                   const lvl = levelOptions.find((l) => l.value === currentUser.level);
                   const lvlName = lvl ? lvl.label : currentUser.level;
@@ -356,7 +358,6 @@ export default function Profile() {
                     </span>
                   );
                 })()}
-                {currentUser.email}
               </div>
               {(() => {
                 const used = Number(accountActivity?.today?.credits_used || 0);
@@ -367,7 +368,7 @@ export default function Profile() {
                 const barColor = `hsl(${Math.max(0, Math.min(120, hue))}, 70%, 45%)`;
                 return (
                   <div className="profile-consumption">
-                    <span className="profile-credits-badge" title={`${fmt.format(used)} / ${fmt.format(total)} (${pct}%)`}>
+                    <span className="profile-credits-badge" title={`${fmt.format(Math.round(used))} / ${fmt.format(Math.round(total))} (${pct}%)`}>
                       <div className="credits-progress">
                         <div className="credits-progress-bar">
                           <div
@@ -376,7 +377,7 @@ export default function Profile() {
                           />
                         </div>
                         <div className="credits-progress-text">
-                          {t("header.credits.consumption")} {fmt.format(used)} / {fmt.format(total)} ({pct}%)
+                          {t("header.credits.consumption")} {fmt.format(Math.round(used))} / {fmt.format(Math.round(total))} ({pct}%)
                         </div>
                       </div>
                     </span>
@@ -388,7 +389,7 @@ export default function Profile() {
                 <span>
                   <b>{t("header.fields.created")}:</b>{" "}
                   {currentUser.date_joined
-                    ? new Date(currentUser.date_joined).toLocaleString()
+                    ? new Date(currentUser.date_joined).toLocaleDateString()
                     : "-"}
                 </span>
                 <span>
@@ -438,7 +439,7 @@ export default function Profile() {
             </div>
             <div className="card-title">{t("activity.cards.credits.title")}</div>
             <div className="card-value">
-              {fmt.format(accountActivity.summary.total_credits)}
+              {fmt.format(Math.round(accountActivity.summary.total_credits))}
             </div>
             <div className="card-sub">
               {t("activity.cards.credits.avg", { value: fmt.format(Math.round(accountActivity.summary.avg_daily_credits)) })}
@@ -491,7 +492,7 @@ export default function Profile() {
             {accountActivity.models_used.map((m) => (
               <div className="model-chip" key={m.id}>
                 <div className="model-name">{m.name}</div>
-                <div className="model-stats">{t("activity.models.stats", { credits: shortNum(m.credits), messages: m.messages })}</div>
+                <div className="model-stats">{t("activity.models.stats", { credits: shortNum(Math.round(m.credits)), messages: m.messages })}</div>
                 <div className="model-bar">
                   <div
                     className="model-bar-inner"

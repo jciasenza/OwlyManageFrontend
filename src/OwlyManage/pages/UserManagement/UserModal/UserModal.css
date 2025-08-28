@@ -87,7 +87,6 @@
 .item-inline {
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
 }
 
 .label-inline {
@@ -158,6 +157,109 @@
 }
 
 /* Responsive adjustments */
+/* Error message styles */
+.error-message {
+  color: red;
+  margin-bottom: 10px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Delete modal styles */
+.delete-modal-overlay {
+  z-index: 1001;
+}
+
+.delete-modal {
+  max-width: 380px;
+  text-align: center;
+  padding: 32px;
+}
+
+.delete-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 2;
+}
+
+.delete-modal-title {
+  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.delete-modal-warning {
+  color: #b91c1c;
+  margin-bottom: 24px;
+}
+
+.delete-modal-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+/* Password field styles */
+.password-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input {
+  padding-right: 36px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-error {
+  color: #b91c1c;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+/* Join date field styles */
+.join-date-label {
+  padding: 0;
+  margin-right: 1rem;
+}
+
+.join-date-display {
+  border: none;
+  color: #222;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Credit limit field styles */
+.credit-limit-label {
+  padding: 0;
+  margin-right: 1rem;
+}
+
+.credit-limit-display {
+  border: none;
+  color: #222;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Delete button spacing */
+.delete-button-spacing {
+  margin-right: 8px;
+}
+
 @media (max-width: 640px) {
   .user-mgmt-modal-overlay {
     padding: 10px;

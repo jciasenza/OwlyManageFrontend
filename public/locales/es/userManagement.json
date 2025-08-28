@@ -8,14 +8,14 @@
     "total": "Usuarios totales",
     "active": "Usuarios activos",
     "inactive": "Usuarios inactivos",
-    "admins": "Administradores",
+    "admins": "Staff",
     "students": "Estudiantes"
   },
   "filters": {
     "searchPlaceholder": "Buscar usuarios...",
     "roles": {
-      "all": "Todos los roles",
-      "admin": "Administradores",
+      "all": "Todos los usuarios",
+      "admin": "Staff",
       "student": "Estudiantes"
     },
     "status": {
@@ -27,7 +27,7 @@
   "table": {
     "headers": {
       "user": "Usuario",
-      "role": "Rol",
+      "role": "Staff",
       "level": "Nivel",
       "creditLimit": "Límite de créditos",
       "state": "Estado",
@@ -60,11 +60,11 @@
       "email": "Correo electrónico",
       "password": "Contraseña",
       "confirmPassword": "Confirmar contraseña",
-      "joinDate": "Fecha de alta:",
+      "joinDate": "Fecha de alta:   ",
       "organization": "Organización",
       "level": "Nivel",
-      "creditLimit": "Límite de créditos (por día):",
-      "creditLimitPerMonth": "Límite de créditos (por mes):",
+      "creditLimit": "Límite de créditos (por día):  ",
+      "creditLimitPerMonth": "Límite de créditos (por mes)  :",
       "role": "Rol",
       "state": "Estado"
     },
@@ -77,8 +77,8 @@
     },
     "options": {
       "role": {
-        "admin": "Administrador",
-        "student": "Estudiante"
+        "admin": "Staff",
+        "student": "Estudiantes"
       },
       "state": {
         "active": "Activo",

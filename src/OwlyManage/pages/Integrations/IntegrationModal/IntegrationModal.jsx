@@ -375,7 +375,6 @@ export default function IntegrationModal({
               value={formData.secret_key}
               onChange={(e) => handleChange("secret_key", e.target.value)}
               className="integration-modal-input"
-              required
             />
             {fieldErrors.secret_key && (
               <div className="integration-modal-error">
@@ -390,7 +389,6 @@ export default function IntegrationModal({
               value={formData.client_id}
               onChange={(e) => handleChange("client_id", e.target.value)}
               className="integration-modal-input"
-              required
             />
             {fieldErrors.client_id && (
               <div className="integration-modal-error">

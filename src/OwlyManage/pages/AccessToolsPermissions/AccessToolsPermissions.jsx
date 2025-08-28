@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useCallback } from "react";
-import { Plus, Settings, Search, Shield, Wrench } from "lucide-react";
+import { Settings, Search, Shield, Wrench } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
@@ -7,9 +7,7 @@ import "./AccessToolsPermissions.css";
 import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import { UserContext } from "../../../UserContext";
-import RoleToolPermissionModal from "./RoleToolPermissionModal/RoleToolPermissionModal";
-import Button from "../../components/Button/Button";
-import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
+import ToolPermissionModal from "./RoleToolPermissionModal/ToolPermissionModal";
 import { useTranslation } from "react-i18next";
 import useFormatDate from "../../../hooks/useFormatDate";
 
@@ -26,10 +24,6 @@ export default function AccessToolsPermissions() {
   const user = useContext(UserContext);
   const [isRtpModalOpen, setIsRtpModalOpen] = useState(false);
   const [selectedPermission, setSelectedPermission] = useState(null);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [pendingDeleteId, setPendingDeleteId] = useState(null);
-  const [deleting, setDeleting] = useState(false);
-
   const fetchPermissions = useCallback(async (searchQuery = "", integrationQuery = "all") => {
     try {
       setLoading(true);
@@ -107,27 +101,27 @@ export default function AccessToolsPermissions() {
     }
   }, [user, searchParams, fetchPermissions, fetchAllPermissions, fetchIntegrations]);
 
-  const handleDeletePermission = (permissionId) => {
-    setPendingDeleteId(permissionId);
-    setIsConfirmOpen(true);
-  };
+  // const handleDeletePermission = (permissionId) => {
+  //   setPendingDeleteId(permissionId);
+  //   setIsConfirmOpen(true);
+  // };
 
-  const confirmDeletePermission = async () => {
-    if (!pendingDeleteId) return;
-    try {
-      setDeleting(true);
-      await customFetch.delete(`/api/auth/role-tool-permissions/${pendingDeleteId}/`, {
-        headers: { Authorization: `Bearer ${user.access}` }
-      });
-      setPermissions(prev => prev.filter(p => p.id !== pendingDeleteId));
-      setIsConfirmOpen(false);
-      setPendingDeleteId(null);
-    } catch (error) {
-      console.error("Error deleting permission:", error);
-    } finally {
-      setDeleting(false);
-    }
-  };
+  // const confirmDeletePermission = async () => {
+  //   if (!pendingDeleteId) return;
+  //   try {
+  //     setDeleting(true);
+  //     await customFetch.delete(`/api/auth/role-tool-permissions/${pendingDeleteId}/`, {
+  //       headers: { Authorization: `Bearer ${user.access}` }
+  //     });
+  //     setPermissions(prev => prev.filter(p => p.id !== pendingDeleteId));
+  //     setIsConfirmOpen(false);
+  //     setPendingDeleteId(null);
+  //   } catch (error) {
+  //     console.error("Error deleting permission:", error);
+  //   } finally {
+  //     setDeleting(false);
+  //   }
+  // };
 
   const handleSearchChange = (value) => {
     setSearchTerm(value);
@@ -164,7 +158,7 @@ export default function AccessToolsPermissions() {
   const integrationOptions = [
     { value: "all", label: t('page.filterAllIntegrations') },
     ...integrations.map((integration) => ({
-      value: integration.id ?? integration.value ?? integration.pk ?? integration.name,
+      value: String(integration.id ?? integration.value ?? integration.pk ?? integration.name),
       label: integration.display_name || integration.name || String(integration.id)
     }))
   ];
@@ -200,16 +194,6 @@ export default function AccessToolsPermissions() {
             {t('page.subtitle')}
           </p>
         </div>
-        <Button
-          variant="primary"
-          onClick={() => {
-            setSelectedPermission(null);
-            setIsRtpModalOpen(true);
-          }}
-          leftIcon={<Plus size={16} />}
-        >
-          {t('page.buttonNew')}
-        </Button>
       </div>
 
       {/* Stats Cards */}
@@ -258,6 +242,7 @@ export default function AccessToolsPermissions() {
               onChange={handleIntegrationFilterChange}
               options={integrationOptions}
               buttonClass="access-tools-filter-select"
+              label={t('page.filterAllIntegrations')}
             />
           </div>
         </div>
@@ -269,12 +254,12 @@ export default function AccessToolsPermissions() {
               <table className="access-tools-table">
                 <thead className="table-horizontal-lines">
                   <tr>
-                    <th>{t('page.table.name')}</th>
                     <th>{t('page.table.displayName')}</th>
+                    <th>{t('page.table.name')}</th>
                     <th>{t('page.table.integration')}</th>
                     <th>{t('page.table.tools')}</th>
                     <th>{t('page.table.created')}</th>
-                    <th>{t('page.table.actions')}</th>
+                    {/* <th>{t('page.table.actions')}</th> */}
                   </tr>
                 </thead>
                 <tbody>
@@ -282,7 +267,11 @@ export default function AccessToolsPermissions() {
                     <tr
                       key={permission.id}
                       className="table-horizontal-lines"
-                      style={{ borderColor: "var(--muted)" }}
+                      style={{ borderColor: "var(--muted)", cursor: "pointer" }}
+                      onClick={() => {
+                        setSelectedPermission(permission);
+                        setIsRtpModalOpen(true);
+                      }}
                     >
                       <td>
                         <div className="flex items-center space-x-3">
@@ -320,7 +309,7 @@ export default function AccessToolsPermissions() {
                         </span>
                       </td>
 
-                      <td>
+                      {/* <td>
                         <div className="button-group-edit">
                           <button
                             onClick={() => {
@@ -346,27 +335,8 @@ export default function AccessToolsPermissions() {
                               />
                             </svg>
                           </button>
-                          <button
-                            onClick={() => handleDeletePermission(permission.id)}
-                            className="btn-delete"
-                            title={t('page.actions.deleteTitle')}
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              />
-                            </svg>
-                          </button>
                         </div>
-                      </td>
+                      </td> */}
                     </tr>
                   ))}
                 </tbody>
@@ -388,26 +358,27 @@ export default function AccessToolsPermissions() {
         </div>
       )}
 
-      {/* Create/Edit Modal */}
-      <RoleToolPermissionModal
+      {/* View Modal (Read-only) */}
+      <ToolPermissionModal
         isOpen={isRtpModalOpen}
         onClose={() => setIsRtpModalOpen(false)}
         permission={selectedPermission}
         integrations={integrations}
+        readOnly={true}
         onSaved={() => {
           // Refresh data after create/update
           fetchPermissions(searchTerm, integrationFilter);
           fetchAllPermissions();
           setSelectedPermission(null);
         }}
-        onDeleted={(deletedId) => {
-          setPermissions((prev) => prev.filter((p) => p.id !== deletedId));
-          fetchAllPermissions();
-          setSelectedPermission(null);
-        }}
+        // onDeleted={(deletedId) => {
+        //   setPermissions((prev) => prev.filter((p) => p.id !== deletedId));
+        //   fetchAllPermissions();
+        //   setSelectedPermission(null);
+        // }}
       />
 
-      {/* Confirm Delete Modal */}
+      {/* Confirm Delete Modal
       <ConfirmModal
         isOpen={isConfirmOpen}
         title={t('page.confirm.deleteTitle')}
@@ -421,7 +392,7 @@ export default function AccessToolsPermissions() {
           setPendingDeleteId(null);
         }}
         loading={deleting}
-      />
+      /> */}
     </div>
   );
 }

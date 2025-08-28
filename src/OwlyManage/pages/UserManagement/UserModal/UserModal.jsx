@@ -203,23 +203,16 @@ export default function UserModal({
     >
       <div className="user-mgmt-modal">
         {error && (
-          <div
-            style={{
-              color: "red",
-              marginBottom: 10,
-              textAlign: "center",
-              fontWeight: 500,
-            }}
-          >
+          <div className="error-message">
             {error}
           </div>
         )}
 
         {/* Modal de advertencia para eliminar usuario */}
         {showDeleteModal && (
-          <div className="user-mgmt-modal-overlay" style={{ zIndex: 1001 }}>
+          <div className="user-mgmt-modal-overlay delete-modal-overlay">
             <div
-              className="user-mgmt-modal"
+              className="user-mgmt-modal delete-modal"
               style={{
                 maxWidth: 380,
                 textAlign: "center",
@@ -231,18 +224,16 @@ export default function UserModal({
               <ButtonClose
                 onClick={() => setShowDeleteModal(false)}
                 ariaLabel={t('modal.delete.cancel')}
-                style={{ position: "absolute", top: 12, right: 14, zIndex: 2 }}
+                className="delete-modal-close"
               />
-              <div style={{ fontWeight: 600, fontSize: 18, marginBottom: 12 }}>
+              <div className="delete-modal-title">
                 {t('modal.delete.title', { name: (formData.name || user?.name || user?.username) })}
               </div>
-              <div style={{ color: "#b91c1c", marginBottom: 24 }}>
+              <div className="delete-modal-warning">
                 {t('modal.delete.warning')}<br />
                 {t('modal.delete.confirm')}
               </div>
-              <div
-                style={{ display: "flex", gap: 16, justifyContent: "center" }}
-              >
+              <div className="delete-modal-actions">
                 <ButtonCancel
                   onClick={() => setShowDeleteModal(false)}
                   disabled={isDeleting}
@@ -347,16 +338,7 @@ export default function UserModal({
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       tabIndex={-1}
-                      style={{
-                        position: "absolute",
-                        right: 8,
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: 0,
-                        display: "flex",
-                        alignItems: "center",
-                      }}
+                      className="password-toggle"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -385,16 +367,7 @@ export default function UserModal({
                       type="button"
                       onClick={() => setShowPasswordConfirm((prev) => !prev)}
                       tabIndex={-1}
-                      style={{
-                        position: "absolute",
-                        right: 8,
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: 0,
-                        display: "flex",
-                        alignItems: "center",
-                      }}
+                      className="password-toggle"
                     >
                       {showPasswordConfirm ? (
                         <EyeOff size={18} />
@@ -405,13 +378,7 @@ export default function UserModal({
                   </div>
                 </div>
                 {passwordError && (
-                  <div
-                    style={{
-                      color: "#b91c1c",
-                      marginBottom: 8,
-                      fontWeight: 500,
-                    }}
-                  >
+                  <div className="password-error">
                     {passwordError}
                   </div>
                 )}
@@ -421,17 +388,12 @@ export default function UserModal({
             {/* Fecha de alta (solo edición) */}
             {user && (
               <div className="item-custom item-inline">
-                <label className="label-custom" style={{ width: "100%", padding: 0 }}>
+                <label className="label-custom join-date-label">
                   {t('modal.fields.joinDate')}
-                </label>
-                <div
-                  className="user-mgmt-filter-select"
-                  style={{ border: "none", color: "#222", fontWeight: 600, textAlign: "left" }}
-                >
                   {formData.date_joined
-                    ? new Date(formData.date_joined).toLocaleString()
+                    ? new Date(formData.date_joined).toLocaleDateString()
                     : ""}
-                </div>
+                </label>
               </div>
             )}
 
@@ -446,9 +408,27 @@ export default function UserModal({
                 disabled
               />
             </div>
+
+
             {/* Level Field */}
             <div className="item-custom">
-              <label className="label-custom">{t('modal.fields.level')}</label>
+              <div className="item-custom item-inline" style={{ justifyContent: "space-between"}}>
+                <label className="label-custom">{t('modal.fields.level')}</label>
+
+                {/* Credit Limit Field (solo lectura) */}
+                <div className="item-custom item-inline">
+                  <label className="label-custom credit-limit-label">
+                    {t('modal.fields.creditLimit')}{" "}
+                    {(() => {
+                      const val =
+                        creditLimits?.[formData.level] ??
+                        creditLimits?.[String(formData.level)];
+                      return val != null ? val : "0";
+                    })()}
+                  </label>
+                </div>
+              </div>
+
               <Combobox
                 value={formData.level}
                 options={levelOptions}
@@ -458,31 +438,7 @@ export default function UserModal({
               />
             </div>
 
-            {/* Credit Limit Field (solo lectura) */}
-            <div className="item-custom item-inline">
-              <label
-                className="label-custom"
-                style={{ width: "100%", padding: 0 }}
-              >
-                {t('modal.fields.creditLimit')}{" "}
-              </label>
-              <div
-                className="user-mgmt-filter-select"
-                style={{
-                  border: "none",
-                  color: "#222",
-                  fontWeight: 600,
-                  textAlign: "left",
-                }}
-              >
-                {(() => {
-                  const val =
-                    creditLimits?.[formData.level] ??
-                    creditLimits?.[String(formData.level)];
-                  return val != null ? val : "0";
-                })()}
-              </div>
-            </div>
+
 
             {/* is_staff Field */}
             <div className="item-custom">
@@ -527,7 +483,7 @@ export default function UserModal({
               <ButtonDelete
                 onClick={handleDelete}
                 disabled={isSubmitting || isDeleting}
-                style={{ marginRight: 8 }}
+                className="delete-button-spacing"
               >
                 {isDeleting ? t('modal.delete.deleting') : t('modal.delete.delete')}
               </ButtonDelete>

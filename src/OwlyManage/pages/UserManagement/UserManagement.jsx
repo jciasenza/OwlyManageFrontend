@@ -12,11 +12,6 @@ import { UserContext } from "../../../UserContext";
 import Button from "../../components/Button/Button";
 import { useTranslation } from "react-i18next";
 
-const roleConfig = {
-  admin: { color: "hsl(262, 83%, 58%)", icon: Shield },
-  student: { color: "hsl(48, 96%, 53%)", icon: User },
-};
-
 export default function UserManagement() {
   const { t } = useTranslation('userManagement');
   const [users, setUsers] = useState([]);
@@ -193,11 +188,6 @@ export default function UserManagement() {
   const divisor = canonicalPageSize || maxSeenPageSize || (users.length || 1);
   const totalPages = Math.max(1, Math.ceil((pagination.count || 0) / divisor));
   const visibleUsers = users;
-  // Detect Safari (exclude Chrome on iOS and Android)
-  const isSafari = typeof navigator !== 'undefined' && /safari/i.test(navigator.userAgent) && !/chrome|android/i.test(navigator.userAgent);
-
-  const getRoleInfo = (role) => roleConfig[role] || roleConfig.student;
-  const getRoleLabel = (role) => (role === 'admin' ? t('modal.options.role.admin') : t('modal.options.role.student'));
 
   const handleEditUser = (user) => {
     setSelectedUser(user);
@@ -359,8 +349,8 @@ export default function UserManagement() {
               <table className="user-table">
                 <thead className="table-horizontal-lines">
                   <tr>
-                    <th>{t('table.headers.user')}</th>
-                    <th>{t('table.headers.role')}</th>
+                    <th style={{ textAlign: "center" }}>{t('table.headers.role')}</th>
+                    <th style={{ paddingLeft: "1rem" }}>{t('table.headers.user')}</th>
                     <th>{t('table.headers.level')}</th>
                     <th>{t('table.headers.creditLimit')}</th>
                     <th>{t('table.headers.state')}</th>
@@ -369,9 +359,6 @@ export default function UserManagement() {
                 </thead>
                 <tbody>
                   {visibleUsers.map((user, index) => {
-                    const roleKey = user.is_staff ? "admin" : "student";
-                    const roleInfo = getRoleInfo(roleKey);
-                    const Icon = roleInfo.icon;
                     const levelName =
                       levelOptions.find((opt) => opt.value === user.level)
                         ?.label || user.level;
@@ -381,7 +368,16 @@ export default function UserManagement() {
                         className="table-horizontal-lines row-border-muted"
                       >
                         <td>
-                          <div className="flex items-center space-x-3">
+                          <div className="tild-icon">
+                            {user.is_staff ? (
+                              <span className="tild">✓</span>
+                            ) : (
+                              <span className="crux">✗</span>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          <div className="flex items-center space-x-3 pl-4">
                             <div className="owly-sidebar-avatar">
                               <span className="text-white font-medium">
                                 {user.name.charAt(0)}
@@ -398,35 +394,19 @@ export default function UserManagement() {
                           </div>
                         </td>
 
-                        <td>
-                          <div className="flex items-center space-x-2">
-                            <Icon size={16} style={{ color: roleInfo.color }} />
-                            <span
-                              className="badge"
-                              style={{
-                                backgroundColor: isSafari ? 'transparent' : `${roleInfo.color}20`,
-                                color: roleInfo.color,
-                                WebkitTextFillColor: roleInfo.color,
-                              }}
-                            >
-                              {getRoleLabel(roleKey)}
-                            </span>
-                          </div>
-                        </td>
 
                         <td className="user-mgmt-table-level">
                           <span
-                            className={`badge ${
-                              (user.level === 1 || user.level === "1")
+                            className={`badge ${(user.level === 1 || user.level === "1")
                                 ? "filter-blue"
                                 : (user.level === 2 || user.level === "2")
-                                ? "filter-green"
-                                : (user.level === 3 || user.level === "3")
-                                ? "filter-yellow"
-                                : (user.level === 4 || user.level === "4")
-                                ? "filter-purple"
-                                : "filter-blue"
-                            }`}
+                                  ? "filter-green"
+                                  : (user.level === 3 || user.level === "3")
+                                    ? "filter-yellow"
+                                    : (user.level === 4 || user.level === "4")
+                                      ? "filter-purple"
+                                      : "filter-blue"
+                              }`}
                           >
                             {levelName}
                           </span>
@@ -447,9 +427,8 @@ export default function UserManagement() {
 
                         <td>
                           <button
-                            className={`user-mgmt-table-status ${
-                              user.is_active ? "active" : "inactive"
-                            }`}
+                            className={`user-mgmt-table-status ${user.is_active ? "active" : "inactive"
+                              }`}
                             title={user.is_active ? t('table.deactivateTitle') : t('table.activateTitle')}
                             onClick={() =>
                               handleToggleActive(user.id, user.is_active)
