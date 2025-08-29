@@ -30,6 +30,7 @@
     opacity: 0;
     transform: scale(0.97) translateY(-8px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -183,20 +184,25 @@
   .rtp-modal-overlay {
     padding: 10px;
   }
+
   .rtp-modal {
     max-height: 95vh;
   }
+
   .rtp-modal-header,
   .rtp-form {
     padding: 20px;
   }
+
   .rtp-actions {
     flex-direction: column;
     align-items: stretch;
   }
+
   .rtp-actions-right {
     flex-direction: column;
   }
+
   .rtp-tools-list {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
@@ -249,6 +255,14 @@
 .rtp-field-row {
   display: flex;
   gap: 16px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .rtp-field-row {
+    flex-direction: column;
+    gap: 0;
+  }
 }
 
 .rtp-field-half {

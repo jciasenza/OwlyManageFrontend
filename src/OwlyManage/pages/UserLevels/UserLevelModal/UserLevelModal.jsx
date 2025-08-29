@@ -223,15 +223,9 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
             )}
           </div>
 
-          <div className={`user-level-modal-actions ${level ? "has-delete" : ""}`}>
-            {level && (
-              <ButtonDelete
-                onClick={() => setShowDeleteConfirm(true)}
-                disabled={isLoading}
-                ariaLabel={t('modal.aria.deleteLevel')}
-              />
-            )}
-            
+          {/* Modal Footer */}
+          <div className="user-level-modal-footer-reorganized">
+            {/* Cancel and Save buttons */}
             <div className="user-level-modal-actions-right">
               <ButtonCancel onClick={handleClose} disabled={isLoading} />
               <ButtonSave
@@ -241,6 +235,18 @@ export default function UserLevelModal({ isOpen, onClose, level, onSave, onDelet
                 disabled={isLoading}
               />
             </div>
+            
+            {/* Delete button - full width at bottom */}
+            {level && (
+              <div className="user-level-delete-button-full-width">
+                <ButtonDelete
+                  onClick={() => setShowDeleteConfirm(true)}
+                  disabled={isLoading}
+                  ariaLabel={t('modal.aria.deleteLevel')}
+                  className="user-level-delete-button-full"
+                />
+              </div>
+            )}
           </div>
         </form>
 

@@ -260,6 +260,27 @@
   margin-right: 8px;
 }
 
+/* New modal footer structure - responsive */
+.modal-footer-reorganized {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+/* Delete button container - default for large screens */
+.delete-button-full-width {
+  flex-shrink: 0;
+}
+
+/* Delete button styles - default size for large screens */
+.delete-button-full {
+  width: auto;
+  justify-content: center;
+}
+
 @media (max-width: 640px) {
   .user-mgmt-modal-overlay {
     padding: 10px;
@@ -271,5 +292,20 @@
   .actions-footer {
     flex-direction: column;
     align-items: stretch;
+  }
+  
+  /* Responsive footer for small screens */
+  .modal-footer-reorganized {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  /* Delete button full width on small screens */
+  .delete-button-full-width {
+    width: 100%;
+  }
+  
+  .delete-button-full {
+    width: 100% !important;
   }
 }

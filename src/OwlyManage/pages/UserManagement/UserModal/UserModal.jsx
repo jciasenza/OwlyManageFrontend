@@ -478,16 +478,8 @@ export default function UserModal({
           </div>
 
           {/* Modal Footer */}
-          <div className="actions-footer-delete">
-            {user && (
-              <ButtonDelete
-                onClick={handleDelete}
-                disabled={isSubmitting || isDeleting}
-                className="delete-button-spacing"
-              >
-                {isDeleting ? t('modal.delete.deleting') : t('modal.delete.delete')}
-              </ButtonDelete>
-            )}
+          <div className="modal-footer-reorganized">
+            {/* Cancel and Save buttons */}
             <div className="actions-footer">
               <ButtonCancel
                 onClick={onClose}
@@ -507,6 +499,19 @@ export default function UserModal({
                 }
               />
             </div>
+            
+            {/* Delete button - full width at bottom */}
+            {user && (
+              <div className="delete-button-full-width">
+                <ButtonDelete
+                  onClick={handleDelete}
+                  disabled={isSubmitting || isDeleting}
+                  className="delete-button-full"
+                >
+                  {isDeleting ? t('modal.delete.deleting') : t('modal.delete.delete')}
+                </ButtonDelete>
+              </div>
+            )}
           </div>
         </form>
       </div>

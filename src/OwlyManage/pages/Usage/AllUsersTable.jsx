@@ -154,15 +154,15 @@ export default function AllUsersTable({ onBack, agentId }) {
             <thead>
               <tr className="usage-users-thead-row">
                 <th className="usage-th-index">#</th>
-                {renderSortableHeader('name', t('allUsers.table.name'))}
-                {renderSortableHeader('email', t('allUsers.table.email'))}
+                {renderSortableHeader('user__name', t('allUsers.table.name'))}
+                {renderSortableHeader('user__email', t('allUsers.table.email'))}
                 {renderSortableHeader('credits', t('allUsers.table.credits'), 'right')}
                 {renderSortableHeader('final_responses', t('allUsers.table.messages'), 'right')}
                 {renderSortableHeader('iterations', t('allUsers.table.iterations'), 'right')}
                 {renderSortableHeader('tool_calls', t('allUsers.table.toolCalls'), 'right')}
                 {renderSortableHeader('prompts', t('allUsers.table.prompts'), 'right')}
                 {renderSortableHeader('usage_date', t('allUsers.table.usageDate'))}
-                {renderSortableHeader('agent', t('allUsers.table.agent'))}
+                {renderSortableHeader('llm_model_name', t('allUsers.table.agent'))}
               </tr>
             </thead>
             <tbody>
@@ -174,7 +174,7 @@ export default function AllUsersTable({ onBack, agentId }) {
                   <td className="usage-td">{((page - 1) * ITEMS_PER_PAGE) + idx + 1}</td>
                   <td className="usage-td usage-td-strong">{u.user?.name || '-'}</td>
                   <td className="usage-td usage-td-muted">{u.user?.email || '-'}</td>
-                  <td className="usage-td usage-td-right usage-td-strong">{u.credits?.toLocaleString() || '-'}</td>
+                  <td className="usage-td usage-td-right usage-td-strong">{u.credits ? (Math.round(u.credits * 10) / 10).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</td>
                   <td className="usage-td usage-td-right">{u.final_responses || '-'}</td>
                   <td className="usage-td usage-td-right">{u.iterations || '-'}</td>
                   <td className="usage-td usage-td-right">{u.tool_calls || '-'}</td>

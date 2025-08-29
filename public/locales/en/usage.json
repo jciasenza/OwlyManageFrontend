@@ -41,7 +41,12 @@
     "trend": {
       "vsPrevious": "vs previous period"
     },
-    "topUsers": "Top Users",
+    "topUsers": {
+      "title": "Top Users",
+      "messages": "messages",
+      "avg": "Avg",
+      "creditsPerDay": "credits/day"
+    },
     "seeMore": "See more"
   },
   "allUsers": {

@@ -68,7 +68,7 @@ export default function Usage() {
               }}
             />
             <span style={{ color: 'var(--muted-foreground)' }}>
-              {labelMap[item.dataKey] || item.name}: {secondaryMode === 'dod' ? `${Number(item.value).toLocaleString(i18n.language)}%` : Number(item.value).toLocaleString(i18n.language)}
+              {labelMap[item.dataKey] || item.name}: {secondaryMode === 'dod' ? `${(Math.round(Number(item.value) * 10) / 10).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : (Math.round(Number(item.value) * 10) / 10).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
             </span>
           </div>
         ))}
@@ -323,7 +323,7 @@ export default function Usage() {
       {/* Stats Cards */}
       <div className="usage-stats">
         {[ 
-          { label: t('page.stats.totalCredits'), value: statsData.total_credits.toLocaleString(), change: statsData.total_credits_change },
+          { label: t('page.stats.totalCredits'), value: Math.round(statsData.total_credits).toLocaleString(), change: statsData.total_credits_change },
           { label: t('page.stats.activeUsers'), value: statsData.active_users, change: statsData.active_users_change },
           { label: t('page.stats.averagePerUser'), value: Math.round(statsData.average_credits_per_user), change: statsData.average_credits_per_user_change },
           { label: t('page.stats.totalMessages'), value: statsData.total_messages.toLocaleString(), change: statsData.total_messages_change }
@@ -499,7 +499,7 @@ export default function Usage() {
         {/* RIGHT: Top Users */}
         <div className="usage-table-section usage-top-users-card">
           <div className="usage-top-users-header">
-            <div className="usage-table-title">🏆 {t('page.topUsers')}</div>
+            <div className="usage-table-title">🏆 {t('page.topUsers.title')}</div>
             <Button
               variant="primary"
               size="md"
@@ -528,13 +528,13 @@ export default function Usage() {
                     </div>
                     <div className="usage-top-user-right">
                       <div className="usage-table-credits">
-                        {user.total_credits.toLocaleString()}
+                        {user.total_credits.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                       </div>
                       <div className="usage-table-messages">
-                        {user.total_messages} messages
+                        {user.total_messages} {t('page.topUsers.messages')}
                       </div>
                       <div className="usage-table-messages usage-top-user-avg">
-                        Avg: {user.avg_daily_credits} credits/day
+                        {t('page.topUsers.avg')}: {user.avg_daily_credits.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {t('page.topUsers.creditsPerDay')}
                       </div>
                     </div>
                   </div>

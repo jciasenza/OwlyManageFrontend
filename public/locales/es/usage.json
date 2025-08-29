@@ -41,7 +41,12 @@
     "trend": {
       "vsPrevious": "vs periodo anterior"
     },
-    "topUsers": "Usuarios Destacados",
+    "topUsers": {
+      "title": "Usuarios Destacados",
+      "messages": "mensajes",
+      "avg": "Prom",
+      "creditsPerDay": "créditos/día"
+    },
     "seeMore": "Ver más"
   },
   "allUsers": {

@@ -258,6 +258,28 @@
   gap: 12px;
 }
 
+/* New modal footer structure - responsive */
+.user-level-modal-footer-reorganized {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 32px;
+}
+
+/* Delete button container - default for large screens */
+.user-level-delete-button-full-width {
+  flex-shrink: 0;
+}
+
+/* Delete button styles - default size for large screens */
+.user-level-delete-button-full {
+  width: auto;
+  justify-content: center;
+}
+
 /* Responsive adjustments */
 @media (max-width: 640px) {
   .user-level-modal-overlay {
@@ -268,11 +290,6 @@
     max-height: 95vh;
   }
 
-  .user-level-modal-header,
-  .user-level-modal-form {
-    padding: 20px;
-  }
-
   .user-level-modal-actions {
     flex-direction: column;
     align-items: stretch;
@@ -280,9 +297,29 @@
 
   .user-level-modal-actions-right {
     flex-direction: column;
+    width: 100%;
+  }
+  
+  .user-level-modal-actions-right > * {
+    width: 100% !important;
   }
 
   .user-level-confirm-actions {
     flex-direction: column;
+  }
+  
+  /* Responsive footer for small screens */
+  .user-level-modal-footer-reorganized {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  /* Delete button full width on small screens */
+  .user-level-delete-button-full-width {
+    width: 100%;
+  }
+  
+  .user-level-delete-button-full {
+    width: 100% !important;
   }
 }

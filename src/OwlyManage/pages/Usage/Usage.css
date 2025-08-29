@@ -68,10 +68,20 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
 }
 
+.usage-stat-trend {
+  align-items: center;
+  display: flex;
+  align-items: flex-end;
+}
+
+.usage-stat-trend-up {
+  align-items: center;
+}
+  
 @media (max-width: 600px) {
   .usage-stat-card {
     padding: 1rem;
@@ -185,7 +195,7 @@
   justify-content: space-between;
 }
 .usage-top-user-avg {
-  font-size: 0.8em;
+  font-size: 12px !important;
   color: var(--muted-foreground);
 }
 
@@ -489,6 +499,7 @@
 
 .usage-table-messages {
   color: #6b7280;
+  font-size: 15px;
 }
 
 .usage-department-bar {
