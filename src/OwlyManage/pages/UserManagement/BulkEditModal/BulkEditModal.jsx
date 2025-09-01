@@ -75,13 +75,13 @@ const BulkEditModal = ({
       
       // Only proceed if there are fields to update
       if (Object.keys(fieldUpdates).length === 0) {
-        setErrors({ general: 'Please select at least one field to update' });
+        setErrors({ general: t('bulkEdit.errors.selectAtLeastOne') });
         return;
       }
       
       await onSave(fieldUpdates);
     } catch (error) {
-      setErrors({ general: error.message || 'An error occurred while updating users' });
+      setErrors({ general: error.message || t('bulkEdit.errors.updateError') });
     } finally {
       setLoading(false);
     }
@@ -95,12 +95,12 @@ const BulkEditModal = ({
       <div className="modal-container bulk-edit-modal">
         <div className="modal-header">
           <h2 className="modal-title">
-            Bulk Edit Users ({selectedCount} selected)
+            {t('bulkEdit.title', { count: selectedCount })}
           </h2>
           <button
             onClick={onClose}
             className="modal-close-button"
-            aria-label="Close"
+            aria-label={t('bulkEdit.aria.close')}
           >
             <X size={20} />
           </button>
@@ -115,22 +115,22 @@ const BulkEditModal = ({
 
           <div className="form-section">
             <p className="text-sm text-gray-600 mb-4">
-              Only fill in the fields you want to update. Empty fields will be ignored.
+              {t('bulkEdit.description')}
             </p>
 
             {/* Role */}
             <div className="form-group">
               <label className="form-label">
-                Role
+                {t('bulkEdit.fields.role')}
               </label>
               <Combobox
                 value={formData.role_id}
                 onChange={(value) => handleInputChange('role_id', value)}
                 options={[
-                  { value: '', label: 'No change' },
+                  { value: '', label: t('bulkEdit.options.noChange') },
                   ...roleOptions
                 ]}
-                placeholder="Select role..."
+                placeholder={t('bulkEdit.placeholders.selectRole')}
                 buttonClass="form-input"
               />
             </div>
@@ -138,17 +138,17 @@ const BulkEditModal = ({
             {/* Is Active */}
             <div className="form-group">
               <label className="form-label">
-                Active Status
+                {t('bulkEdit.fields.activeStatus')}
               </label>
               <Combobox
                 value={formData.is_active}
                 onChange={(value) => handleInputChange('is_active', value)}
                 options={[
-                  { value: '', label: 'No change' },
-                  { value: 'true', label: 'Active' },
-                  { value: 'false', label: 'Inactive' }
+                  { value: '', label: t('bulkEdit.options.noChange') },
+                  { value: 'true', label: t('bulkEdit.options.active') },
+                  { value: 'false', label: t('bulkEdit.options.inactive') }
                 ]}
-                placeholder="Select status..."
+                placeholder={t('bulkEdit.placeholders.selectStatus')}
                 buttonClass="form-input"
               />
             </div>
@@ -161,7 +161,7 @@ const BulkEditModal = ({
               onClick={onClose}
               disabled={loading}
             >
-              Cancel
+              {t('bulkEdit.buttons.cancel')}
             </Button>
             <Button
               type="submit"
@@ -169,7 +169,7 @@ const BulkEditModal = ({
               disabled={loading}
               leftIcon={<Save size={16} />}
             >
-              {loading ? 'Updating...' : `Update ${selectedCount} Users`}
+              {loading ? t('bulkEdit.buttons.updating') : t('bulkEdit.buttons.update', { count: selectedCount })}
             </Button>
           </div>
         </form>

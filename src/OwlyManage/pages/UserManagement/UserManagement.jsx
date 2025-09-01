@@ -109,7 +109,7 @@ export default function UserManagement() {
     finally {
       usersRequestRef.current.inflight = false;
     }
-  }, []);
+  }, [updateStatsFromUsers]);
 
   const fetchRolesAndcreditLimits = useCallback(async () => {
     try {
@@ -175,7 +175,7 @@ export default function UserManagement() {
     setCanonicalPageSize(0);
     setMaxSeenPageSize(0);
     fetchUsers({ page: 1, search: searchTerm, staff: staffFilter, status: statusFilter });
-  }, [searchTerm, staffFilter, statusFilter, fetchUsers]);
+  }, [searchTerm, staffFilter, statusFilter, fetchUsers, user]);
 
   // Cambia el estado activo/inactivo de un usuario
   const handleToggleActive = async (userId, currentActive) => {

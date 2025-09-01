@@ -98,5 +98,34 @@
       "delete": "Eliminar",
       "cancel": "Cancelar"
     }
+  },
+  "bulkEdit": {
+    "title": "Editar Usuarios en Lote ({{count}} seleccionados)",
+    "description": "Solo completa los campos que quieres actualizar. Los campos vacíos serán ignorados.",
+    "fields": {
+      "role": "Rol",
+      "activeStatus": "Estado Activo"
+    },
+    "options": {
+      "noChange": "Sin cambios",
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "placeholders": {
+      "selectRole": "Seleccionar rol...",
+      "selectStatus": "Seleccionar estado..."
+    },
+    "buttons": {
+      "cancel": "Cancelar",
+      "update": "Actualizar {{count}} Usuarios",
+      "updating": "Actualizando..."
+    },
+    "errors": {
+      "selectAtLeastOne": "Por favor selecciona al menos un campo para actualizar",
+      "updateError": "Ocurrió un error al actualizar los usuarios"
+    },
+    "aria": {
+      "close": "Cerrar"
+    }
   }
 }

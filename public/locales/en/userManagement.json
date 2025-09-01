@@ -99,5 +99,34 @@
       "delete": "Delete",
       "cancel": "Cancel"
     }
+  },
+  "bulkEdit": {
+    "title": "Bulk Edit Users ({{count}} selected)",
+    "description": "Only fill in the fields you want to update. Empty fields will be ignored.",
+    "fields": {
+      "role": "Role",
+      "activeStatus": "Active Status"
+    },
+    "options": {
+      "noChange": "No change",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "placeholders": {
+      "selectRole": "Select role...",
+      "selectStatus": "Select status..."
+    },
+    "buttons": {
+      "cancel": "Cancel",
+      "update": "Update {{count}} Users",
+      "updating": "Updating..."
+    },
+    "errors": {
+      "selectAtLeastOne": "Please select at least one field to update",
+      "updateError": "An error occurred while updating users"
+    },
+    "aria": {
+      "close": "Close"
+    }
   }
 }

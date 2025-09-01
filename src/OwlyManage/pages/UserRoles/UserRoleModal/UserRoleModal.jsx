@@ -156,29 +156,6 @@ export default function UserRoleModal({ isOpen, onClose, role, onSave, onDelete 
     }
   };
 
-  // Multi-select change for allowed_llms (store ids)
-  const handleAllowedLlmsSelectChange = (e) => {
-    const selectedIds = Array.from(e.target.selectedOptions).map((opt) => opt.value);
-    setFormData((prev) => {
-      const next = { ...prev, allowed_llms: selectedIds };
-      // If default no longer in allowed, clear it
-      if (next.default_llm && !selectedIds.includes(next.default_llm)) {
-        next.default_llm = "";
-      }
-      return next;
-    });
-    if (errors.allowed_llms) {
-      setErrors((prev) => ({ ...prev, allowed_llms: "" }));
-    }
-  };
-
-  const handleDefaultLlmChange = (e) => {
-    const value = e.target.value;
-    setFormData((prev) => ({ ...prev, default_llm: value || "" }));
-    if (errors.default_llm) {
-      setErrors((prev) => ({ ...prev, default_llm: "" }));
-    }
-  };
 
   const validateForm = () => {
     const newErrors = {};

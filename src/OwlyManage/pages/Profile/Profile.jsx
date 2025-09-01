@@ -55,7 +55,7 @@ export default function Profile() {
     daily: [],
   });
   const [users, setUsers] = useState([]);
-  const [levelOptions, setLevelOptions] = useState([]);
+  const [roleOptions, setRoleOptions] = useState([]);
   const [creditLimits, setCreditLimits] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -120,7 +120,7 @@ export default function Profile() {
       }
     };
 
-    const fetchLevelsAndCreditLimits = async () => {
+    const fetchRolesAndCreditLimits = async () => {
       try {
         const res = await customFetch.get(
           "/api/roles/",
@@ -131,26 +131,26 @@ export default function Profile() {
         const normalized = normalizeApiResponse(res.data);
         const data = normalized.results || [];
 
-        const levels = data.map((level) => ({
-          value: level.id,
-          label: level.name,
+        const roles = data.map((role) => ({
+          value: role.id,
+          label: role.name,
         }));
-        setLevelOptions(levels);
+        setRoleOptions(roles);
 
         const limits = {};
-        data.forEach((level) => {
-          limits[level.id] = level.credit_limit;
+        data.forEach((role) => {
+          limits[role.id] = role.credit_limit;
         });
         setCreditLimits(limits);
       } catch (error) {
-        setLevelOptions([]);
+        setRoleOptions([]);
         setCreditLimits({});
       }
     };
 
     if (user && user.access) {
       fetchUsers();
-      fetchLevelsAndCreditLimits();
+      fetchRolesAndCreditLimits();
     }
   }, [user]);
 
@@ -255,7 +255,7 @@ export default function Profile() {
                       ? currentUser.role_id?.id
                       : currentUser.role_id) ?? currentUser.level;
                   if (!roleId) return null;
-                  const match = levelOptions.find((l) => l.value === roleId);
+                  const match = roleOptions.find((l) => l.value === roleId);
                   const roleName =
                     match?.label ??
                     (typeof currentUser.role_id === "object"
@@ -466,7 +466,7 @@ export default function Profile() {
             user={currentUser}
             users={users}
             creditLimits={creditLimits}
-            levelOptions={levelOptions}
+            roleOptions={roleOptions}
             onSave={handleSaveProfile}
           />
         )}
