@@ -19,9 +19,9 @@ export default function Authenticator({ setUser, onAuthenticated }) {
   const { t } = useTranslation('auth');
 
 
-  // Redirige a /app si el usuario está logueado y es staff
+  // Redirige a /app si el usuario está logueado y tiene acceso admin
   useEffect(() => {
-    if (user && user.is_staff === true) {
+    if (user && user.role_id?.have_admin_access === true) {
       navigate("/app", { replace: true });
     }
   }, [user, navigate]);

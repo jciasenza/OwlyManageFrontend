@@ -1,0 +1,75 @@
+{
+  "page": {
+    "title": "Roles de Usuario",
+    "subtitle": "Gestiona roles de usuario y límites de créditos",
+    "buttonNew": "Nuevo Rol",
+    "sectionTitle": "Roles",
+    "searchPlaceholder": "Buscar roles...",
+    "filterAllcredit": "Todos los límites de créditos",
+    "filterLow": "Bajo (≤ 10)",
+    "filterMedium": "Medio (11-50)",
+    "filterHigh": "Alto (> 50 o Ilimitado)",
+    "table": {
+      "level": "Rol",
+      "code": "Código",
+      "creditLimit": "Límite de créditos",
+      "allowedLLMs": "LLMs permitidos",
+      "defaultLLM": "LLM por defecto",
+      "usersCount": "Usuarios",
+      "created": "Creado",
+      "actions": "Acciones",
+      "none": "Ninguno"
+    },
+    "emptyTitle": "No se encontraron roles",
+    "emptyDesc": "Intenta ajustar tus filtros de búsqueda o crea un nuevo rol.",
+    "stats": {
+      "totalLevels": "Roles totales",
+      "totalUsers": "Usuarios totales",
+      "avgcreditLimit": "Límite de créditos promedio",
+      "activeLevels": "Roles activos"
+    }
+  },
+  "modal": {
+    "titleCreate": "Crear nuevo rol de usuario",
+    "titleEdit": "Editar rol de usuario",
+    "fields": {
+      "code": "Código",
+      "name": "Nombre",
+      "organization": "Organización",
+      "creditLimit": "Límite de créditos (por día)",
+      "codePlaceholder": "ej., rol_1, básico, premium",
+      "namePlaceholder": "ej., Rol Básico, Rol Premium",
+      "creditPlaceholder": "ej., 10, 50, 100 (dejar vacío para Ilimitado)",
+      "allowedLLMs": "LLMs permitidos",
+      "allowedPlaceholder": "ej., gpt-4o, gpt-4o-mini, llama3.1",
+      "defaultLLM": "LLM por defecto",
+      "selectDefaultLLM": "Selecciona LLM por defecto"
+    },
+    "errors": {
+      "general": "Ocurrió un error. Inténtalo de nuevo.",
+      "delete": "No se pudo eliminar el rol. Puede estar en uso por usuarios.",
+      "codeRequired": "El código es obligatorio",
+      "codeMax": "El código debe tener 20 caracteres o menos",
+      "nameRequired": "El nombre es obligatorio",
+      "nameMax": "El nombre debe tener 50 caracteres o menos",
+      "creditRequired": "El límite de créditos es obligatorio",
+      "creditPositive": "El límite de créditos debe ser un número no negativo",
+      "defaultLLMInAllowed": "El LLM por defecto debe estar entre los LLMs permitidos"
+    },
+    "delete": {
+      "title": "Eliminar rol de usuario",
+      "message": "¿Seguro que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer. Los usuarios con este rol pueden verse afectados.",
+      "deleting": "Eliminando..."
+    },
+    "aria": {
+      "close": "Cerrar",
+      "deleteLevel": "Eliminar rol de usuario",
+      "confirmDeleteLevel": "Confirmar eliminación de rol de usuario"
+    },
+    "badges": {
+      "perDay": "/ día",
+      "users": "usuarios",
+      "unlimited": "Ilimitado"
+    }
+  }
+}

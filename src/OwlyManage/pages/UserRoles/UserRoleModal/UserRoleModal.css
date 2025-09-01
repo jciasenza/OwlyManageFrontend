@@ -125,6 +125,16 @@
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
 }
 
+/* Native multi-select should look like a list (no big focus glow) */
+.user-level-modal-input[multiple] {
+  padding: 6px 8px; /* less padding to maximize visible rows */
+}
+.user-level-modal-input[multiple]:focus {
+  border-color: var(--border);
+  box-shadow: none;
+  outline: none;
+}
+
 .user-level-modal-input.error {
   border-color: #dc2626;
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
@@ -143,22 +153,71 @@
   margin-top: 4px;
 }
 
+.user-level-modal-hint {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/* Checkbox styles */
+.user-level-modal-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+.user-level-modal-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background-color: var(--background);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.user-level-modal-checkbox:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.user-level-modal-checkbox:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.user-level-modal-checkbox:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.user-level-modal-checkbox-text {
+  user-select: none;
+}
+
 .user-level-modal-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   margin-top: 32px;
   gap: 12px;
 }
 
-.user-level-modal-actions.has-delete {
-  justify-content: space-between;
+.user-level-modal-actions-left {
+  display: flex;
+  align-items: center;
 }
 
 .user-level-modal-actions-right {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-left: auto;
 }
 
 .user-level-modal-btn {

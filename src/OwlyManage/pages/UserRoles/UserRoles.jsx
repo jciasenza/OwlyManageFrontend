@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Plus, Search, Star, Users, TrendingUp, Settings } from "lucide-react";
-import UserLevelModal from "./UserLevelModal/UserLevelModal";
+import UserRoleModal from "./UserRoleModal/UserRoleModal";
 import customFetch from "../../../helpers/axios";
 import { normalizeApiResponse } from "../../../helpers/apiUtils";
-import "./UserLevels.css";
+import "./UserRoles.css";
 import Combobox from "../../components/Combobox/Combobox";
 import UserStatCard from "../../components/UserStatCard/UserStatCard";
 import "../../components/UserStatCard/UserStatCard.css";
@@ -12,8 +12,8 @@ import Button from "../../components/Button/Button";
 import { useTranslation } from "react-i18next";
 import useFormatDate from "../../../hooks/useFormatDate";
 
-export default function UserLevels() {
-  const { t } = useTranslation('userLevels');
+export default function UserRoles() {
+  const { t } = useTranslation('userRoles');
   const formatDate = useFormatDate();
   const [levels, setLevels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +23,7 @@ export default function UserLevels() {
     const fetchLevels = async () => {
       try {
         setLoading(true);
-        const response = await customFetch.get("/api/levels/");
+        const response = await customFetch.get("/api/roles/");
         const normalized = normalizeApiResponse(response.data);
         setLevels(normalized.results);
       } catch (error) {
@@ -38,6 +38,7 @@ export default function UserLevels() {
       fetchLevels();
     }
   }, [user]);
+
 
   const [searchTerm, setSearchTerm] = useState("");
   const [creditFilter, setcreditFilter] = useState("all");
@@ -71,7 +72,7 @@ export default function UserLevels() {
   const refreshLevels = async () => {
     try {
       setLoading(true);
-      const response = await customFetch.get("/api/levels/");
+      const response = await customFetch.get("/api/roles/");
       const normalized = normalizeApiResponse(response.data);
       setLevels(normalized.results);
     } catch (error) {
@@ -86,7 +87,7 @@ export default function UserLevels() {
     try {
       if (selectedLevel) {
         // PATCH - editar existente
-        const response = await customFetch.patch(`/api/levels/${selectedLevel.id}/`, levelData);
+        const response = await customFetch.patch(`/api/roles/${selectedLevel.id}/`, levelData);
         const updatedLevel = response.data;
         
         // Verificar si la respuesta tiene ID, sino refrescar datos
@@ -100,7 +101,7 @@ export default function UserLevels() {
         }
       } else {
         // POST - crear nuevo
-        const response = await customFetch.post("/api/levels/", levelData);
+        const response = await customFetch.post("/api/roles/", levelData);
         const newLevel = response.data;
         console.log('New level created:', newLevel); // Debug log
         
@@ -122,7 +123,7 @@ export default function UserLevels() {
   // Eliminar nivel
   const handleDeleteLevel = async (levelId) => {
     try {
-      await customFetch.delete(`/api/levels/${levelId}/`);
+      await customFetch.delete(`/api/roles/${levelId}/`);
       // Actualizar el estado local removiendo el nivel eliminado
       setLevels((prev) => prev.filter((l) => l.id !== levelId));
     } catch (error) {
@@ -132,6 +133,7 @@ export default function UserLevels() {
       throw error;
     }
   };
+
 
   const getCreditLimitBadgeClass = (creditLimit) => {
     if (creditLimit === null || creditLimit > 100) return "filter-purple"; // Unlimited or very high
@@ -248,6 +250,7 @@ export default function UserLevels() {
                   <tr>
                     <th>{t('page.table.level')}</th>
                     <th>{t('page.table.creditLimit')}</th>
+                    <th>{t('page.table.defaultLLM')}</th>
                     <th>{t('page.table.usersCount')}</th>
                     <th>{t('page.table.created')}</th>
                     <th>{t('page.table.actions')}</th>
@@ -284,6 +287,17 @@ export default function UserLevels() {
                         >
                           {level.credit_limit === null ? t('modal.badges.unlimited') : `${(level.credit_limit || 0).toLocaleString()} ${t('modal.badges.perDay')}`}
                         </span>
+                      </td>
+
+                      <td>
+                        {(() => {
+                          const v = level.default_llm;
+                          if (!v && v !== 0) return t('page.table.none');
+                          if (typeof v === 'number') return v;
+                          if (typeof v === 'object' && v) return v.name || t('page.table.none');
+                          // string (could be id or name)
+                          return v;
+                        })()}
                       </td>
 
                       <td>
@@ -336,25 +350,26 @@ export default function UserLevels() {
         <div className="text-center py-8">
           <Star size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">
-            No levels found
+            {t('page.emptyTitle')}
           </h3>
           <p className="text-gray-600">
-            Try adjusting your search filters or create a new level.
+            {t('page.emptyDesc')}
           </p>
         </div>
       )}
 
-      {/* User Level Modal */}
-      <UserLevelModal
+      {/* User Role Modal */}
+      <UserRoleModal
         isOpen={isLevelModalOpen}
         onClose={() => {
           setIsLevelModalOpen(false);
           setSelectedLevel(null);
         }}
-        level={selectedLevel}
+        role={selectedLevel}
         onSave={handleSaveLevel}
         onDelete={handleDeleteLevel}
       />
+
     </div>
   );
 }

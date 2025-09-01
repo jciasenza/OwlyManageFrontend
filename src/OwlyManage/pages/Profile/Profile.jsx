@@ -123,7 +123,7 @@ export default function Profile() {
     const fetchLevelsAndCreditLimits = async () => {
       try {
         const res = await customFetch.get(
-          "/api/levels/",
+          "/api/roles/",
           user && user.access
             ? { headers: { Authorization: `Bearer ${user.access}` } }
             : {}
@@ -248,12 +248,23 @@ export default function Profile() {
               <div className="profile-email">
                 <Mail size={18} />
                 {currentUser.email}
-                {currentUser.level && (() => {
-                  const lvl = levelOptions.find((l) => l.value === currentUser.level);
-                  const lvlName = lvl ? lvl.label : currentUser.level;
+                {(() => {
+                  // Prefer new role_id shape. Fallback to legacy level field if present.
+                  const roleId =
+                    (typeof currentUser.role_id === "object"
+                      ? currentUser.role_id?.id
+                      : currentUser.role_id) ?? currentUser.level;
+                  if (!roleId) return null;
+                  const match = levelOptions.find((l) => l.value === roleId);
+                  const roleName =
+                    match?.label ??
+                    (typeof currentUser.role_id === "object"
+                      ? currentUser.role_id?.name
+                      : undefined) ??
+                    roleId;
                   return (
-                    <span className={`user-badge filter-${currentUser.level}`}>
-                      {lvlName}
+                    <span className={`user-badge filter-${roleId}`}>
+                      {roleName}
                     </span>
                   );
                 })()}

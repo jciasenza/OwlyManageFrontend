@@ -1,0 +1,111 @@
+{
+  "page": {
+    "title": "User Roles",
+    "subtitle": "Manage user roles and credit limits",
+    "buttonNew": "New Role",
+    "sectionTitle": "Roles",
+    "searchPlaceholder": "Search roles...",
+    "filterAllcredit": "All Credit Limits",
+    "filterLow": "Low (≤ 10)",
+    "filterMedium": "Medium (11-50)",
+    "filterHigh": "High (> 50 or Unlimited)",
+    "table": {
+      "level": "Role",
+      "code": "Code",
+      "creditLimit": "Credit Limit",
+      "allowedLLMs": "Allowed LLMs",
+      "defaultLLM": "Default LLM",
+      "usersCount": "Users Count",
+      "created": "Created",
+      "actions": "Actions",
+      "none": "None"
+    },
+    "emptyTitle": "No roles found",
+    "emptyDesc": "Try adjusting your search filters or create a new role.",
+    "stats": {
+      "totalLevels": "Total Roles",
+      "totalUsers": "Total Users",
+      "avgcreditLimit": "Avg Credit Limit",
+      "activeLevels": "Active Roles"
+    },
+    "bulk": {
+      "selected": "{{count}} role selected",
+      "selected_plural": "{{count}} roles selected",
+      "bulkEdit": "Bulk Edit",
+      "clearSelection": "Clear Selection"
+    }
+  },
+  "modal": {
+    "titleCreate": "Create New User Role",
+    "titleEdit": "Edit User Role",
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "organization": "Organization",
+      "creditLimit": "Credit Limit (per day)",
+      "codePlaceholder": "e.g., role_1, basic, premium",
+      "namePlaceholder": "e.g., Basic Role, Premium Role",
+      "creditPlaceholder": "e.g., 10, 50, 100 (leave empty for Unlimited)",
+      "allowedLLMs": "Allowed LLMs",
+      "allowedPlaceholder": "e.g., gpt-4o, gpt-4o-mini, llama3.1",
+      "defaultLLM": "Default LLM",
+      "selectDefaultLLM": "Select default LLM",
+      "haveAdminAccess": "Have Admin Access"
+    },
+    "errors": {
+      "general": "An error occurred. Please try again.",
+      "delete": "Failed to delete role. It may be in use by users.",
+      "codeRequired": "Code is required",
+      "codeMax": "Code must be 20 characters or less",
+      "nameRequired": "Name is required",
+      "nameMax": "Name must be 50 characters or less",
+      "creditRequired": "Credit limit is required",
+      "creditPositive": "Credit limit must be a non-negative number",
+      "defaultLLMInAllowed": "Default LLM must be one of allowed LLMs"
+    },
+    "delete": {
+      "title": "Delete User Role",
+      "message": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone. Users with this role may be affected.",
+      "deleting": "Deleting..."
+    },
+    "aria": {
+      "close": "Close",
+      "deleteRole": "Delete user role",
+      "confirmDeleteRole": "Confirm delete user role"
+    },
+    "badges": {
+      "perDay": "/ day",
+      "users": "users",
+      "unlimited": "Unlimited"
+    },
+    "bulkEdit": {
+      "title": "Bulk Edit Roles ({{count}} selected)",
+      "subtitle": "Only fill in the fields you want to update. Empty fields will be ignored.",
+      "fields": {
+        "creditLimit": "Credit Limit (per day)",
+        "creditPlaceholder": "e.g., 50, 100 (leave empty to skip)",
+        "setUnlimited": "Set Unlimited",
+        "activeStatus": "Active Status",
+        "noChange": "No change",
+        "active": "Active",
+        "inactive": "Inactive",
+        "allowedLLMs": "Allowed LLMs",
+        "allowedLLMsHelp": "Leave empty to keep current allowed LLMs unchanged",
+        "allowedLLMsPlaceholder": "Select allowed LLMs...",
+        "defaultLLM": "Default LLM",
+        "defaultLLMPlaceholder": "Select default LLM..."
+      },
+      "errors": {
+        "general": "An error occurred while updating roles",
+        "noFields": "Please select at least one field to update",
+        "creditPositive": "Credit limit must be a non-negative number",
+        "defaultLLMInAllowed": "Default LLM must be one of the allowed LLMs"
+      },
+      "buttons": {
+        "cancel": "Cancel",
+        "update": "Update {{count}} Roles",
+        "updating": "Updating..."
+      }
+    }
+  }
+}

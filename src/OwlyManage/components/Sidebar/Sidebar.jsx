@@ -52,7 +52,7 @@ export default function Sidebar({ isOpen, onClose }) {
   // Ítems permitidos para estudiantes
   const studentAllowed = ["Dashboard", "My Profile", "Chat with Owly", "Logout"];
   let filteredNavigation = navigation;
-  if (user && user.is_staff !== true) {
+  if (user && user.role_id?.have_admin_access !== true) {
     filteredNavigation = navigation.filter(item => studentAllowed.includes(item.name));
   }
 

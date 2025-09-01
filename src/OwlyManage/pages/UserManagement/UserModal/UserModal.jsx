@@ -17,7 +17,7 @@ export default function UserModal({
   onDelete,
   users,
   creditLimits = {},
-  levelOptions = [],
+  roleOptions = [],
 }) {
   const { t } = useTranslation('userManagement');
   // Align with rest of app: context may be the user object or an object with { user, access }
@@ -35,7 +35,7 @@ export default function UserModal({
       email: "",
       username: "",
       password: "",
-      level: user?.level ?? "",
+      role_id: user?.role_id?.id ?? "",
       organization_id:
         currentUserOrganization?.id || currentUserOrganization || "",
       is_active: true,
@@ -45,21 +45,21 @@ export default function UserModal({
     };
   });
 
-  // Actualiza el nivel si cambia el usuario (edición)
+  // Actualiza el role_id si cambia el usuario (edición)
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
         ...prev,
-        level: user.level ?? "",
+        role_id: user.role_id?.id ?? "",
       }));
     }
   }, [user]);
 
-  // Actualiza creditLimit automáticamente al cambiar el nivel
+  // Actualiza creditLimit automáticamente al cambiar el role_id
   useEffect(() => {
-    if (creditLimits && formData.level) {
+    if (creditLimits && formData.role_id) {
       const limit =
-        creditLimits[formData.level] ?? creditLimits[String(formData.level)];
+        creditLimits[formData.role_id] ?? creditLimits[String(formData.role_id)];
       if (limit != null) {
         setFormData((prev) => ({
           ...prev,
@@ -68,7 +68,7 @@ export default function UserModal({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData.level]);
+  }, [formData.role_id]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -86,7 +86,7 @@ export default function UserModal({
           email: user.email || "",
           username: user.username || "",
           password: "",
-          level: user.level || "level_1",
+          role_id: user.role_id?.id || "",
           organization_id:
             currentUserOrganization?.id || currentUserOrganization || "",
           is_active: user.is_active !== undefined ? user.is_active : true,
@@ -100,7 +100,7 @@ export default function UserModal({
           email: "",
           username: "",
           password: "",
-          level: "level_1",
+          role_id: "",
           organization_id:
             currentUserOrganization?.id || currentUserOrganization || "",
           is_active: true,
@@ -149,9 +149,9 @@ export default function UserModal({
         name: formData.name,
         email: formData.email,
         username: formData.username,
-        level: formData.level,
+        role_id: formData.role_id,
         is_active: formData.is_active,
-        is_staff: formData.is_staff,
+        // is_staff: formData.is_staff, // Commented out: Admin access now handled through role.have_admin_access
         creditLimit: formData.creditLimit,
         organization: organizationId,
       };
@@ -410,10 +410,10 @@ export default function UserModal({
             </div>
 
 
-            {/* Level Field */}
+            {/* Role Field */}
             <div className="item-custom">
               <div className="item-custom item-inline" style={{ justifyContent: "space-between"}}>
-                <label className="label-custom">{t('modal.fields.level')}</label>
+                <label className="label-custom">{t('modal.fields.role')}</label>
 
                 {/* Credit Limit Field (solo lectura) */}
                 <div className="item-custom item-inline">
@@ -421,28 +421,28 @@ export default function UserModal({
                     {t('modal.fields.creditLimit')}{" "}
                     {(() => {
                       const val =
-                        creditLimits?.[formData.level] ??
-                        creditLimits?.[String(formData.level)];
-                      return val != null ? val : "0";
+                        creditLimits?.[formData.role_id] ??
+                        creditLimits?.[String(formData.role_id)];
+                      return val === null ? 'Unlimited' : (val != null ? val : "0");
                     })()}
                   </label>
                 </div>
               </div>
 
               <Combobox
-                value={formData.level}
-                options={levelOptions}
-                onChange={(val) => handleFormChange("level", val)}
-                label={t('modal.fields.level')}
+                value={formData.role_id}
+                options={roleOptions}
+                onChange={(val) => handleFormChange("role_id", val)}
+                label={t('modal.fields.role')}
                 className="combobox-full"
               />
             </div>
 
 
 
-            {/* is_staff Field */}
-            <div className="item-custom">
-              <label className="label-custom">{t('modal.fields.role')}</label>
+            {/* is_staff Field - Commented out: Admin access now handled through role.have_admin_access */}
+            {/* <div className="item-custom">
+              <label className="label-custom">{t('modal.fields.staffRole')}</label>
               <Combobox
                 value={formData.is_staff ? "admin" : "student"}
                 options={[
@@ -452,11 +452,11 @@ export default function UserModal({
                 onChange={(val) =>
                   handleFormChange("is_staff", val === "admin")
                 }
-                label={t('modal.fields.role')}
+                label={t('modal.fields.staffRole')}
                 disabled={isSubmitting || isDeleting}
                 className="combobox-full"
               />
-            </div>
+            </div> */}
 
             {/* Activo Field (Combobox) */}
             <div className="item-custom">

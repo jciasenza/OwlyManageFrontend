@@ -1,0 +1,22 @@
+.mcx-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcx-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #6366f1;
+}
+
+.mcx-checkbox-on {
+  background: #eef2ff;
+  border-color: #6366f1;
+}

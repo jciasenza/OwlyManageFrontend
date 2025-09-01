@@ -77,6 +77,7 @@ export default function LoginForm({
           access: data.access,
           refresh: data.refresh,
           is_staff: data.user.is_staff,
+          role_id: data.user.role_id,
           organization_id,
           organization,
         };

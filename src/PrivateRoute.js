@@ -2,7 +2,7 @@ import React from "react";
 import { Navigate } from "react-router-dom";
 
 /**
- * allowedForStaffOnly: boolean (si es true, solo staff puede ver la ruta)
+ * allowedForStaffOnly: boolean (si es true, solo usuarios con acceso admin pueden ver la ruta)
  * user: objeto de usuario
  */
 export default function PrivateRoute({ user, children, allowedForStaffOnly = false }) {
@@ -11,9 +11,9 @@ export default function PrivateRoute({ user, children, allowedForStaffOnly = fal
     return <Navigate to="/" replace />;
   }
 
-  // Si la ruta es solo para staff y el usuario no es staff, redirige a su perfil
-  if (allowedForStaffOnly && user.is_staff !== true) {
-    return <Navigate to="/app/my-profile" replace />;
+  // Si la ruta es solo para admin y el usuario no tiene acceso admin, redirige a su perfil
+  if (allowedForStaffOnly && user.role_id?.have_admin_access !== true) {
+    return <Navigate to="/app/profile" replace />;
   }
 
   return children;

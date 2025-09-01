@@ -13,7 +13,7 @@ import {
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "User Management", href: "users", icon: Users },
-  { name: "User Levels", href: "user-levels", icon: Star },
+  { name: "User Roles", href: "user-roles", icon: Star },
   { name: "Access Tools Permissions", href: "access-tools-permissions", icon: Shield },
   { name: "Usage", href: "usage", icon: BarChart3 },
   { name: "Integrations", href: "integrations", icon: Plug },

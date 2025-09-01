@@ -27,8 +27,8 @@
   "table": {
     "headers": {
       "user": "User",
-      "role": "Staff",
-      "level": "Level",
+      "staff": "Staff",
+      "role": "Role",
       "creditLimit": "Credit Limit",
       "state": "State",
       "actions": "Actions"
@@ -62,10 +62,10 @@
       "confirmPassword": "Confirm Password",
       "joinDate": "Join date:   ",
       "organization": "Organization",
-      "level": "Level",
+      "role": "User Role",
       "creditLimit": "Credit Limit (per day):  ",
       "creditLimitPerMonth": "Credit Limit (per month):  ",
-      "role": "Role",
+      "staffRole": "Staff Role",
       "state": "State"
     },
     "placeholders": {
